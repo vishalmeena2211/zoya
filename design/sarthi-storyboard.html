@@ -1,0 +1,979 @@
+<!--
+  Sarthi storyboard, made with stateframe (templates/starter.html).
+  The storyboard engine (header, map, sheets, pins, player, self-test) is the starter's.
+  The tokens, the phone pieces, WORLDS and STATES are Sarthi's.
+  Check it: python3 ~/projects/stateframe/scripts/check.py sarthi-storyboard.html --font Mukta
+-->
+<title>Sarthi storyboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* Tokens: Sarthi's proposed theme. */
+:root {
+  color-scheme: light;
+  /* Warm Indian theme for Sarthi, proposed on 25 Dec 2026. Cream paper, saffron for
+     Sarthi's own marks (the edge tab, the microphone, touch rings), deep indigo for
+     the one main button on a screen. Not read from the app: this theme is new. */
+  --ink: #241A12;
+  --ink-2: #6B5B4B;               /* secondary text (6.3:1 on surface) */
+  --line: #EBDFCC;
+  --line-strong: #D6C4A8;
+  --paper: #F6EDDD;
+  --surface: #FFFAF1;
+  --card: #FFFDF8;
+  --sunk: #F3E8D6;
+  --accent: #2E2A72;              /* deep indigo */
+  --accent-strong: #1F1C52;
+  --accent-soft: #E8E5F6;
+  --saffron: #E07A12;
+  --saffron-strong: #9C4F00;
+  --saffron-soft: #FCE8CF;
+  --ok: #2F6B3A;      --ok-soft: #E4F1E1;
+  --warn: #A8530A;    --warn-soft: #FCEBD3;
+  --bad: #A6261B;     --bad-soft: #FBE5E1;
+  --info: #2E2A72;    --info-soft: #E8E5F6;
+  --off: #EFE6D6;     --off-ink: #9A8B78;
+  /* Other apps under Sarthi, kept neutral so they never look like Sarthi */
+  --other: #3D4A52;
+  --other-soft: #E3E8EA;
+  --other-out: #D9E8D6;
+  /* Derived (documented) */
+  --scrim: color-mix(in srgb, var(--ink) 45%, transparent);
+  --dot: color-mix(in srgb, var(--ink) 13%, transparent);
+  --cap-2: color-mix(in srgb, var(--surface) 68%, var(--ink));
+  --shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 18px 40px -14px color-mix(in srgb, var(--ink) 22%, transparent);
+  --shadow-s: 0 2px 8px color-mix(in srgb, var(--ink) 22%, transparent);
+  --curve: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius: 12px;
+  --sans: Mukta, "Noto Sans Devanagari", system-ui, sans-serif;
+  --display: Fraunces, Georgia, serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  font-family: var(--sans);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-size: 14px; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-decoration: none; }
+
+/* ── Storyboard chrome ──────────────────────────────────────────────────── */
+.board-head, .map-wrap, .sheets { max-width: 1480px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
+.board-head { padding-top: 40px; padding-bottom: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; }
+.kicker { font: 500 12px/16px var(--mono); color: var(--accent); }
+.board-head h1 { font-size: 34px; line-height: 40px; letter-spacing: -0.025em; margin: 6px 0 10px; font-weight: 650; text-wrap: balance; }
+.lede { max-width: 64ch; color: var(--ink-2); margin: 0; font-size: 15px; line-height: 23px; }
+.tag { font: 500 12px var(--mono); border: 1px dashed var(--line-strong); border-radius: 999px; padding: 5px 12px; color: var(--ink-2); white-space: nowrap; }
+.map-wrap { padding-top: 12px; padding-bottom: 12px; }
+.map { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px 14px; overflow-x: auto; }
+.map-title { font: 500 12px var(--mono); color: var(--ink-2); margin: 0 0 6px; }
+svg.flow { display: block; height: auto; max-width: none; }
+.flow .edge { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.flow .edge.or, .flow .edge.back { stroke-dasharray: 4 4; }
+.flow .edge.main { stroke: var(--accent); stroke-width: 2; }
+.flow .ah-main { fill: var(--accent); }
+.flow .arrow { fill: var(--line-strong); }
+.flow .node { cursor: pointer; }
+.flow .node rect { fill: var(--surface); stroke: var(--line-strong); }
+.flow .node:hover rect { stroke: var(--accent); }
+.flow .node text { font: 500 12px var(--sans); fill: var(--ink); }
+.flow .node text.num { font: 500 11px var(--mono); fill: var(--ink-2); }
+.flow .lbl { font: 400 10px var(--mono); fill: var(--ink-2); }
+.others { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+.others a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--ink); }
+.others a:hover { border-color: var(--accent); }
+.others b { font: 500 11px var(--mono); color: var(--ink-2); margin-right: 4px; }
+
+.sheets { padding-top: 8px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 36px; }
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px 28px; scroll-margin-top: 16px; }
+.sheet-head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 24px; }
+.sheet-head .n { font: 500 13px var(--mono); color: var(--ink-2); }
+.sheet-head h2 { font-size: 22px; margin: 0; letter-spacing: -0.015em; font-weight: 650; }
+.surface-tag { font: 500 11px var(--mono); padding: 3px 9px; border-radius: 999px; background: var(--sunk); color: var(--ink-2); }
+.from { font-size: 12px; color: var(--ink-2); }
+.canvas { background-color: var(--sunk); background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 16px 16px; border-radius: 16px; padding: 28px; min-width: 0; }
+.fit { width: 100%; }
+.frame { width: 1200px; transform-origin: top left; }
+.frame.phones { display: flex; gap: 40px; justify-content: center; }
+.notes { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+.note { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; }
+.note h3 { margin: 2px 0 3px; font-size: 14px; font-weight: 600; }
+.note p { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-2); max-width: 60ch; }
+.pin { position: absolute; top: -11px; left: -11px; z-index: 5; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--surface); font: 600 11px/22px var(--mono); text-align: center; box-shadow: 0 0 0 3px var(--surface); }
+.pin.q { background: var(--warn); }
+.note .pin, .pin.inl { position: static; box-shadow: none; }
+.pin.inl { display: inline-block; margin-right: 6px; vertical-align: -1px; }
+body.only .board-head, body.only .map-wrap { display: none; }
+body.only .sheets { padding-top: 24px; padding-bottom: 32px; }
+body.only .sheet-head { border-top: 0; padding-top: 0; }
+.pn { position: relative; }
+
+/* ── Sarthi product UI (phone). Warm Indian theme, proposed in this storyboard on 25 Dec 2026. ── */
+.mob { width: 360px; height: 740px; border-radius: 34px; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line-strong); display: flex; flex-direction: column; overflow: hidden; position: relative; font-size: 14px; line-height: 20px; flex: none; color: var(--ink); }
+.sbar { height: 34px; padding: 10px 22px 0; display: flex; justify-content: space-between; align-items: center; font: 600 12px var(--sans); flex: none; position: relative; z-index: 3; }
+.sbar .sig { display: flex; gap: 3px; align-items: flex-end; }
+.sbar .sig i { width: 4px; background: var(--ink); border-radius: 1px; }
+.sbar.lt { color: var(--surface); }
+.sbar.lt .sig i { background: var(--surface); }
+.el { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ph { padding: 8px 18px 4px; display: flex; align-items: center; gap: 10px; flex: none; }
+.ph .t { flex: 1; min-width: 0; }
+.ph h1 { font: 600 26px/32px var(--display); margin: 0; letter-spacing: -0.01em; }
+.dots { height: 6px; margin: 4px 18px 6px; flex: none; background-image: radial-gradient(var(--saffron) 1.5px, transparent 2px); background-size: 12px 6px; }
+.round { width: 36px; height: 36px; border-radius: 13px; background: var(--sunk); display: grid; place-items: center; flex: none; }
+.round svg { width: 17px; height: 17px; stroke: var(--ink); }
+.mob-body { flex: 1; overflow: hidden; padding: 6px 18px 14px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.mob-foot { padding: 12px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: none; position: relative; }
+.nav { height: 66px; flex: none; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: var(--card); }
+.nav span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink-2); font-size: 11px; font-weight: 600; position: relative; }
+.nav em { font-style: normal; }
+.nav svg { width: 20px; height: 20px; stroke: currentColor; }
+.nav .on { color: var(--accent); }
+.nav .on::before { content: ''; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--saffron); }
+.h2 { font: 700 12px/16px var(--sans); color: var(--ink-2); letter-spacing: 0.05em; text-transform: uppercase; margin: 2px 2px -6px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; position: relative; }
+.card.pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.rows > .row + .row { border-top: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; min-height: 54px; position: relative; }
+.row .ic { width: 34px; height: 34px; border-radius: 11px; background: var(--saffron-soft); color: var(--saffron-strong); display: grid; place-items: center; flex: none; }
+.row .ic svg { width: 17px; height: 17px; stroke: currentColor; }
+.row b { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row .v { color: var(--ink-2); font-size: 13px; max-width: 44%; flex: none; }
+.row > svg { width: 16px; height: 16px; stroke: var(--ink-2); flex: none; }
+.row .two { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.row .two b { flex: none; }
+.row .two span { font-size: 12px; color: var(--ink-2); }
+.tog { width: 44px; height: 26px; border-radius: 13px; background: var(--line-strong); position: relative; flex: none; }
+.tog::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); }
+.tog.on { background: var(--accent); }
+.tog.on::after { left: 21px; }
+.choices { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.choice { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px; background: var(--card); position: relative; }
+.choice .r { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line-strong); flex: none; }
+.choice b { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choice .v { color: var(--ink-2); font-size: 13px; flex: none; }
+.choice.on { border-color: var(--accent); background: var(--accent-soft); }
+.choice.on .r { border: 5px solid var(--accent); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; position: relative; }
+.chip { border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; background: var(--card); max-width: 100%; display: block; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn { height: 46px; padding: 0 18px; border-radius: 16px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; position: relative; white-space: nowrap; }
+.btn svg { width: 16px; height: 16px; stroke: currentColor; }
+.btn.solid { background: var(--accent); color: var(--surface); }
+.btn.ghost { border-color: var(--line-strong); background: var(--card); color: var(--ink); }
+.btn.quiet { color: var(--bad); }
+.btn.danger { background: var(--bad); color: var(--surface); }
+.btn.saf { background: var(--saffron); color: var(--ink); }
+.btn.sm { height: 34px; border-radius: 12px; font-size: 13px; padding: 0 12px; }
+.pair { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.askbar { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-strong); background: var(--card); border-radius: 18px; padding: 8px 8px 8px 16px; min-height: 54px; position: relative; }
+.askbar .say { flex: 1; min-width: 0; color: var(--ink-2); }
+.askbar .say.typed { color: var(--ink); overflow-wrap: anywhere; }
+.mic { width: 38px; height: 38px; border-radius: 13px; background: var(--saffron); display: grid; place-items: center; flex: none; }
+.mic svg { width: 18px; height: 18px; stroke: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: relative; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; min-width: 0; }
+.stat b { font: 600 24px/28px var(--display); display: block; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--ink-2); display: block; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; flex: none; }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.status.s-ask i { background: var(--saffron); }
+.status.s-stop i { background: var(--bad); }
+.hello { font: 600 24px/30px var(--display); margin: 0; overflow-wrap: anywhere; }
+.plain { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 21px; }
+.field { display: flex; flex-direction: column; gap: 6px; position: relative; }
+.field > label { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.box { border: 1px solid var(--line-strong); border-radius: 14px; padding: 11px 14px; min-height: 46px; background: var(--card); display: flex; align-items: center; overflow-wrap: anywhere; }
+.box.tall { min-height: 84px; align-items: flex-start; }
+.box.dim { color: var(--ink-2); }
+.err { color: var(--bad); font-size: 13px; font-weight: 600; margin: 0; }
+.fine { color: var(--ok); font-size: 13px; font-weight: 600; margin: 0; }
+.tl { display: flex; flex-direction: column; position: relative; }
+.tle { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: start; font-size: 13px; padding: 7px 0; }
+.tle i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); margin: 5px 0 0 4px; }
+.tle.good i { background: var(--ok); }
+.tle.asked i { background: var(--saffron); }
+.tle.bad i { background: var(--bad); }
+.tle time { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.mark { width: 84px; height: 84px; border-radius: 26px; background: var(--saffron); display: grid; place-items: center; align-self: center; flex: none; }
+.mark svg { width: 46px; height: 46px; stroke: var(--ink); stroke-width: 1.6; }
+.center { align-items: center; text-align: center; justify-content: center; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 14px; padding: 3px; background: var(--card); align-self: flex-start; max-width: 100%; position: relative; }
+.seg span { padding: 6px 12px; border-radius: 11px; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.seg span.on { background: var(--accent); color: var(--surface); }
+/* Another app, underneath Sarthi. Drawn in neutral tones so it never looks like Sarthi. */
+.under { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--sunk); margin-top: -34px; padding-top: 34px; }
+.u-head { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--other); color: var(--surface); flex: none; }
+.u-head b { font-weight: 600; }
+.u-av { width: 30px; height: 30px; border-radius: 50%; background: var(--other-soft); color: var(--other); display: grid; place-items: center; font: 600 11px var(--sans); flex: none; }
+.u-body { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-height: 0; position: relative; }
+.u-body p { margin: 0; max-width: 78%; padding: 8px 11px; border-radius: 12px; font-size: 13px; line-height: 18px; background: var(--card); align-self: flex-start; overflow-wrap: anywhere; }
+.u-body p.out { align-self: flex-end; background: var(--other-out); }
+.u-type { margin: 0 12px 14px; height: 42px; border-radius: 21px; background: var(--card); display: flex; align-items: center; padding: 0 16px; color: var(--ink-2); font-size: 13px; position: relative; flex: none; }
+.u-pay { margin: 8px 0 0; background: var(--card); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.u-pay b { font: 600 26px/30px var(--sans); }
+.u-pay .u-btn { height: 42px; border-radius: 12px; background: var(--other); color: var(--surface); display: grid; place-items: center; font-weight: 600; }
+.under.vid { background: var(--ink); align-items: center; justify-content: center; }
+.under.vid svg { width: 54px; height: 54px; stroke: var(--surface); }
+.tab { position: absolute; right: 0; top: 300px; width: 18px; height: 68px; border-radius: 14px 0 0 14px; background: var(--saffron); display: grid; place-items: center; z-index: 4; box-shadow: var(--shadow-s); }
+.tab svg { width: 12px; height: 12px; stroke: var(--ink); }
+.tab.left { right: auto; left: 0; border-radius: 0 14px 14px 0; top: 470px; }
+.tab.thin { width: 5px; height: 56px; }
+.tab.agent { background: var(--accent); }
+.tab.agent svg { stroke: var(--surface); }
+.scrimm { position: absolute; inset: 0; background: var(--scrim); z-index: 4; }
+.sheetm { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface); border-radius: 26px 26px 0 0; padding: 10px 18px 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
+.sheetm .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); align-self: center; }
+.sheetm h3 { margin: 0; font: 600 20px/26px var(--display); overflow-wrap: anywhere; }
+.sheetm p { margin: 0; font-size: 13px; line-height: 19px; color: var(--ink-2); overflow-wrap: anywhere; }
+.quote { border-left: 3px solid var(--saffron); background: var(--saffron-soft); border-radius: 0 12px 12px 0; padding: 10px 12px; font-size: 15px; line-height: 21px; overflow-wrap: anywhere; position: relative; }
+.wave { display: flex; gap: 4px; align-items: center; height: 40px; justify-content: center; position: relative; }
+.wave i { width: 4px; border-radius: 2px; background: var(--saffron); }
+.cap { position: absolute; left: 10px; right: 10px; top: 38px; z-index: 6; background: var(--ink); color: var(--surface); border-radius: 22px; padding: 8px 8px 8px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); }
+.cap.agent { background: var(--accent-strong); }
+.cap-top { display: flex; align-items: center; gap: 10px; }
+.wh { width: 28px; height: 28px; border-radius: 50%; background: var(--saffron); display: grid; place-items: center; flex: none; }
+.wh svg { width: 16px; height: 16px; stroke: var(--ink); }
+.cap .tx { flex: 1; min-width: 0; font-size: 13px; line-height: 17px; font-weight: 600; }
+.cap .tx small { display: block; color: var(--cap-2); font-size: 11px; font-weight: 500; }
+.cap .stop { height: 34px; padding: 0 14px; border-radius: 13px; background: var(--surface); color: var(--bad); font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; flex: none; position: relative; }
+.cap .stop svg { width: 12px; height: 12px; stroke: currentColor; fill: currentColor; }
+.plan { display: flex; flex-direction: column; gap: 8px; padding: 2px 4px 4px; position: relative; }
+.st { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 18px; color: var(--cap-2); }
+.st i { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--cap-2); flex: none; margin-top: 1px; }
+.st.done i { background: var(--saffron); border-color: var(--saffron); }
+.st.now { color: var(--surface); font-weight: 700; }
+.st.now i { border-color: var(--saffron); }
+.st span { min-width: 0; overflow-wrap: anywhere; }
+.cap .btn { height: 38px; border-radius: 13px; font-size: 13px; }
+.cap .btn.ghost { background: transparent; color: var(--surface); border-color: var(--cap-2); }
+.ring { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--saffron); background: color-mix(in srgb, var(--saffron) 25%, transparent); z-index: 3; }
+.res { position: absolute; left: 10px; right: 10px; bottom: 14px; z-index: 6; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); }
+.res h3 { margin: 0; font: 600 17px/23px var(--display); overflow-wrap: anywhere; }
+.res p { margin: 0; font-size: 13px; line-height: 19px; color: var(--ink-2); overflow-wrap: anywhere; }
+.res .top { display: flex; align-items: flex-start; gap: 10px; }
+.res .top .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.callscr { flex: 1; min-height: 0; margin-top: -34px; padding: 70px 18px 18px; background: var(--other); color: var(--surface); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.callscr .u-av { width: 72px; height: 72px; font-size: 24px; }
+.callscr b { font: 600 20px/26px var(--sans); text-align: center; overflow-wrap: anywhere; max-width: 100%; }
+.callscr .said { align-self: stretch; background: var(--card); color: var(--ink); border-radius: 16px; padding: 12px; font-size: 13px; line-height: 19px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.callscr .said span { color: var(--ink-2); font-size: 11px; font-weight: 700; display: block; }
+.tab.thin .pin { left: -26px; }
+.askbar > svg { width: 18px; height: 18px; stroke: var(--ink-2); flex: none; margin-right: 8px; }
+.pinat { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); z-index: 5; }
+.pinat .pin { top: 0; left: 0; }
+
+/* ── Storyboard tools: controls, hotspots, player, self-test report ────── */
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.ctl { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font: 500 13px var(--sans); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.ctl.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.ctl[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
+.ctl svg { width: 14px; height: 14px; stroke: currentColor; }
+.ctl:disabled { opacity: 0.45; cursor: default; }
+.ctl-group { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px; background: var(--surface); }
+.ctl-group .ctl { border: 0; height: 28px; padding: 0 12px; }
+.ctl-label { font: 500 11px var(--mono); color: var(--ink-2); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin: 2px 0 6px; }
+.legend i { display: inline-block; width: 20px; border-top: 2px solid var(--line-strong); vertical-align: middle; margin-right: 6px; }
+.legend i.dash { border-top-style: dashed; } .legend i.dot { border-top-style: dotted; } .legend i.main { border-top-color: var(--accent); }
+.flow .edge.auto { stroke-dasharray: 1.5 4; stroke-linecap: round; }
+[data-go] { cursor: pointer; }
+[data-go]:hover, .show-hot [data-go] { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; border-radius: 8px; }
+.player { position: fixed; inset: 0; z-index: 50; background: var(--paper); display: none; flex-direction: column; }
+.player.open { display: flex; }
+.player-bar { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--surface); flex-wrap: wrap; }
+.player-bar .where { font-weight: 600; font-size: 15px; }
+.player-bar .n { font: 500 12px var(--mono); color: var(--ink-2); }
+.player-bar .grow { flex: 1; }
+.player-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 24px; overflow: auto; }
+.player-fit { position: relative; }
+.player-fit > .frame { position: absolute; top: 0; left: 0; }
+.player .pin { display: none; }
+.report { max-width: 1480px; margin: 0 auto; padding: 0 32px 8px; }
+.report-box { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 14px 18px; }
+.report-box.pass { border-color: color-mix(in srgb, var(--ok) 45%, var(--surface)); }
+.report-box.fail { border-color: color-mix(in srgb, var(--bad) 45%, var(--surface)); }
+.report-box h2 { font-size: 15px; margin: 0 0 6px; }
+.report-box ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 20px; }
+.report-box .e { color: var(--bad); } .report-box .w { color: var(--warn); }
+.report-box a { font-family: var(--mono); font-size: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .flash { animation: flash 1s var(--curve); }
+  @keyframes flash { from { box-shadow: 0 0 0 4px var(--accent); } to { box-shadow: 0 0 0 4px transparent; } }
+  .flow .node rect, .others a { transition: stroke 150ms var(--curve), border-color 150ms var(--curve); }
+}
+@media (max-width: 1000px) {
+  .board-head { grid-template-columns: 1fr; }
+  .board-head, .map-wrap, .sheets { padding-left: 16px; padding-right: 16px; }
+  .sheet { grid-template-columns: 1fr; }
+  .canvas { padding: 16px; }
+}
+</style>
+
+<header class="board-head">
+  <div>
+    <div class="kicker">stateframe · storyboard</div>
+    <h1>Sarthi: the new look</h1>
+    <p class="lede">A new theme and layout for Sarthi, the phone assistant. The first eight sheets are the controls that float over other apps: asking, working, the question before a risky step, and the result. The rest are the pages of the app itself. One sheet per state; the numbered pins on each frame match the notes beside it.</p>
+  </div>
+  <div class="controls">
+    <span class="tag">Example data · 25 Dec 2026, 9:41 am</span>
+    <button type="button" class="ctl primary" id="play-btn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z"/></svg>Play prototype</button>
+    <span class="ctl-label" id="worlds-label">Data</span>
+    <span class="ctl-group" role="group" aria-label="Example data" id="worlds"></span>
+    <button type="button" class="ctl" id="hot-btn" aria-pressed="false">Show hotspots</button>
+    <button type="button" class="ctl" id="check-btn">Run self-test</button>
+  </div>
+</header>
+<section class="report" id="report" hidden></section>
+<section class="map-wrap" aria-label="State map">
+  <div class="map">
+    <p class="map-title">How the states connect</p>
+    <div class="legend"><span><i></i>a click</span><span><i class="dot"></i>happens on its own</span><span><i class="dash"></i>alternative</span><span><i class="main"></i>happy path</span></div>
+    <svg class="flow" id="flow"></svg>
+    <div class="others" id="others"></div>
+  </div>
+</section>
+<main class="sheets" id="sheets"></main>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Prototype">
+  <div class="player-bar">
+    <button type="button" class="ctl" id="p-back">← Back</button>
+    <span class="n" id="p-n"></span><span class="where" id="p-where"></span>
+    <span class="grow"></span>
+    <span class="hint">Click the highlighted parts. H shows hotspots, ← goes back, Esc closes.</span>
+    <button type="button" class="ctl" id="p-hot" aria-pressed="false">Hotspots</button>
+    <button type="button" class="ctl" id="p-close">Close</button>
+  </div>
+  <div class="player-stage" id="p-stage"></div>
+</div>
+
+<script>
+/* ── Icons: one stroke set (lucide geometry) ─────────────────────────────── */
+const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  rocket: I('<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>'),
+  search: I('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
+  pass: I('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+  fail: I('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>'),
+  pend: I('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
+  alert: I('<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/>'),
+  lock: I('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
+  commit: I('<circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/>'),
+  db: I('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>'),
+  check: I('<path d="M20 6 9 17l-5-5"/>'),
+  send: I('<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'),
+  undo: I('<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'),
+  pause: I('<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'),
+  phone: I('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'),
+  arrow: I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  chev: I('<path d="m9 18 6-6-6-6"/>'),
+  back: I('<path d="m15 18-6-6 6-6"/>'),
+  menu: I('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  eyeOff: I('<path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7M6.6 6.6A13.5 13.5 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/>'),
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+const num = (n) => n.toLocaleString('en-US');
+const first = (name) => name.split(' ')[0];
+const initials = (name) => name.split(/[\s-]+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+
+Object.assign(ICON, {
+  home: I('<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>'),
+  note: I('<path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'),
+  sliders: I('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'),
+  mic: I('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/>'),
+  stop: I('<rect x="5" y="5" width="14" height="14" rx="2"/>'),
+  wheel: I('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>'),
+  key: I('<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l3 3"/>'),
+  shield: I('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+  volume: I('<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
+  globe: I('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'),
+  bot: I('<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 14h.01M16 14h.01"/>'),
+  plus: I('<path d="M12 5v14M5 12h14"/>'),
+  x: I('<path d="M18 6 6 18M6 6l12 12"/>'),
+  trash: I('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),
+  chat: I('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+  look: I('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/>'),
+  info: I('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'),
+  play: I('<path d="M7 4v16l13-8z"/>'),
+  touch: I('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/>'),
+  spark: I('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>'),
+});
+const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
+
+/* ── Example world ──────────────────────────────────────────────────────────
+   One person, Vishal, on Friday 25 Dec 2026 at 9:41 am. He asks Sarthi to tell
+   his sister Priya on WhatsApp that he is late. Counts on the dashboard are
+   computed from the task list. "stress" is the same world with harsh data.
+   ───────────────────────────────────────────────────────────────────────── */
+const WORLDS = {
+  example: {
+    me: 'Vishal',
+    c: { priya: 'Priya Sharma', priya2: 'Priya Nair', mum: 'Mummy', rohit: 'Rohit Verma' },
+    ask: 'Tell Priya on WhatsApp I will be 10 minutes late',
+    heard: 'Priya ko WhatsApp karo ki main 10 minute late hoon',
+    unsure: 'Tell Riya on WhatsApp I will be late',
+    msg: 'I will be 10 minutes late.',
+    instead: 'Say 20 minutes, not 10',
+    app: 'WhatsApp', payApp: 'PhonePe',
+    chat: { in1: 'Are you on the way?', out1: 'Just leaving now', in2: 'Ok, see you at the cafe' },
+    steps: ['Open WhatsApp', 'Find Priya Sharma', 'Type the message', 'Send it'],
+    info: 'Your train leaves at 6:15 pm from platform 4.',
+    tasks: [
+      { t: 'Tell Priya I will be 10 minutes late', app: 'WhatsApp', at: '9:41 am', st: 'asked', day: 'Today' },
+      { t: 'Set an alarm for 6:30 tomorrow', app: 'Clock', at: '8:05 am', st: 'done', day: 'Today' },
+      { t: 'Find my train ticket in Gmail', app: 'Gmail', at: '7:52 am', st: 'done', day: 'Today' },
+      { t: 'Order my usual from Zomato', app: 'Zomato', at: '9:10 pm', st: 'stopped', day: 'Yesterday' },
+      { t: 'Play my morning playlist', app: 'Spotify', at: '7:30 am', st: 'done', day: 'Yesterday' },
+    ],
+    notes: [
+      { k: 'People', t: 'Priya Sharma is my sister' },
+      { k: 'People', t: 'Rohit Verma is my manager' },
+      { k: 'Preferences', t: 'Reply in Hindi to Mummy' },
+      { k: 'Preferences', t: 'My usual order is masala dosa' },
+    ],
+    model: 'Claude Haiku 5.5', models: ['Haiku 5.5', 'Sonnet 5.5', 'Opus 5.5'],
+    voice: 'Azure', voiceName: 'en-IN-AartiNeural', region: 'centralindia', address: 'https://vishal-speech.cognitiveservices.azure.com', lang: 'Hindi and English',
+    never: ['Google Pay', 'PhonePe', 'Paytm', 'BHIM', 'HDFC Bank', 'Bitwarden'],
+    agent: 'Claude Code on MacBook', agentStep: 'Opening the Sarthi test build', site: 'irctc.co.in',
+    version: '0.14', pay: { amt: 499, to: 'Zomato' },
+    problems: [{ t: 'Claude did not answer', at: 'Yesterday, 9:12 pm' }, { t: 'Azure did not accept the key', at: 'Mon, 6:40 pm' }],
+    tells: 'I am in a meeting until 4 pm. Ask what it is about and I will call back.',
+  },
+  stress: {
+    me: 'Venkataramanan',
+    c: { priya: 'Priyadarshini Venkataramanan-Subramaniam', priya2: 'Priyamvada Balasubramanian-Iyer', mum: 'Mummy (ghar ka naya number)', rohit: 'Rohit Chandrashekhar Vishwakarma' },
+    ask: 'Tell Priyadarshini on WhatsApp that I will be about forty-five minutes late because the Dehradun bypass is jammed and ask her to order for me',
+    heard: 'Priyadarshini ko WhatsApp karo ki main lagbhag paintalis minute late hoon kyunki Dehradun bypass jam hai aur mere liye order kar de',
+    unsure: 'Tell Priyadarshan on WhatsApp that I will be about forty-five minutes late because of the bypass',
+    msg: 'I will be about forty-five minutes late because the Dehradun bypass is jammed. Please order a masala dosa and a filter coffee for me.',
+    instead: 'Say one hour, not forty-five minutes, and do not mention the order',
+    app: 'WhatsApp Business', payApp: 'PhonePe Business',
+    chat: { in1: 'Are you on the way? Everyone else has already reached the cafe and they are asking.', out1: 'Just leaving now, traffic is terrible today', in2: 'Ok, see you at the cafe' },
+    steps: ['Open WhatsApp Business', 'Find Priyadarshini Venkataramanan-Subramaniam in the chats', 'Type the long message about the bypass and the order', 'Send it'],
+    info: 'Your train, the Dehradun Shatabdi Express 12017, leaves New Delhi at 6:45 am from platform 16 and reaches at 12:55 pm.',
+    tasks: [
+      { t: 'Tell Priyadarshini I will be forty-five minutes late because the bypass is jammed', app: 'WhatsApp Business', at: '11:41 pm', st: 'asked', day: 'Today' },
+      { t: 'Set an alarm for 6:30 tomorrow and another one for 6:45 in case I sleep through it', app: 'Clock', at: '10:05 pm', st: 'done', day: 'Today' },
+      { t: 'Find my Shatabdi ticket in Gmail and tell me the coach and seat', app: 'Gmail', at: '9:52 pm', st: 'done', day: 'Today' },
+      { t: 'Order my usual from Zomato', app: 'Zomato', at: '9:10 pm', st: 'stopped', day: 'Yesterday' },
+      { t: 'Play my morning playlist', app: 'Spotify', at: '7:30 am', st: 'done', day: 'Yesterday' },
+    ],
+    notes: [
+      { k: 'People', t: 'Priyadarshini Venkataramanan-Subramaniam is my sister and prefers WhatsApp over calls' },
+      { k: 'People', t: 'Rohit Chandrashekhar Vishwakarma is my manager' },
+      { k: 'Preferences', t: 'Reply in Hindi to Mummy, and never use short forms with her' },
+      { k: 'Preferences', t: 'My usual order is one masala dosa, one filter coffee and extra sambar' },
+    ],
+    model: 'Claude Opus 5.5', models: ['Haiku 5.5', 'Sonnet 5.5', 'Opus 5.5'],
+    voice: 'Azure', voiceName: 'en-IN-Aarti:DragonHDLatestNeural', region: 'southeastasia', address: 'https://venkataramanan-personal-speech-resource.cognitiveservices.azure.com', lang: 'Hindi and English',
+    never: ['Google Pay', 'PhonePe Business', 'Paytm for Business', 'BHIM', 'State Bank of India YONO', 'Bitwarden Password Manager'],
+    agent: 'Claude Code on the office MacBook Pro', agentStep: 'Opening the Sarthi test build and checking the settings page', site: 'bookings.uttarakhandtourism.gov.in',
+    version: '0.14.3', pay: { amt: 124999, to: 'Uttarakhand Tourism Development Board' },
+    problems: [{ t: 'Claude did not answer after three tries', at: 'Yesterday, 11:12 pm' }, { t: 'Azure did not accept the key for the region', at: 'Mon, 6:40 pm' }],
+    tells: 'I am in a meeting until 4 pm and then driving back to Dehradun. Ask what it is about, take a number, and I will call back after 7 pm.',
+  },
+};
+let WORLD_KEY = WORLDS[new URLSearchParams(location.search).get('data')] ? new URLSearchParams(location.search).get('data') : Object.keys(WORLDS)[0];
+let W;
+function setWorld(k) {
+  WORLD_KEY = k;
+  const w = WORLDS[k];
+  const today = w.tasks.filter((t) => t.day === 'Today');
+  W = { ...w, today, nToday: today.length, nAsked: w.tasks.filter((t) => t.st === 'asked').length, nStopped: w.tasks.filter((t) => t.st === 'stopped').length };
+}
+setWorld(WORLD_KEY);
+
+/* ── Product pieces ──────────────────────────────────────────────────────── */
+const STATUS = { done: ['Done', ''], asked: ['Asked first', 's-ask'], stopped: ['Stopped', 's-stop'] };
+const status = (k) => `<span class="status ${STATUS[k][1]}"><i></i>${STATUS[k][0]}</span>`;
+const pin = (n, inline) => `<mark class="pin${inline ? ' inl' : ''}">${n}</mark>`;
+const go = (id) => (id ? ` data-go="${id}"` : '');
+const btn = (cls, label, { icon, p, to } = {}) => `<span class="btn ${cls}"${go(to)}>${p ? pin(p) : ''}${icon ? ICON[icon] : ''}${label}</span>`;
+const sbar = (cls = '') => `<div class="sbar ${cls}"><b>9:41</b><span class="sig"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i></span></div>`;
+const NAV = [['home', 'Home', 'home'], ['activity', 'Activity', 'pend'], ['memory', 'Memory', 'note'], ['settings', 'Settings', 'sliders']];
+const nav = (on) => `<nav class="nav">${NAV.map(([id, l, ic]) => `<span class="${id === on ? 'on' : ''}"${id === on ? '' : go(id)}>${ICON[ic]}<em>${l}</em></span>`).join('')}</nav>`;
+const page = ({ title, back, body, navOn, foot = '', over = '', center = false }) => `<div class="mob">${sbar()}${title ? `<header class="ph">${back ? `<span class="round"${go(back)}>${ICON.back}</span>` : ''}<div class="t"><h1>${title}</h1></div></header><div class="dots"></div>` : ''}<div class="mob-body${center ? ' center' : ''}">${body}</div>${foot ? `<div class="mob-foot">${foot}</div>` : ''}${navOn ? nav(navOn) : ''}${over}</div>`;
+const h2 = (t) => `<div class="h2">${t}</div>`;
+const card = (inner, cls = '') => `<div class="card ${cls}">${inner}</div>`;
+const rows = (...r) => card(r.join(''), 'rows');
+const row = (icon, label, { v = '', to, tog, chev = true } = {}) => `<div class="row"${go(to)}>${icon ? `<span class="ic">${ICON[icon]}</span>` : ''}<b>${label}</b>${v ? `<span class="v el">${esc(v)}</span>` : ''}${tog !== undefined ? `<span class="tog ${tog ? 'on' : ''}"></span>` : chev ? ICON.chev : ''}</div>`;
+const choice = (label, { on, to, v = '' } = {}) => `<div class="choice ${on ? 'on' : ''}"${go(to)}><span class="r"></span><b>${label}</b>${v ? `<span class="v">${esc(v)}</span>` : ''}</div>`;
+const field = (label, value, { tall, dim } = {}) => `<div class="field"><label>${label}</label><div class="box${tall ? ' tall' : ''}${dim ? ' dim' : ''}">${value}</div></div>`;
+const taskRow = (t, to) => `<div class="row"${go(to)}><div class="two"><b>${esc(t.t)}</b><span>${esc(t.app)} · ${t.at}</span></div>${status(t.st)}</div>`;
+const edgeTab = ({ cls = '', to = 'ask', p } = {}) => `<span class="tab ${cls}"${go(to)}>${p ? pin(p) : ''}${cls.includes('thin') ? '' : ICON.wheel}</span>`;
+const chatApp = (extra = '') => `<div class="under"><div class="u-head"><span class="u-av">${initials(W.c.priya)}</span><b class="el">${esc(W.c.priya)}</b></div><div class="u-body"><p>${esc(W.chat.in1)}</p><p class="out">${esc(W.chat.out1)}</p><p>${esc(W.chat.in2)}</p>${extra}</div><div class="u-type">Message</div></div>`;
+const payApp = () => `<div class="under"><div class="u-head"><b class="el">${esc(W.payApp)}</b></div><div class="u-body"><div class="u-pay"><span>Pay ${esc(W.pay.to)}</span><b>${rupees(W.pay.amt)}</b><span class="u-btn">Pay</span></div></div></div>`;
+const overApp = ({ under = chatApp(), tab = '', top = '', sheet = '', dim = false } = {}) => `<div class="mob">${sbar()}${under}${dim ? '<div class="scrimm"></div>' : ''}${top}${tab}${sheet}</div>`;
+const sheet = (inner) => `<div class="sheetm"><span class="grab"></span>${inner}</div>`;
+const wave = () => `<div class="wave">${[10, 22, 34, 18, 28, 38, 14, 26, 32, 12, 20, 30, 16].map((h) => `<i style="height:${h}px"></i>`).join('')}</div>`;
+const plan = (now) => `<div class="plan">${W.steps.map((s, i) => `<div class="st ${i < now ? 'done' : i === now ? 'now' : ''}"><i></i><span>${esc(s)}</span></div>`).join('')}</div>`;
+const capsule = ({ now = 1, open = false, paused = false, p, p2, who = '' } = {}) => `<div class="cap${who ? ' agent' : ''}"><div class="cap-top"><span class="wh">${ICON.wheel}</span><div class="tx"><span class="el" style="display:block">${p ? pin(p, true) : ''}${paused ? 'Paused. You have the phone' : esc(who ? W.agentStep : W.steps[now])}</span><small class="el">${who ? esc(who) : `Step ${now + 1} of ${W.steps.length}`}</small></div><span class="stop"${go('stopped')}>${ICON.stop}Stop</span></div>${open ? plan(now) + `<div class="pair">${btn('ghost', paused ? 'Hand back' : 'Take control', { p: p2 })}${btn('saf', 'Hide steps')}</div>` : ''}</div>`;
+
+/* ── States ──────────────────────────────────────────────────────────────── */
+const STATES = [
+  {
+    id: 'rest', title: 'Sarthi waits at the edge of the screen', short: 'Waiting', surface: 'Over any app', phones: true, at: [0, 0], to: ['ask:main'],
+    render: () => overApp({ tab: edgeTab({ p: 1 }) })
+      + overApp({ tab: edgeTab({ cls: 'left' }) + `<span class="pinat" style="left:24px;top:462px">${pin(2)}</span>` })
+      + overApp({ under: `<div class="under vid">${ICON.play}</div>`, tab: edgeTab({ cls: 'thin', p: 3 }) }).replace('class="sbar "', 'class="sbar lt"'),
+    notes: [
+      { h: 'A tab, not a button', t: 'Today a round button floats over the app and covers the Do it button, switches and the result card. The new control is a slim tab on the screen edge, 18 px wide, so nothing under it is hidden. A tap opens the ask sheet. Press and hold starts listening at once.' },
+      { h: 'It goes where you put it', t: 'Drag it up or down, or across to the left edge. Sarthi remembers the place separately for upright and sideways use.' },
+      { h: 'Thinner in full screen', t: 'In a video, a game or the camera it shrinks to a 5 px line. A swipe in from that line opens the ask sheet.' },
+    ],
+  },
+  {
+    id: 'ask', title: 'You tell it what to do', short: 'Asking', surface: 'Over any app', phones: true, at: [1, 0], to: ['working:main', 'clarify:or'],
+    render: () => overApp({ dim: true, sheet: sheet(`<h3>${pin(1, true)}What should I do?</h3><div class="askbar"><span class="say typed">${esc(W.ask)}</span><span class="mic">${ICON.mic}</span></div>${btn('solid', 'Do it', { to: 'working' })}`) })
+      + overApp({ dim: true, sheet: sheet(`<h3>${pin(2, true)}Listening</h3>${wave()}<div class="quote">${esc(W.heard)}</div><div class="pair">${btn('ghost', 'Type')}${btn('solid', 'Done', { to: 'working' })}</div>`) })
+      + overApp({ dim: true, sheet: sheet(`<h3>${pin(3, true)}Did you say this?</h3><div class="quote">${esc(W.unsure)}</div><div class="pair">${btn('ghost', 'Say it again')}${btn('solid', 'Yes', { to: 'working' })}</div>`) }),
+    notes: [
+      { h: 'One sheet for typing and talking', t: 'The sheet slides up from the bottom, above the keyboard. The field takes typing, and the saffron microphone switches to listening. Do it is the only main button. The old sheet had Talk and Do it side by side, with the floating button on top of one of them.' },
+      { h: 'Listening', t: 'Words appear as they are heard, in Hindi, English or both. A pause does not end the sentence. Done sends it, and so does two seconds of silence after a full sentence.' },
+      { h: 'When it is not sure what it heard', t: 'Words heard with little certainty wait for a yes. Nothing starts until the person answers.' },
+    ],
+  },
+  {
+    id: 'clarify', title: 'It asks when it is not sure who or what you mean', short: 'Which one?', surface: 'Over any app', phones: true, at: [1, 1], to: ['working'],
+    render: () => overApp({ dim: true, sheet: sheet(`<h3>${pin(1, true)}Which Priya?</h3><div class="choices">${choice(esc(W.c.priya), { to: 'working', v: 'Sister' })}${choice(esc(W.c.priya2), { to: 'working' })}${choice('Someone else')}</div>`) })
+      + overApp({ dim: true, sheet: sheet(`<h3>${pin(2, true)}Which Priya?</h3><div class="askbar"><span class="say typed">The one from the office</span><span class="mic">${ICON.mic}</span></div>${btn('solid', 'Answer', { to: 'working' })}`) }),
+    notes: [
+      { h: 'It never guesses who gets a message', t: 'When two contacts match, Sarthi stops and shows them. The word beside a name comes from Memory ("Priya Sharma is my sister"). A choice can be touched or said aloud.' },
+      { h: 'Your own answer', t: 'Someone else opens a field to type or say an answer in your own words.' },
+      { h: 'Remember the choice?', t: 'Should Sarthi remember that "Priya" means this person next time, or ask every time? Asking every time is safer, remembering is faster.', q: true },
+    ],
+  },
+  {
+    id: 'working', title: 'It works, and you can see and stop it', short: 'Working', surface: 'Over any app', phones: true, at: [2, 0], to: ['confirm:auto main', 'done:auto', 'stopped', 'blocked:or'],
+    render: () => overApp({ top: capsule({ now: 1, p: 1 }) + `<span class="ring" style="left:150px;top:400px">${pin(2)}</span>` })
+      + overApp({ top: capsule({ now: 2, open: true, p2: 3 }) })
+      + overApp({ top: capsule({ now: 2, open: true, paused: true, p: 4 }) }),
+    notes: [
+      { h: 'A capsule at the top', t: 'While Sarthi works, a dark capsule sits under the status bar with the current step and Stop. It replaces the bar at the bottom, which covered buttons and the keyboard. Stop is always in this one place. The edge tab is hidden while the capsule shows.' },
+      { h: 'Every touch is shown', t: 'A saffron ring marks each place Sarthi taps, for half a second.' },
+      { h: 'The steps', t: 'Pulling the capsule down shows the to-do list: done steps filled, the current one bold. Take control pauses the task so you can use the phone.' },
+      { h: 'Paused', t: 'After Take control, the capsule says so and offers Hand back. Sarthi then looks at the screen again before it goes on, and never repeats a step by itself.' },
+    ],
+  },
+  {
+    id: 'confirm', title: 'It asks before a step you cannot undo', short: 'Asks first', surface: 'Over any app', phones: true, at: [3, 0], to: ['done:main', 'working:back'],
+    render: () => overApp({ dim: true, under: chatApp(), sheet: sheet(`<h3>${pin(1, true)}Send this to ${esc(W.c.priya)}?</h3><div class="quote">${esc(W.msg)}</div><p>In ${esc(W.app)}</p><div class="pair">${btn('ghost', 'Don\u2019t send', { to: 'working' })}${btn('solid', 'Send', { to: 'done', p: 2 })}</div>`) })
+      + overApp({ dim: true, sheet: sheet(`<h3>${pin(3, true)}What should it say?</h3><div class="askbar"><span class="say typed">${esc(W.instead)}</span><span class="mic">${ICON.mic}</span></div>${btn('solid', 'Change it', { to: 'working' })}`) })
+      + overApp({ dim: true, under: payApp(), sheet: sheet(`<h3>${pin(4, true)}This step pays ${rupees(W.pay.amt)}</h3><p>To ${esc(W.pay.to)}</p>${btn('solid', 'I will press Pay myself', { to: 'working' })}`) }),
+    notes: [
+      { h: 'The exact words, the person and the app', t: 'Before sending, calling, deleting or installing, Sarthi shows what will happen in full: who gets it, the exact text, and which app.' },
+      { h: 'Buttons say what they do', t: 'Send and Don\u2019t send, not Allow and Deny. There is no "Always" choice, so this question cannot be switched off from here. No answer in 30 seconds counts as no.' },
+      { h: 'Change it in your own words', t: 'Saying or typing a correction goes back to work with the new instruction, and the question comes again with the new text.' },
+      { h: 'Sarthi never pays', t: 'When a step would pay, Sarthi stops and gives the phone back. The person presses Pay themselves. This cannot be changed in Settings.' },
+    ],
+  },
+  {
+    id: 'done', title: 'It tells you what it did', short: 'Done', surface: 'Over any app', phones: true, at: [4, 0], to: ['rest:back', 'ask'],
+    render: () => overApp({ under: chatApp(`<p class="out">${esc(W.msg)}</p>`), sheet: `<div class="res"><div class="top"><div class="t"><h3>${pin(1, true)}Sent to ${esc(W.c.priya)}</h3><p>${esc(W.msg)}</p></div><span class="round"${go('rest')}>${ICON.x}</span></div>${btn('ghost sm', 'Ask something else', { to: 'ask' })}</div>` })
+      + overApp({ under: chatApp(`<p class="out">${esc(W.msg)}</p>`), sheet: `<div class="res"><div class="top"><div class="t"><h3>${pin(2, true)}Sent. Anything else?</h3></div><span class="mic">${ICON.mic}</span></div>${wave()}${btn('ghost sm', 'Mic off', { to: 'rest' })}</div>` })
+      + overApp({ sheet: `<div class="res"><div class="top"><div class="t"><h3>${pin(3, true)}${esc(W.info)}</h3></div><span class="round"${go('rest')}>${ICON.x}</span></div><div class="pair">${btn('ghost sm', 'Copy')}${btn('ghost sm', 'Ask something else', { to: 'ask' })}</div></div>` }),
+    notes: [
+      { h: 'A small card, then it leaves', t: 'The result is one line of what happened, in the past tense, with the words that were sent. The card sits at the bottom and closes itself after six seconds, so it never blocks the app for long. The edge tab returns when it closes.' },
+      { h: 'A spoken task keeps listening', t: 'When the task was spoken, the answer is read aloud and the microphone stays on for the next request, until Mic off, "bas" or "that\u2019s all".' },
+      { h: 'An answer instead of an action', t: 'When the task was a question, the card holds the answer and stays until it is closed. Copy puts it on the clipboard.' },
+    ],
+  },
+  {
+    id: 'stopped', title: 'It stopped, or could not finish', short: 'Stopped', surface: 'Over any app', phones: true, at: [2, 1], to: ['ask:back', 'rest:back'],
+    render: () => overApp({ sheet: `<div class="res"><div class="top"><div class="t"><h3>${pin(1, true)}Stopped at step 3 of ${W.steps.length}</h3><p>Nothing was sent.</p></div><span class="round"${go('rest')}>${ICON.x}</span></div>${btn('ghost sm', 'Try again', { to: 'ask' })}</div>` })
+      + overApp({ sheet: `<div class="res"><div class="top"><div class="t"><h3>${pin(2, true)}I could not find ${esc(W.c.priya)} in ${esc(W.app)}</h3></div><span class="round"${go('rest')}>${ICON.x}</span></div><div class="pair">${btn('ghost sm', 'Close', { to: 'rest' })}${btn('ghost sm', 'Tell me who', { to: 'ask' })}</div></div>` })
+      + overApp({ sheet: `<div class="res"><div class="top"><div class="t"><h3>${pin(3, true)}Claude did not answer</h3><p>Step 2 of ${W.steps.length} is waiting.</p></div><span class="round"${go('rest')}>${ICON.x}</span></div>${btn('ghost sm', 'Go on', { to: 'working' })}</div>` }),
+    notes: [
+      { h: 'After Stop', t: 'The card says how far it got and what did not happen, in one line each. Try again opens the ask sheet with the same request filled in.' },
+      { h: 'When it cannot do it', t: 'The reason is said in plain words from the person\u2019s side, never as an error code. The way forward is a button.' },
+      { h: 'When the AI or the internet fails', t: 'Sarthi tries again by itself three times. After that the task waits, and Go on continues from the step it was on. It never repeats a step on the phone by itself.' },
+    ],
+  },
+  {
+    id: 'blocked', title: 'Apps and fields it never touches', short: 'Never touches', surface: 'Over any app', phones: true, at: [3, 1], to: ['rest:back'],
+    render: () => overApp({ under: payApp(), dim: true, sheet: sheet(`<h3>${pin(1, true)}Sarthi does not work in ${esc(W.payApp)}</h3>${btn('solid', 'OK', { to: 'rest' })}`) })
+      + overApp({ under: `<div class="under"><div class="u-head"><b>Sign in</b></div><div class="u-body"><div class="u-pay"><span>Email</span><span>Password</span><span class="u-btn">Sign in</span></div></div></div>`, dim: true, sheet: sheet(`<h3>${pin(2, true)}You type the password</h3>${btn('solid', 'Done, go on', { to: 'working' })}`) })
+      + page({ title: 'Never touches', back: 'safety', body: `<div class="card rows">${pin(3)}${W.never.map((a) => row('', esc(a), { chev: false })).join('')}</div>${btn('ghost', 'Add an app', { icon: 'plus' })}` }),
+    notes: [
+      { h: 'Money, bank and password apps are off limits', t: 'In these apps Sarthi takes no screenshot, reads nothing and taps nothing. Today it works there and only asks before paying. The capsule closes and this sheet is all that shows.' },
+      { h: 'Passwords, PINs and one-time codes', t: 'Sarthi never reads or types them. It hands the phone over and waits for Done.' },
+      { h: 'The list', t: 'The list ships with the common payment, banking and password apps. The person can add apps. The ones it ships with cannot be removed.' },
+    ],
+  },
+  {
+    id: 'home', title: 'Home is a dashboard', short: 'Home', surface: 'App', phones: true,
+    render: () => page({ navOn: 'home', body: `<h2 class="hello">${pin(1, true)}Namaste, ${esc(W.me)}</h2>
+        <div class="askbar"${go('ask')}><span class="say">Ask Sarthi</span><span class="mic">${ICON.mic}</span></div>
+        <div class="seg">${pin(2)}<span class="on">Do it</span><span>Show me first</span><span>Guide me</span></div>
+        <div class="stats">${pin(3)}<div class="stat"><b>${W.nToday}</b><span>Today</span></div><div class="stat"><b>${W.nAsked}</b><span>Asked first</span></div><div class="stat"><b>${W.nStopped}</b><span>Stopped</span></div></div>
+        ${h2('Do again')}<div class="chips">${W.tasks.filter((t) => t.st === 'done').slice(0, 2).map((t) => `<span class="chip el"${go('ask')}>${esc(t.t)}</span>`).join('')}</div>
+        ${h2('Recent')}${rows(...W.today.slice(0, 2).map((t) => taskRow(t, 'activity')))}` })
+      + page({ navOn: 'home', body: `<h2 class="hello">Namaste, ${esc(W.me)}</h2>
+        ${h2('2 steps left')}<div class="card rows">${pin(4)}${row('touch', 'Let Sarthi use the phone', { to: 'setup' })}${row('spark', 'Choose what does the thinking', { to: 'setup' })}</div>
+        ${h2('Works already')}<div class="chips"><span class="chip">Open Clock</span><span class="chip">Scroll down</span><span class="chip">Volume 40</span></div>` })
+      + page({ navOn: 'home', center: true, body: `<span class="mark">${ICON.wheel}</span><h2 class="hello">Sarthi is switched off</h2>${btn('solid', 'Switch it on', { to: 'setup' })}` }),
+    notes: [
+      { h: 'A place to start from', t: 'Today Home is the setup list for ever. The new Home greets the person, and the first thing on it is the ask bar, which opens the same sheet as the edge tab.' },
+      { h: 'The mode is on Home', t: 'Do it, Show me first (today "Dry run") and Guide me are one tap away, because people change them often. Today they are at the top of a long Settings page.' },
+      { h: 'Today in three numbers', t: 'Tasks today, how many times it asked first, and how many stopped. All three are counted from Activity. Below are tasks to run again and the latest ones.' },
+      { h: 'Setup only while it is unfinished', t: 'The steps that are left show as a short list and disappear when done. With phone access off, Home shows only that, with one button.' },
+    ],
+  },
+  {
+    id: 'setup', title: 'First time: three screens', short: 'Setup', surface: 'App', phones: true,
+    render: () => page({ center: true, body: `<span class="mark">${ICON.wheel}</span><h2 class="hello">${pin(1, true)}Sarthi</h2><p class="plain">Say what you want. It finds the buttons.</p>`, foot: btn('solid', 'Start') })
+      + page({ title: 'Phone access', back: 'home', body: `<p class="plain">${pin(2, true)}Sarthi reads the screen and taps for you. Android asks you to allow this once.</p>${rows(row('eyeOff', 'Password fields are never read', { chev: false }), row('shield', 'Money and bank apps are off limits', { chev: false }), row('stop', 'Stop is always on screen', { chev: false }))}`, foot: btn('solid', 'Open Android settings') })
+      + page({ title: 'The thinking', back: 'home', body: `<div class="choices">${pin(3)}${choice('Claude', { on: true })}${choice('Gemini')}${choice('Another service')}${choice('My own AI agent')}</div>${field('Claude key', '••••••••••••••••', { dim: true })}`, foot: btn('solid', 'Save and try it', { to: 'home' }) }),
+    notes: [
+      { h: 'One line about what it is', t: 'The first screen is the mark, the name and one sentence. No feature tour.' },
+      { h: 'Phone access, with the three promises', t: 'The one permission Sarthi cannot work without, and the three things people worry about, said before Android\u2019s own screen opens.' },
+      { h: 'Choosing the AI', t: 'One choice and one key. Save and try it sends a test request, then opens Home. Microphone, contacts and the rest are asked for later, the first time a task needs them.' },
+    ],
+  },
+  {
+    id: 'activity', title: 'Everything it did, with each step', short: 'Activity', surface: 'App', phones: true,
+    render: () => page({ title: 'Activity', navOn: 'activity', body: `<div class="seg">${pin(1)}<span class="on">All</span><span>Asked first</span><span>Stopped</span></div>${['Today', 'Yesterday'].map((d) => h2(d) + rows(...W.tasks.filter((t) => t.day === d).slice(0, 3).map((t) => taskRow(t, 'activity')))).join('')}` })
+      + page({ title: 'Task', back: 'activity', body: `<div class="quote">${pin(2)}${esc(W.tasks[0].t)}</div><div class="tl">${W.steps.map((s, i) => `<div class="tle ${i === W.steps.length - 1 ? 'asked' : 'good'}"><i></i><span>${esc(s)}${i === W.steps.length - 1 ? '. You said Send' : ''}</span><time>9:4${i + 1}</time></div>`).join('')}</div>`, foot: `<div class="pair">${btn('quiet', 'Delete')}${btn('ghost', 'Do again', { to: 'ask' })}</div>` })
+      + page({ title: 'Activity', navOn: 'activity', center: true, body: `<p class="plain">${pin(3, true)}Nothing yet.</p>` }),
+    notes: [
+      { h: 'Its own tab', t: 'Today the history is a list at the bottom of Home, and deleting it is in Settings. Activity is now a tab, grouped by day, with a filter for the tasks where Sarthi asked first or stopped.' },
+      { h: 'One task, step by step', t: 'Each step with its time, and what the person answered when Sarthi asked. Do again opens the ask sheet with the request filled in. Delete removes this one task.' },
+      { h: 'Empty', t: 'Two words. The ask bar on Home is where a first task starts.' },
+    ],
+  },
+  {
+    id: 'memory', title: 'What it remembers about you', short: 'Memory', surface: 'App', phones: true,
+    render: () => page({ title: 'Memory', navOn: 'memory', body: `<div class="askbar">${pin(1)}<span class="say">Search</span>${ICON.search}</div>${['People', 'Preferences'].map((k) => h2(k) + rows(...W.notes.filter((n) => n.k === k).map((n) => row('', esc(n.t), { to: 'memory' })))).join('')}`, foot: btn('ghost', 'Add a note', { icon: 'plus' }) })
+      + page({ title: 'Note', back: 'memory', body: `${field('Note', esc(W.notes[0].t), { tall: true })}<div class="chips">${pin(2)}<span class="chip on">People</span><span class="chip">Preferences</span><span class="chip">Places</span></div>${rows(row('', 'Learned from a task on 23 Dec', { chev: false }))}`, foot: `<div class="pair">${btn('quiet', 'Delete')}${btn('solid', 'Save', { to: 'memory' })}</div>` })
+      + page({ title: 'Memory', navOn: 'memory', body: rows(row('', `${pin(3, true)}Remember by itself`, { tog: true }), row('', 'Save a copy of everything')) + `<p class="plain">Nothing yet.</p>`, foot: btn('ghost', 'Add a note', { icon: 'plus' }) }),
+    notes: [
+      { h: 'Notes in groups', t: 'Notes are grouped by what they are about, with search on top. Today they are one flat list under a paragraph of explanation.' },
+      { h: 'One note', t: 'The text, its group, and where it came from. Delete removes it for good.' },
+      { h: 'The two switches', t: 'Remember by itself and Save a copy of everything stay on this page, at the top when the list is empty and under the list otherwise. Notes stay on the phone.' },
+    ],
+  },
+  {
+    id: 'settings', title: 'Settings is a short list that opens pages', short: 'Settings', surface: 'App', phones: true,
+    render: () => page({ title: 'Settings', navOn: 'settings', body: `<div class="card rows">${pin(1)}${row('play', 'How it works', { v: 'Do it', to: 'settings' })}${row('shield', 'Safety', { to: 'safety' })}${row('volume', 'Voice', { v: W.voice, to: 'voice' })}${row('spark', 'The thinking', { v: W.model, to: 'brain' })}</div>
+        ${rows(row('chat', 'Calls and chats', { v: 'Off', to: 'calls' }), row('bot', 'Agents and websites', { to: 'connections' }), row('look', 'Look', { v: 'Light' }), row('info', 'About', { to: 'about' }))}` })
+      + page({ title: 'How it works', back: 'settings', body: `<div class="choices">${pin(2)}${choice('Do it', { on: true })}${choice('Show me first')}${choice('Guide me')}</div>${rows(row('', 'Lock my touches while it works', { tog: true }), row('', 'Work faster, check less', { tog: false }), row('', 'Only in one app', { v: 'Off' }))}` })
+      + page({ title: 'Look', back: 'settings', body: `<div class="choices">${pin(3)}${choice('Light', { on: true })}${choice('Dark')}${choice('Same as the phone')}</div>${rows(row('', 'Edge tab side', { v: 'Right' }), row('', 'Edge tab size', { v: 'Slim' }), row('', 'Show each touch', { tog: true }))}` }),
+    notes: [
+      { h: 'Eight rows in place of one long page', t: 'Today Settings is a single page about fifteen screens long. Each group is now a row that shows its current value and opens its own page. Agents and Websites move here from the bottom bar, which goes from five tabs to four.' },
+      { h: 'How it works', t: 'The three modes, with the switches that change how a task runs. Show me first is today\u2019s Dry run.' },
+      { h: 'Look', t: 'Light, dark or the phone\u2019s setting, and where the edge tab sits. The see-through glass option goes away with the old theme.' },
+    ],
+  },
+  {
+    id: 'safety', title: 'Safety: what it asks about, and where it never goes', short: 'Safety', surface: 'App', phones: true,
+    render: () => page({ title: 'Safety', back: 'settings', body: `${h2('Ask me before it')}<div class="card rows">${pin(1)}${row('', 'Sends or posts', { tog: true })}${row('', 'Calls', { tog: true })}${row('', 'Deletes', { tog: true })}${row('', 'Installs or accepts', { tog: true })}${row('', 'Touches what it cannot read', { tog: true })}${row('', 'Does any step', { tog: false })}</div>
+        ${rows(row('', `${pin(2, true)}Paying`, { v: 'Always you', chev: false }), row('', 'Never touches', { v: `${W.never.length} apps`, to: 'blocked' }))}` })
+      + page({ title: 'Only in one app', back: 'safety', body: `<div class="choices">${pin(3)}${choice('Any app', { on: true })}${choice(esc(W.app))}${choice('Clock')}${choice('Gmail')}${choice('Spotify')}</div>` }),
+    notes: [
+      { h: 'The questions, as switches', t: 'The same six switches as today, under one heading that completes each label: "Ask me before it sends or posts".' },
+      { h: 'What cannot be switched off', t: 'Paying shows as a fixed row with no switch. Never touches opens the list of apps Sarthi stays out of.' },
+      { h: 'Only in one app', t: 'Picking an app keeps Sarthi inside it: it reads and acts nowhere else until this is set back to Any app.' },
+    ],
+  },
+  {
+    id: 'voice', title: 'Voice: who speaks, how, and in which language', short: 'Voice', surface: 'App', phones: true,
+    render: () => page({ title: 'Voice', back: 'settings', body: `${rows(row('volume', `${pin(1, true)}Spoken by`, { v: W.voice, to: 'voice' }), row('globe', 'Language', { v: W.lang }))}
+        ${h2('Manner')}<div class="chips"><span class="chip on">Calm</span><span class="chip">Deep</span><span class="chip">Plain</span></div>
+        ${rows(row('', 'Say every answer', { tog: false }), row('', 'Listen again after each task', { tog: true }), row('', 'Listen on this phone only', { tog: false }))}`, foot: btn('ghost', 'Hear it', { icon: 'volume' }) })
+      + page({ title: 'Voice', back: 'settings', body: '', over: `<div class="scrimm"></div>` + sheet(`<h3>${pin(2, true)}Spoken by</h3><div class="choices">${choice('This phone')}${choice('Azure', { on: true, v: 'Key saved' })}${choice('Gemini', { v: 'Add a key' })}${choice('Fish Audio', { v: 'Add a key' })}</div>`) })
+      + page({ title: 'Azure', back: 'voice', body: `${field('Azure Speech key', '••••••••••••••••', { dim: true })}${field('Region', esc(W.region))}${field('Voice', esc(W.voiceName))}${field(`${pin(3, true)}Resource address, for listening in calls`, esc(W.address))}`, foot: btn('solid', 'Save and hear it', { to: 'voice' }) }),
+    notes: [
+      { h: 'One page for the voice', t: 'Today the voice is spread over five sections of Settings: Its voice, Fish Audio, Azure, a Gemini key, and Listening and speaking. They become one page, with the service behind one row.' },
+      { h: 'Choosing the service', t: 'A sheet lists the four services. One with a saved key can be picked at once. One without opens its own page to add the key.' },
+      { h: 'A page for each service', t: 'Azure has four fields. The resource address is only needed for listening in calls. If Azure refuses the key, the phone\u2019s own voice speaks and says why.' },
+    ],
+  },
+  {
+    id: 'brain', title: 'The thinking: which AI, and its key', short: 'The thinking', surface: 'App', phones: true,
+    render: () => page({ title: 'The thinking', back: 'settings', body: `<div class="choices">${pin(1)}${choice('Claude', { on: true, v: 'Key saved' })}${choice('Gemini', { v: 'Add a key' })}${choice('Another service')}${choice('My own AI agent')}</div>` })
+      + page({ title: 'Claude', back: 'brain', body: `${field('Claude key', '••••••••••••••••', { dim: true })}${h2('Model')}<div class="chips">${pin(2)}${W.models.map((m) => `<span class="chip ${W.model.endsWith(m) ? 'on' : ''}">${m}</span>`).join('')}</div><p class="fine">Claude answered in 1.2 seconds.</p>`, foot: `<div class="pair">${btn('quiet', 'Remove key')}${btn('solid', 'Save and try it', { to: 'brain' })}</div>` })
+      + page({ title: 'Claude', back: 'brain', body: `${field('Claude key', '••••••••••••••••', { dim: true })}<p class="err">${pin(3, true)}Claude did not accept this key.</p>${h2('Model')}<div class="chips">${W.models.map((m) => `<span class="chip ${W.model.endsWith(m) ? 'on' : ''}">${m}</span>`).join('')}</div>`, foot: btn('solid', 'Save and try it', { to: 'brain' }) }),
+    notes: [
+      { h: 'One choice', t: 'Whichever is picked does the thinking for every task. A service with a saved key says so on its row.' },
+      { h: 'Key and model together', t: 'The model is three chips, not a field to type a model name into. Save and try it sends a small test request and shows how long the answer took.' },
+      { h: 'A wrong key', t: 'The reason shows under the field in the person\u2019s words. The key that worked before stays in use until a new one passes the test.' },
+    ],
+  },
+  {
+    id: 'calls', title: 'Calls and chats, off until you switch them on', short: 'Calls and chats', surface: 'App', phones: true,
+    render: () => page({ title: 'Calls and chats', back: 'settings', body: `<div class="card rows">${pin(1)}${row('phone', 'Answer phone calls', { tog: false })}${row('phone', 'Answer internet calls', { tog: false })}${row('chat', 'Answer chats', { tog: false })}</div>` })
+      + page({ title: 'Calls and chats', back: 'settings', body: `${rows(row('phone', 'Answer phone calls', { tog: true }), row('phone', 'Answer internet calls', { tog: false }), row('chat', 'Answer chats', { tog: false }))}
+        ${rows(row('', `${pin(2, true)}Whose calls`, { v: 'My contacts' }), row('', 'After how long', { v: '15 seconds' }), row('', 'Write down what is said', { tog: true }))}${field('What it tells them', esc(W.tells), { tall: true })}` })
+      + `<div class="mob">${sbar('lt')}<div class="callscr"><span class="u-av">${initials(W.c.rohit)}</span><b>${esc(W.c.rohit)}</b><div class="said">${pin(3)}<div><span>Sarthi</span>Hello, this is Sarthi, an AI assistant. I am answering for ${esc(W.me)}.</div><div><span>${esc(first(W.c.rohit))}</span>Can he call me back about tomorrow?</div></div></div><div class="mob-foot">${btn('solid', 'Take the call myself')}</div></div>`,
+    notes: [
+      { h: 'Off', t: 'Three switches, all off. The page shows nothing else until one is on.' },
+      { h: 'On', t: 'The choices appear once a switch is on: whose calls, after how long, and what Sarthi may tell them. It always says first that it is an AI.' },
+      { h: 'During a call', t: 'The call screen shows what is being said, with one button to take the call yourself.' },
+      { h: 'The other person may not hear Sarthi', t: 'This is a known problem in the current build. Should calls stay out of the first release until it is fixed?', q: true },
+    ],
+  },
+  {
+    id: 'connections', title: 'Other AI agents, and websites it has learned', short: 'Agents, websites', surface: 'App', phones: true,
+    render: () => page({ title: 'Agents and websites', back: 'settings', body: `${h2('Agents')}<div class="card rows">${pin(1)}${row('', 'Let agents use this phone', { tog: true })}${row('bot', esc(W.agent), { v: 'See and act' })}</div>${btn('ghost', 'Pair an agent', { icon: 'plus', to: 'connections' })}
+        ${h2('Websites')}${rows(row('globe', esc(W.site)))}${btn('ghost', 'Learn a website', { icon: 'plus' })}` })
+      + page({ title: 'Pair an agent', back: 'connections', body: `${field('Name', esc(W.agent))}${h2('It may')}<div class="choices">${pin(2)}${choice('Only look')}${choice('Look and act', { on: true })}</div>${field('Its key, shown once', 'sk-sarthi-7f2c \u2026 91ab')}`, foot: btn('solid', 'Done', { to: 'connections' }) })
+      + overApp({ top: capsule({ who: W.agent, p: 3 }), tab: '' }),
+    notes: [
+      { h: 'One page for both', t: 'Agents and Websites are two tabs in the bottom bar today, though most people never use them. They become one page under Settings.' },
+      { h: 'Pairing', t: 'A name, what the agent may do, and its key, which is shown once. Reaching the phone over Wi-Fi or from the internet is not in this first design.' },
+      { h: 'When an agent is working', t: 'The capsule turns indigo and names the agent, so it is always clear who is using the phone. Stop works the same way, and an agent\u2019s risky steps always wait for a touch.' },
+    ],
+  },
+  {
+    id: 'about', title: 'About, and what went wrong', short: 'About', surface: 'App', phones: true,
+    render: () => page({ title: 'About', back: 'settings', body: `${rows(row('', `${pin(1, true)}Version`, { v: W.version, chev: false }), row('', 'What went wrong', { v: String(W.problems.length), to: 'about' }), row('', 'Licences'))}${btn('quiet', 'Delete all activity')}` })
+      + page({ title: 'What went wrong', back: 'about', body: `<div class="card rows">${pin(2)}${W.problems.map((p) => `<div class="row"><div class="two"><b>${esc(p.t)}</b><span>${p.at}</span></div></div>`).join('')}</div>` }),
+    notes: [
+      { h: 'About', t: 'Version, the list of problems and the licences of the projects Sarthi builds on. Delete all activity is a quiet red button here and asks once more before it deletes.' },
+      { h: 'What went wrong', t: 'What kind of problem and when, in a sentence each, with no messages and no keys. The last 200 are kept on the phone.' },
+    ],
+  },
+];
+
+/* ── Storyboard engine (keep as is) ─────────────────────────────────────── */
+const byId = Object.fromEntries(STATES.map((s, i) => [s.id, { ...s, n: String(i + 1).padStart(2, '0') }]));
+const edgesOf = (s) => (s.to || []).map((t) => { const [id, kind = ''] = t.split(':'); return { from: s.id, id, kind }; });
+const needsClick = (e) => !/\b(auto|or)\b/.test(e.kind);
+const startId = () => (STATES.find((s) => s.at && !STATES.some((o) => edgesOf(o).some((e) => e.id === s.id && !e.kind.includes('back')))) || STATES[0]).id;
+const params = new URLSearchParams(location.search);
+
+function drawFlow() {
+  const W_ = 168, H = 46, GX = 214, GY = 66, PAD = 12;
+  const nodes = STATES.filter((s) => s.at);
+  const svg = document.getElementById('flow');
+  if (!nodes.length) { svg.closest('.map-wrap').remove(); return; }
+  const TOP = nodes.some((s) => edgesOf(s).some((e) => e.kind.includes('over') && byId[e.id])) ? 52 : PAD;
+  // close up empty columns and rows, so removing a state never leaves a gap
+  const xs = [...new Set(nodes.map((s) => s.at[0]))].sort((p, q) => p - q), ys = [...new Set(nodes.map((s) => s.at[1]))].sort((p, q) => p - q);
+  const cols = xs.length, rows = ys.length;
+  const pos = (s) => ({ x: PAD + xs.indexOf(s.at[0]) * GX, y: TOP + ys.indexOf(s.at[1]) * GY });
+  let edges = '';
+  nodes.forEach((s) => edgesOf(s).forEach(({ id, kind }) => {
+    const b = byId[id];
+    if (!b || !b.at) return;
+    const A = pos(s), B = pos(b);
+    let d;
+    if (A.x === B.x) d = `M${A.x + W_ / 2},${A.y + H} L${B.x + W_ / 2},${B.y - 4}`;
+    else if (kind.includes('back')) d = `M${A.x + 24},${A.y + H} C${A.x + 24},${A.y + H + 30} ${B.x + W_ - 24},${B.y + H + 30} ${B.x + W_ - 24},${B.y + H + 4}`;
+    else if (kind.includes('over')) d = `M${A.x + W_ - 30},${A.y} C${A.x + W_ - 30},${A.y - 46} ${B.x + 30},${B.y - 46} ${B.x + 30},${B.y - 4}`;
+    else { const x1 = A.x + W_, y1 = A.y + H / 2, x2 = B.x - 4, y2 = B.y + H / 2, m = (x1 + x2) / 2; d = `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`; }
+    edges += `<path class="edge ${kind}" d="${d}" marker-end="url(#${kind.includes('main') ? 'ah2' : 'ah'})"/>`;
+  }));
+  const boxes = nodes.map((s) => { const p = pos(s); const n = byId[s.id].n; return `<g class="node" data-jump="${s.id}" tabindex="0" role="link" aria-label="${n} ${esc(s.title)}">
+    <rect x="${p.x}" y="${p.y}" width="${W_}" height="${H}" rx="10"/><text class="num" x="${p.x + 12}" y="${p.y + 19}">${n}</text><text x="${p.x + 12}" y="${p.y + 35}">${esc(s.short)}</text></g>`; }).join('');
+  const w = PAD * 2 + (cols - 1) * GX + W_, h = TOP + PAD + (rows - 1) * GY + H + 6;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.style.width = `${w}px`;
+  svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0,0 L8,4 L0,8 z"/></marker><marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-main" d="M0,0 L8,4 L0,8 z"/></marker></defs>${edges}${boxes}`;
+  svg.querySelectorAll('.node').forEach((g) => {
+    g.addEventListener('click', () => jump(g.dataset.jump));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter') jump(g.dataset.jump); });
+  });
+  const rest = STATES.filter((s) => !s.at);
+  document.getElementById('others').innerHTML = rest.length ? `<span>Also drawn:</span>` + rest.map((s) => `<a href="#s-${s.id}"><b>${byId[s.id].n}</b>${esc(s.short)}</a>`).join('') : '';
+}
+
+function fitFrame(fit, maxW = fit.clientWidth, maxH = Infinity) {
+  const f = fit.querySelector('.frame');
+  const s = Math.min(1, maxW / 1200, maxH / f.offsetHeight);
+  f.style.transform = `scale(${s})`;
+  fit.style.height = `${f.offsetHeight * s}px`;
+  return s;
+}
+
+function drawSheets() {
+  const only = params.get('only');
+  if (only) document.body.classList.add('only');
+  const incoming = (id) => STATES.filter((s) => edgesOf(s).some((e) => e.id === id && !e.kind.includes('back')));
+  document.getElementById('sheets').innerHTML = STATES.filter((s) => !only || s.id === only).map((s) => {
+    let k = 0;
+    const from = incoming(s.id);
+    return `<section class="sheet" id="s-${s.id}">
+      <div class="sheet-head"><span class="n">${byId[s.id].n}</span><h2>${esc(s.title)}</h2><span class="surface-tag">${s.surface}</span>
+        ${from.length ? `<span class="from">from ${from.map((f) => `<a href="#s-${f.id}">${esc(f.short)}</a>`).join(', ')}</span>` : ''}</div>
+      <div class="canvas"><div class="fit"><div class="frame ${s.phones ? 'phones' : ''}">${s.render()}</div></div></div>
+      <div class="notes">${(s.notes || []).map((n) => `<div class="note"><mark class="pin ${n.q ? 'q' : ''}">${n.q ? '?' : ++k}</mark><div><h3>${esc(n.h)}</h3><p>${esc(n.t)}</p></div></div>`).join('')}</div>
+    </section>`;
+  }).join('');
+  document.querySelectorAll('#sheets .fit').forEach((f) => fitFrame(f));
+}
+
+function jump(id) {
+  const el = document.getElementById(`s-${id}`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth' });
+  const c = el.querySelector('.canvas'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+}
+
+/* Prototype player: one frame at a time; hotspots ([data-go]) move between states. */
+const player = document.getElementById('player'), pStage = document.getElementById('p-stage');
+let playing = null, history_ = [], testing = false;
+function play(id, push = true) {
+  const s = byId[id];
+  if (!s) return;
+  if (push && playing) history_.push(playing);
+  playing = id;
+  pStage.innerHTML = `<div class="player-fit"><div class="frame ${s.phones ? 'phones' : ''}">${s.render()}</div></div>`;
+  if (testing) return; // self-test clicks hotspots in a hidden player: no layout work
+  document.getElementById('p-n').textContent = s.n;
+  document.getElementById('p-where').textContent = s.title;
+  document.getElementById('p-back').disabled = !history_.length;
+  if (!player.classList.contains('open')) { player.classList.add('open'); document.body.style.overflow = 'hidden'; }
+  fitPlayer();
+}
+function fitPlayer() {
+  const box = pStage.querySelector('.player-fit'); if (!box) return;
+  const f = box.firstElementChild;
+  const s = Math.min(1, (pStage.clientWidth - 48) / 1200, (pStage.clientHeight - 48) / f.offsetHeight);
+  f.style.transform = `scale(${s})`; f.style.transformOrigin = 'top left';
+  box.style.width = `${1200 * s}px`; box.style.height = `${f.offsetHeight * s}px`;
+}
+function closePlayer() { player.classList.remove('open'); document.body.style.overflow = ''; playing = null; history_ = []; }
+function flashHotspots(root) { root.classList.add('show-hot'); setTimeout(() => root.classList.remove('show-hot'), 900); }
+
+document.addEventListener('click', (e) => {
+  const hot = e.target.closest('[data-go]');
+  if (player.contains(e.target) && pStage.contains(e.target)) {
+    if (hot) play(hot.dataset.go); else flashHotspots(pStage);
+    return;
+  }
+  if (hot && document.getElementById('sheets').contains(hot)) jump(hot.dataset.go);
+});
+document.getElementById('play-btn').addEventListener('click', () => { history_ = []; play(startId(), false); });
+document.getElementById('p-close').addEventListener('click', closePlayer);
+document.getElementById('p-back').addEventListener('click', () => history_.length && play(history_.pop(), false));
+document.getElementById('p-hot').addEventListener('click', (e) => { const on = pStage.classList.toggle('show-hot'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
+document.addEventListener('keydown', (e) => {
+  if (!player.classList.contains('open')) return;
+  if (e.key === 'Escape') closePlayer();
+  if ((e.key === 'ArrowLeft' || e.key === 'Backspace') && history_.length) play(history_.pop(), false);
+  if (e.key === 'h' || e.key === 'H') document.getElementById('p-hot').click();
+});
+document.getElementById('hot-btn').addEventListener('click', (e) => {
+  const on = document.getElementById('sheets').classList.toggle('show-hot');
+  e.currentTarget.setAttribute('aria-pressed', String(on));
+});
+
+/* Self-test: measures the rendered storyboard. ?check shows the report; the
+   JSON copy in #sf-report is what scripts/check.py reads from headless Chrome. */
+function selfTest() {
+  const t0 = performance.now();
+  const errors = [], warnings = [];
+  const E = (id, m) => errors.push({ state: id, message: m }), Wn = (id, m) => warnings.push({ state: id, message: m });
+  const seen = new Set();
+  STATES.forEach((s) => { if (seen.has(s.id)) E(s.id, 'Two states share this id'); seen.add(s.id); });
+  const start = startId();
+  const label = (el) => { const t = (el.textContent || '').replace(/\s+/g, ' ').trim(); return t ? `“${t.slice(0, 48)}${t.length > 48 ? '…' : ''}”` : `<${el.tagName.toLowerCase()} class="${el.className}">`; };
+  STATES.forEach((s) => {
+    const sheet = document.getElementById(`s-${s.id}`);
+    if (!sheet) return;
+    const frame = sheet.querySelector('.frame');
+    const notes = s.notes || [];
+    const numbered = notes.filter((n) => !n.q).length;
+    if (notes.length < 2 || notes.length > 4) Wn(s.id, `${notes.length} notes; aim for 2–4`);
+    const pins = [...frame.querySelectorAll('.pin')];
+    for (let i = 1; i <= numbered; i++) {
+      const c = pins.filter((p) => p.textContent === String(i)).length;
+      if (!c) E(s.id, `Note ${i} (“${notes.filter((n) => !n.q)[i - 1].h}”) has no pin on the frame`);
+      if (c > 1) Wn(s.id, `Pin ${i} appears ${c} times`);
+    }
+    pins.filter((p) => Number(p.textContent) > numbered).forEach((p) => E(s.id, `Pin ${p.textContent} has no note`));
+    edgesOf(s).forEach((e) => {
+      if (!byId[e.id]) return E(s.id, `The map links to an unknown state “${e.id}”`);
+      if (needsClick(e) && !frame.querySelector(`[data-go="${e.id}"]`)) E(s.id, `Nothing on the frame leads to “${byId[e.id].short}”: add { to: '${e.id}' } to the button that does, or mark the link :auto`);
+    });
+    frame.querySelectorAll('[data-go]').forEach((h) => { if (!byId[h.dataset.go]) E(s.id, `Hotspot ${label(h)} goes to an unknown state “${h.dataset.go}”`); });
+    if (s.at && s.id !== start && !STATES.some((o) => edgesOf(o).some((e) => e.id === s.id))) Wn(s.id, 'On the map, but nothing leads here');
+    // layout: text that runs out of its box, content cut off, pins cut off or covering text
+    const scrolls = '.page, .mob-body';
+    frame.querySelectorAll('.ui, .mob').forEach((root) => {
+      const R = root.getBoundingClientRect();
+      root.querySelectorAll('*').forEach((el) => {
+        if (el.closest('.pin') || el.closest('svg')) return;
+        const cs = getComputedStyle(el);
+        const clamp = cs.getPropertyValue('-webkit-line-clamp');
+        if (cs.display === 'none' || cs.textOverflow === 'ellipsis' || (clamp && clamp !== 'none')) return;
+        const clips = cs.overflow !== 'visible';
+        if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && ![...el.children].some((c) => c.scrollWidth > c.clientWidth + 2)) E(s.id, `Text runs out of its box sideways: ${label(el)}`);
+        if (clips && !el.matches(scrolls) && el.scrollHeight > el.clientHeight + 2) E(s.id, `Content is cut off at the bottom of ${label(el)}`);
+      });
+      root.querySelectorAll('.pin').forEach((p) => {
+        const r = p.getBoundingClientRect();
+        if (r.left < R.left - 1 || r.top < R.top - 1 || r.right > R.right + 1 || r.bottom > R.bottom + 1) E(s.id, `Pin ${p.textContent} is cut off by the frame edge; pin something further in, or use pin(n, true)`);
+        if (!p.classList.contains('inl')) {
+          const host = getComputedStyle(p.parentElement);
+          const boxed = parseFloat(host.borderTopWidth) > 0 || !(host.backgroundColor === 'transparent' || host.backgroundColor.replace(/\s/g, '').endsWith(',0)')) || [...p.parentElement.children].some((c) => c !== p && parseFloat(getComputedStyle(c).borderTopWidth) > 0);
+          if (!boxed) Wn(s.id, `Pin ${p.textContent} sits on unboxed text and may cover it; use pin(${p.textContent}, true)`);
+        }
+      });
+    });
+  });
+  // click-through: open every state in the prototype and click every hotspot
+  let clicks = 0;
+  testing = true;
+  STATES.forEach((s) => {
+    play(s.id, false);
+    const n = pStage.querySelectorAll('[data-go]').length;
+    for (let i = 0; i < n; i++) {
+      play(s.id, false);
+      const h = pStage.querySelectorAll('[data-go]')[i], target = h.dataset.go;
+      if (!byId[target]) continue;
+      h.click(); clicks++;
+      if (playing !== target) E(s.id, `In the prototype, clicking ${label(h)} didn’t open “${byId[target].short}”`);
+    }
+  });
+  testing = false;
+  playing = null; history_ = []; pStage.innerHTML = '';
+  return { data: WORLD_KEY, worlds: Object.keys(WORLDS), states: STATES.length, clicks, ms: Math.round(performance.now() - t0), errors, warnings };
+}
+
+function showReport(reports) {
+  const box = document.getElementById('report');
+  const li = (x, cls) => `<li class="${cls}"><a href="#s-${x.state}">${byId[x.state] ? byId[x.state].n : x.state}</a> ${esc(x.message)}</li>`;
+  const errors = reports.reduce((n, r) => n + r.errors.length, 0);
+  box.hidden = false;
+  box.innerHTML = `<div class="report-box ${errors ? 'fail' : 'pass'}">${reports.map((rep) => `<h2>Self-test · ${rep.data} data · ${rep.clicks} prototype clicks tried · ${rep.errors.length ? `${rep.errors.length} problem${rep.errors.length > 1 ? 's' : ''}` : 'passed'}${rep.warnings.length ? `, ${rep.warnings.length} warning${rep.warnings.length > 1 ? 's' : ''}` : ''}</h2>
+    ${rep.errors.length || rep.warnings.length ? `<ul>${rep.errors.map((x) => li(x, 'e')).join('')}${rep.warnings.map((x) => li(x, 'w')).join('')}</ul>` : ''}`).join('')}
+    ${errors ? '' : '<p class="hint">Every note has its pin, every click on the map has a working hotspot, and nothing is cut off, in every dataset.</p>'}</div>`;
+  let out = document.getElementById('sf-report');
+  if (!out) { out = document.createElement('script'); out.type = 'application/json'; out.id = 'sf-report'; document.body.appendChild(out); }
+  out.textContent = JSON.stringify({ reports });
+}
+const fontsReady = () => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]);
+function runCheck() {
+  return fontsReady().then(() => new Promise((done) => setTimeout(() => {
+    const orig = WORLD_KEY;
+    const reports = Object.keys(WORLDS).map((k) => { if (k !== WORLD_KEY) useWorld(k, false); return selfTest(); });
+    if (WORLD_KEY !== orig) useWorld(orig, false);
+    showReport(reports); done();
+  }, 0)));
+}
+
+/* Data switch */
+function useWorld(k, recheck = true) {
+  setWorld(k);
+  document.querySelectorAll('[data-world]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.world === k)));
+  drawSheets();
+  if (playing) play(playing, false);
+  if (recheck && !document.getElementById('report').hidden) runCheck();
+}
+const worldKeys = Object.keys(WORLDS);
+if (worldKeys.length < 2) { document.getElementById('worlds').remove(); document.getElementById('worlds-label').remove(); }
+else document.getElementById('worlds').innerHTML = worldKeys.map((k) => `<button type="button" class="ctl" data-world="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+document.querySelectorAll('[data-world]').forEach((b) => b.addEventListener('click', () => useWorld(b.dataset.world)));
+document.getElementById('check-btn').addEventListener('click', () => runCheck());
+
+drawFlow();
+useWorld(WORLD_KEY);
+new ResizeObserver(() => { document.querySelectorAll('#sheets .fit').forEach((f) => fitFrame(f)); fitPlayer(); }).observe(document.body);
+if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+if (params.has('check')) runCheck();
+if (params.has('play')) play(params.get('play') || startId(), false);
+if (params.has('hot')) { document.getElementById('sheets').classList.add('show-hot'); pStage.classList.add('show-hot'); }
+</script>
