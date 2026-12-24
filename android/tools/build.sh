@@ -32,7 +32,7 @@ J
 over=()
 if [ -d "app/src/$stage/res" ]; then "$bt/aapt2" compile --dir "app/src/$stage/res" -o "$out/res/over.zip"; over=(-R "$out/res/over.zip"); fi
 "$bt/aapt2" link -o "$out/base.apk" -I "$lib" --manifest "$out/AndroidManifest.xml" --java "$out/gen" -A app/src/main/assets --auto-add-overlay \
-    --rename-manifest-package "$id" --min-sdk-version 30 --target-sdk-version 36 --version-code "$code" --version-name "$name" "$out/res/main.zip" "${over[@]}"
+    --rename-manifest-package "$id" --min-sdk-version 30 --target-sdk-version 36 --version-code "$code" --version-name "$name" "$out/res/main.zip" ${over[@]+"${over[@]}"}
 find app/src/main/java core/src "$out/gen" -name '*.java' > "$out/sources"
 javac --release 17 -Xlint:deprecation -encoding UTF-8 -cp "$lib" -d "$out/classes" "@$out/sources"
 (cd "$out/classes" && jar cf ../classes.jar .)
@@ -53,4 +53,4 @@ else
 fi
 [ -n "${SARTHI_KEYSTORE:-}" ] || [ "$stage" = testing ] && "$bt/apksigner" verify --min-sdk-version 30 --verbose "$apk" | sed -n 1,5p
 "$bt/aapt2" dump badging "$apk" | sed -n 1,3p
-sha256sum "$apk"
+if command -v sha256sum >/dev/null 2>&1; then sha256sum "$apk"; else shasum -a 256 "$apk"; fi

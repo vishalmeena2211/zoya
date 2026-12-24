@@ -17,7 +17,7 @@ def main(root):
         if where is None:
             continue
         for a in p.iter("archive"):
-            if a.findtext("host-os") not in (None, "linux"):
+            if a.findtext("host-os") not in (None, "macosx" if sys.platform == "darwin" else "linux"):
                 continue
             c = a.find("complete")
             kind = c.find("checksum").get("type") or "sha1"
