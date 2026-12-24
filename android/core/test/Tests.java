@@ -1,4 +1,4 @@
-import com.timidlly.openair.core.*;
+import com.vishalmeena.sarthi.core.*;
 
 import java.io.*;
 import java.net.*;
@@ -195,7 +195,7 @@ public class Tests {
 
         Person p = new Person();
         SafetyGate.Rules r = new SafetyGate.Rules();
-        SafetyGate g = new SafetyGate(r, p, "com.timidlly.openair");
+        SafetyGate g = new SafetyGate(r, p, "com.vishalmeena.sarthi");
         Tool.Context me = new Tool.Context("you", false, g, new Tool.Cancel(), ""), other = new Tool.Context("Laptop", true, g, new Tool.Cancel(), "");
         SafetyGate.Step send = new SafetyGate.Step(); send.label = "Send"; send.app = "com.chat";
         SafetyGate.Step pay = new SafetyGate.Step(); pay.label = "Pay now"; pay.app = "com.shop";
@@ -211,7 +211,7 @@ public class Tests {
         r.testing = true; r.askSend = true; n = p.asked.size();
         g.check(send, me); g.check(send, other); is("test version runs straight through", n, p.asked.size());
         g.check(pay, me); g.check(lie, other); is("test version still asks before paying, whatever the model says", n + 2, p.asked.size());
-        for (String app : new String[] {"com.android.credentialmanager", "com.google.android.gms.auth", "com.timidlly.openair"}) {
+        for (String app : new String[] {"com.android.credentialmanager", "com.google.android.gms.auth", "com.vishalmeena.sarthi"}) {
             SafetyGate.Step s = new SafetyGate.Step(); s.app = app; s.label = "Allow";
             is("never presses in " + app, "REFUSED", g.check(s, me).answer);
         }
@@ -225,8 +225,8 @@ public class Tests {
         r.askEveryStep = true; g.check(send, me); is("no Always when every step is asked", "", p.asked.get(p.asked.size() - 1).setting); r.askEveryStep = false; r.testing = true;
         is("subscribing to a channel is not paying", SafetyGate.Kind.NONE, SafetyGate.read("Subscribe", "Music channel, 2M subscribers", "com.google.android.youtube"));
         is("subscribing for a price is", SafetyGate.Kind.PAY, SafetyGate.read("Subscribe", "Premium \u20b9149 a month", "com.google.android.youtube"));
-        prompt.screenText = "Allow OpenAir Test to access your contacts?"; is("never answers a prompt about itself", "REFUSED", g.check(prompt, me).answer);
-        SafetyGate.Step own = new SafetyGate.Step(); own.app = "com.android.settings"; own.screenText = "Accessibility\nUse OpenAir"; own.label = "Off";
+        prompt.screenText = "Allow Sarthi Test to access your contacts?"; is("never answers a prompt about itself", "REFUSED", g.check(prompt, me).answer);
+        SafetyGate.Step own = new SafetyGate.Step(); own.app = "com.android.settings"; own.screenText = "Accessibility\nUse Sarthi"; own.label = "Off";
         is("never changes its own permissions", "REFUSED", g.check(own, me).answer);
         r.onlyApp = "com.chat"; is("private mode keeps to one app", "REFUSED", g.check(pay, me).answer); is("and works in it", "ALLOW", g.check(send, me).answer); r.onlyApp = "";
         r.mode = SafetyGate.Mode.DRY_RUN; is("dry run presses nothing", "DRY_RUN", g.check(send, me).answer);
@@ -670,7 +670,7 @@ public class Tests {
             Tool.Context mine = new Tool.Context("you", false, new SafetyGate(r, p, "x"), new Tool.Cancel(), "");
             Future<Tool.Result> waiting = pool.submit(() -> tools.get("phone_wait_for_request").run(Json.obj(), mine));
             for (int i = 0; i < 50 && !q.agentHere(); i++) Thread.sleep(20);
-            ok("OpenAir sees the agent is there", q.agentHere());
+            ok("Sarthi sees the agent is there", q.agentHere());
             long id = s.startTask("Tell Priya I'll be late", "you", "queued");
             Requests.Item item = q.add(id, "Tell Priya I'll be late", "");
             has("the agent gets the request", waiting.get(10, TimeUnit.SECONDS).text, "Tell Priya I'll be late");

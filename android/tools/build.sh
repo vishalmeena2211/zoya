@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 # Builds the app with Google's SDK tools and Java only: no Gradle, no other downloads.
 # Usage: ANDROID_HOME=<sdk> tools/build.sh testing|production [version code]
-# The test app is signed with app/test-only.keystore, or the file in OPENAIR_TEST_KEYSTORE. That key is not in the
+# The test app is signed with app/test-only.keystore, or the file in SARTHI_TEST_KEYSTORE. That key is not in the
 # repository. An app signed with another key cannot be installed over the last one, so a new key is made only when
-# OPENAIR_NEW_TEST_KEY=1 is set.
-# The production app comes out unsigned unless OPENAIR_KEYSTORE, OPENAIR_KEY_ALIAS and OPENAIR_KEY_PASSWORD are set.
+# SARTHI_NEW_TEST_KEY=1 is set.
+# The production app comes out unsigned unless SARTHI_KEYSTORE, SARTHI_KEY_ALIAS and SARTHI_KEY_PASSWORD are set.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 stage=${1:?testing or production}; code=${2:-13}; name=0.13
-testkey=${OPENAIR_TEST_KEYSTORE:-app/test-only.keystore}; testpass=${OPENAIR_TEST_KEY_PASSWORD:-openair-test}
+testkey=${SARTHI_TEST_KEYSTORE:-app/test-only.keystore}; testpass=${SARTHI_TEST_KEY_PASSWORD:-sarthi-test}
 if [ "$stage" = testing ] && [ ! -f "$testkey" ]; then
-    if [ "${OPENAIR_NEW_TEST_KEY:-}" != 1 ]; then echo "The test key $testkey is missing. Put it there, or set OPENAIR_NEW_TEST_KEY=1 to make a new one. The phone's old test app then has to be removed first, with its data."; exit 3; fi
-    keytool -genkeypair -keystore "$testkey" -storepass "$testpass" -keypass "$testpass" -alias test -dname "CN=OpenAir test only" -keyalg RSA -keysize 2048 -validity 10000 -storetype PKCS12
+    if [ "${SARTHI_NEW_TEST_KEY:-}" != 1 ]; then echo "The test key $testkey is missing. Put it there, or set SARTHI_NEW_TEST_KEY=1 to make a new one. The phone's old test app then has to be removed first, with its data."; exit 3; fi
+    keytool -genkeypair -keystore "$testkey" -storepass "$testpass" -keypass "$testpass" -alias test -dname "CN=Sarthi test only" -keyalg RSA -keysize 2048 -validity 10000 -storetype PKCS12
 fi
 bt=$ANDROID_HOME/build-tools/36.0.0; lib=$ANDROID_HOME/platforms/android-36/android.jar
-pkg=com.timidlly.openair; id=$pkg; testing=false
+pkg=com.vishalmeena.sarthi; id=$pkg; testing=false
 if [ "$stage" = testing ]; then id=$pkg.test; name=$name-test; testing=true; elif [ "$stage" != production ]; then echo "testing or production"; exit 2; fi
-out=build/$stage; mkdir -p build; rm -rf "build/$stage"; mkdir -p "$out"/{res,gen/com/timidlly/openair,classes,dex}
+out=build/$stage; mkdir -p build; rm -rf "build/$stage"; mkdir -p "$out"/{res,gen/com/vishalmeena/sarthi,classes,dex}
 
 # Gradle normally puts the package in the manifest and takes the tools: hints out.
 sed -e "s|<manifest |<manifest package=\"$pkg\" |" -e 's| xmlns:tools="[^"]*"||' -e 's|tools:[A-Za-z]*="[^"]*"||' -e "s|[$]{applicationId}|$id|" app/src/main/AndroidManifest.xml > "$out/AndroidManifest.xml"
-cat > "$out/gen/com/timidlly/openair/BuildConfig.java" <<J
+cat > "$out/gen/com/vishalmeena/sarthi/BuildConfig.java" <<J
 package $pkg;
 public final class BuildConfig {
     public static final boolean TESTING = Boolean.parseBoolean("$testing");
@@ -43,14 +43,14 @@ z=zipfile.ZipFile(sys.argv[1],"a",zipfile.ZIP_DEFLATED)
 for f in sorted(glob.glob(sys.argv[2]+"/*.dex")): z.write(f,os.path.basename(f))
 z.close()' "$out/full.apk" "$out/dex"
 "$bt/zipalign" -P 16 -f 4 "$out/full.apk" "$out/aligned.apk"
-apk=build/openair-$stage.apk
+apk=build/sarthi-$stage.apk
 if [ "$stage" = testing ]; then
     "$bt/apksigner" sign --ks "$testkey" --ks-pass "pass:$testpass" --ks-key-alias test --out "$apk" "$out/aligned.apk"
-elif [ -n "${OPENAIR_KEYSTORE:-}" ]; then
-    "$bt/apksigner" sign --ks "$OPENAIR_KEYSTORE" --ks-pass env:OPENAIR_KEY_PASSWORD --ks-key-alias "$OPENAIR_KEY_ALIAS" --out "$apk" "$out/aligned.apk"
+elif [ -n "${SARTHI_KEYSTORE:-}" ]; then
+    "$bt/apksigner" sign --ks "$SARTHI_KEYSTORE" --ks-pass env:SARTHI_KEY_PASSWORD --ks-key-alias "$SARTHI_KEY_ALIAS" --out "$apk" "$out/aligned.apk"
 else
     cp "$out/aligned.apk" "$apk"; echo "Not signed: no production key was given."
 fi
-[ -n "${OPENAIR_KEYSTORE:-}" ] || [ "$stage" = testing ] && "$bt/apksigner" verify --min-sdk-version 30 --verbose "$apk" | sed -n 1,5p
+[ -n "${SARTHI_KEYSTORE:-}" ] || [ "$stage" = testing ] && "$bt/apksigner" verify --min-sdk-version 30 --verbose "$apk" | sed -n 1,5p
 "$bt/aapt2" dump badging "$apk" | sed -n 1,3p
 sha256sum "$apk"

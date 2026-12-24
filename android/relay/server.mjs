@@ -1,7 +1,7 @@
-// A small relay, so agents in the cloud can reach OpenAir on a phone. No libraries: node relay/server.mjs
+// A small relay, so agents in the cloud can reach Sarthi on a phone. No libraries: node relay/server.mjs
 // The phone calls out and waits here for work; nothing connects in to the phone.
-// PHONE_KEY: a long random text, also entered in OpenAir under Agents. PORT: default 8080.
-// Put it behind HTTPS. Agents use https://your-relay/mcp with the key OpenAir made for them; the phone checks that key.
+// PHONE_KEY: a long random text, also entered in Sarthi under Agents. PORT: default 8080.
+// Put it behind HTTPS. Agents use https://your-relay/mcp with the key Sarthi made for them; the phone checks that key.
 import http from 'node:http';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 
@@ -58,4 +58,4 @@ const server = http.createServer(async (req, res) => {
     send(res, 404, '{}');
   } catch { send(res, 400, '{}'); }
 });
-server.listen(PORT, () => console.log('OpenAir relay on port ' + server.address().port));
+server.listen(PORT, () => console.log('Sarthi relay on port ' + server.address().port));

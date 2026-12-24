@@ -11,4 +11,4 @@
     android:isAccessibilityTool="false"
     android:description="@string/hands_description"
     android:summary="@string/hands_summary"
-    android:settingsActivity="com.timidlly.openair.MainActivity" />
+    android:settingsActivity="com.vishalmeena.sarthi.MainActivity" />

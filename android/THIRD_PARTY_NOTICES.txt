@@ -1,4 +1,4 @@
-OpenAir uses ideas, wording and design from three open source projects, and three open source fonts and icon sets.
+Sarthi uses ideas, wording and design from three open source projects, and three open source fonts and icon sets.
 
 
 ==== Freefall ====
