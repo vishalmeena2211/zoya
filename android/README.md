@@ -13,7 +13,7 @@ It needs Android 11 or newer. Test version 0.13 builds and runs.
 - **Calls and chats:** can answer calls and messages for you and always says that it is an AI. Off until you switch it on.
 - **Websites:** studies a page and keeps the site's calls as tools it can use again.
 
-Two apps come from the same code. **Sarthi Test** runs tasks straight through and asks before it pays. **Sarthi** also asks before it sends, calls, deletes or installs.
+Two apps come from the same code. **Sarthi Test** runs tasks straight through. Neither version ever pays. **Sarthi** also asks before it sends, calls, deletes or installs.
 
 ## Known problems
 

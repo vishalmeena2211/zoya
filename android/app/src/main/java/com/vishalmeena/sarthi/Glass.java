@@ -56,6 +56,9 @@ final class Glass extends Drawable {
     static int level(Context c) {
         // The person can switch the look off, and Android's own high contrast text asks for plain surfaces too.
         if (!App.the.flag("glass", true) || Settings.Secure.getInt(c.getContentResolver(), "high_text_contrast_enabled", 0) == 1) return SOLID;
+        // Solid surfaces, so the words on a card are never mixed with the app behind it. The see-through look is kept
+        // in the code and can be switched back on with the setting "glass_clear".
+        if (!App.the.flag("glass_clear", false)) return SOLID;
         return Build.VERSION.SDK_INT >= 31 && c.getSystemService(WindowManager.class).isCrossWindowBlurEnabled() ? BLUR : TINT;
     }
 

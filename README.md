@@ -92,7 +92,7 @@ Then on the phone:
 2. Choose the AI and paste your own key for it, or connect your own AI agent under **Agents**.
 3. Touch the Sarthi button and say what you want.
 
-The test app does risky steps without asking and asks only before it pays. More: [android/README.md](android/README.md).
+The test app does risky steps without asking. Neither app ever pays. More: [android/README.md](android/README.md).
 
 **3. Change it**
 
@@ -148,11 +148,11 @@ These are plans, with no dates promised.
 
 **Does it understand Hindi?** Yes. You can speak Hindi and English, also mixed.
 
-**Is it safe?** The production app asks before it sends, calls, deletes, installs or pays, and **Stop** is always on the screen while it works. It can still make mistakes, so watch what it does.
+**Is it safe?** The production app asks before it sends, calls, deletes or installs, never pays, and **Stop** is always on the screen while it works. It can still make mistakes, so watch what it does.
 
 ## Before you use it
 
-Sarthi can see your screen and act in your apps. The **test** versions do risky steps without asking and ask only before they pay. The **production** versions also ask before they send, call, delete or install, and the download above is one of these.
+Sarthi can see your screen and act in your apps. The **test** versions do risky steps without asking. The **production** versions ask before they send, call, delete or install. Neither ever pays, and the download above is one of these.
 
 What a task needs from the screen goes to the AI service you chose. There is no Sarthi server and no tracking. Password fields are left out.
 

@@ -176,7 +176,7 @@ REA is a large toolkit that runs on Node.js and drives Chrome, so it cannot run 
 | Rule | Where it is enforced |
 |---|---|
 | Asks before sending, calling, posting, deleting, installing | Safety gate, from the button's own words and the model's stated purpose. You can turn these checks off. |
-| Always asks before paying | Safety gate. No switch. |
+| Never pays, and stays out of payment, banking and password apps | Safety gate. No switch. |
 | Never types into a password field, and hides what is in one | Screen reader and tap code |
 | Never touches Android's permission prompts, the installer, its own accessibility page or its own confirmation card | Blocked package list |
 | Stop is always on screen while it works | On the bar with the step. Volume down twice stops too. |
@@ -191,7 +191,7 @@ Both are built from the same code.
 |---|---|---|
 | Asks before sending, calling, deleting | No, it runs straight through | Yes, until you touch "Always allow this kind of step" or switch it off |
 | Asks before it answers Android's permission and install windows | Yes, until you touch Always | Yes, until you touch Always |
-| Asks before paying | Yes | Yes |
+| Pays | Never | Never |
 | Stop, encrypted keys, hidden password fields, a key for each agent | Yes | Yes |
 | Name, icon and signature | Its own, so both can be installed | Its own. The key is never in the repository. |
 
