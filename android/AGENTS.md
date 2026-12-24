@@ -47,7 +47,7 @@ Sarthi for Android, by Vishal Meena. Read `README.md` for what it is and `docs/D
 - A new version changes three places: `versionCode` and `versionName` in `app/build.gradle`, and the first lines of `tools/build.sh`.
 - Changed tables need a step in `Store` that brings an older database along. People update over the app they have.
 - Never change the package names or the test key of an app that somebody has installed. The update would fail, or their data would be lost.
-- Colours: Sarthi green `#019961` and neutral greys, light and dark.
+- Colours: Sarthi saffron `#E07A12` with indigo `#2E2A72` and neutral greys, light and dark.
 
 ## What has to stay true
 

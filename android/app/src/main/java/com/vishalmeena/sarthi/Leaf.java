@@ -1503,7 +1503,7 @@ final class Leaf {
     }
 
     /**
-     * The floating button: a drop of green glass with Sarthi's own mark in it. It lies still while it waits, which
+     * The floating button: a drop of saffron glass with Sarthi's own mark in it. It lies still while it waits, which
      * costs no battery. While it listens it moves with the voice, and while it works a light runs around it.
      */
     private static final class LeafView extends View {

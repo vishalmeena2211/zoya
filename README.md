@@ -90,7 +90,7 @@ Then on the phone:
 
 1. Open **Sarthi Test** and switch on **Let Sarthi use the phone**.
 2. Choose the AI and paste your own key for it, or connect your own AI agent under **Agents**.
-3. Touch the green button and say what you want.
+3. Touch the Sarthi button and say what you want.
 
 The test app does risky steps without asking and asks only before it pays. More: [android/README.md](android/README.md).
 

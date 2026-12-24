@@ -1,7 +1,7 @@
 package com.vishalmeena.sarthi.core;
 
 /**
- * Sarthi's own face for video calls: a drop of green glass with eyes, a mouth and a hand. It is drawn from a few
+ * Sarthi's own face for video calls: a drop of saffron glass with eyes, a mouth and a hand. It is drawn from a few
  * numbers that follow what goes on in the call. It looks like nobody, on purpose, and says below that it is an AI.
  */
 public final class Face {
@@ -17,7 +17,7 @@ public final class Face {
         void oval(int color, double x, double y, double rx, double ry);
     }
 
-    private static final int GREEN = 0xff019961, DEEP = 0xff017a4e, SHINE = 0x40ffffff, WHITE = 0xffffffff, INK = 0xff0a2922, SOFT = 0x33019961;
+    private static final int GREEN = 0xffe07a12, DEEP = 0xff9c4f00, SHINE = 0x40ffffff, WHITE = 0xffffffff, INK = 0xff0a2922, SOFT = 0x33019961;
 
     // Where everything is now. Each number runs after its goal, so nothing jumps.
     private double open = 1, lookX, lookY, brow, mouth, smile = 0.6, tilt, nod, hand, wave, swell;

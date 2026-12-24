@@ -1,6 +1,6 @@
 # Sarthi for Android: system design
 
-Sarthi by Vishal Meena is an agent that lives on the phone. A green button with its logo floats over every app and the home screen. You touch it and say what you want, or hold it to type, and it does it in your apps. Other AI agents can use the phone through it too, and with no API key they can do all the thinking.
+Sarthi by Vishal Meena is an agent that lives on the phone. A saffron button with its logo floats over every app and the home screen. You touch it and say what you want, or hold it to type, and it does it in your apps. Other AI agents can use the phone through it too, and with no API key they can do all the thinking.
 
 The button is the main interface. The full window is only for setup, memory, websites, agents and settings.
 
@@ -8,7 +8,7 @@ The button is the main interface. The full window is only for setup, memory, web
 
 1. Sarthi reads the app that is open, so "send hi" with a chat open means that chat.
 2. It thinks, and writes a to-do list. The list shows on the screen and is saved with the task.
-3. It acts at once. Every tap, long press, swipe and typing shows a green mark. It can also draw with a finger, zoom with two and double-tap.
+3. It acts at once. Every tap, long press, swipe and typing shows a saffron mark. It can also draw with a finger, zoom with two and double-tap.
 4. It ticks off each step, then answers on a card. It answers aloud when you spoke, and listens again by itself, until you say "stop" or "that's all", touch **Mic off**, or stay quiet for five minutes. Touching the button, moving it, closing the card or using the phone leaves the microphone on. A pause does not end your sentence: it waits a moment for more words. If the phone's recogniser stops answering or gives no final words, Sarthi takes what it understood so far, tries another way of listening, and says so. It never listens during a phone call or while music plays.
 
 While it works, a bar shows the step with two buttons. The screen does not answer your touches until you press **Take control**, which pauses it so you can use the phone, and **Hand back** lets it look again and go on. **Stop** ends the task. When it can't tell who or what you mean, it asks with choices, and never guesses who gets a message. You can touch a choice, say it, or type an answer of your own. Its questions before a risky step can be answered the same way. Paying, and what another agent wants to do, always take a touch.
@@ -197,7 +197,7 @@ Both are built from the same code.
 
 ## The look
 
-Clear glass with one colour, Sarthi green. `Glass.java` draws the bar, the plan and the cards, and `app.css` does the same for the app's pages.
+Clear glass with one colour, Sarthi saffron. `Glass.java` draws the bar, the plan and the cards, and `app.css` does the same for the app's pages.
 
 - On Android 12 and later what is behind a surface is softly blurred. Android blurs only behind a real window, so each surface sits in a frame that lends the blur. If that fails, the surface is shown without it.
 - Where the phone does not blur, for example to save the battery, surfaces are less see-through. The smallest text keeps a contrast of 4.5 over pure black and pure white.
