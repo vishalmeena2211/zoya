@@ -27,7 +27,7 @@ import java.util.List;
 @SuppressLint("SetTextI18n")
 public final class AskActivity extends Activity {
     private EditText field;
-    private TextView title, state, going;
+    private TextView title, state, going, open;
     private Button talk, go;
     private boolean aloud, listening;
     private List<String> others = Collections.emptyList();
@@ -77,7 +77,7 @@ public final class AskActivity extends Activity {
         AskActivity a = front;
         if (a == null || !a.listening) return false;
         a.stopListening();
-        a.state.setText("The microphone is off. Type, or touch Talk.");
+        a.tell("The microphone is off. Type, or touch the microphone.");
         return true;
     }
 
@@ -129,7 +129,7 @@ public final class AskActivity extends Activity {
         title.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
         title.setTextColor(getColor(R.color.ink));
         head.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView open = new TextView(this);
+        open = new TextView(this);
         open.setText("Open app");
         open.setTextSize(15);
         open.setTextColor(getColor(R.color.action));
@@ -165,19 +165,22 @@ public final class AskActivity extends Activity {
         field.setOnEditorActionListener((v, id, e) -> { send(); return true; });
         // Whoever starts to type is done talking.
         field.setOnTouchListener((v, e) -> { if (listening && e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) hush(); return false; });
-        sheet.addView(field, new LinearLayout.LayoutParams(-1, -2));
-
         LinearLayout row = new LinearLayout(this);
-        row.setPadding(0, px(12), 0, 0);
-        talk = button("Talk", false);
+        row.setGravity(Gravity.BOTTOM);
+        row.addView(field, new LinearLayout.LayoutParams(0, -2, 1));
+        talk = button("", false);
+        talk.setContentDescription("Talk");
+        mic(false);
         talk.setOnClickListener(v -> { if (listening) stopListening(); else listen(); });
         go = button("Do it", true);
         go.setOnClickListener(v -> send());
-        row.addView(talk, new LinearLayout.LayoutParams(0, px(50), 1));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, px(50), 1);
-        p.leftMargin = px(10);
-        row.addView(go, p);
+        LinearLayout.LayoutParams m = new LinearLayout.LayoutParams(px(52), px(52));
+        m.leftMargin = px(8);
+        row.addView(talk, m);
         sheet.addView(row);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, px(52));
+        p.topMargin = px(12);
+        sheet.addView(go, p);
 
         FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         back.addView(sheet, at);
@@ -234,16 +237,32 @@ public final class AskActivity extends Activity {
         going.setText("Goes on from \"" + from + "\". Touch here to start fresh.");
         going.setVisibility(from.isEmpty() || answer != null ? View.GONE : View.VISIBLE);
         String brain = App.the.brain();
-        state.setText(Hands.on == null ? "First switch on Sarthi in Accessibility. Touch Open app."
+        tell(Hands.on == null ? "First switch on Sarthi in Accessibility. Touch Open app."
                 : brain.isEmpty() ? "Simple commands work now. For the rest, touch Open app and choose what does the thinking."
                 : brain.equals("agent") ? "Goes to your own agent" + (App.the.requests.agentHere() ? ", which is connected." : ". It is not connected right now.")
                 : "Goes to " + (brain.equals("claude") ? "Claude" : brain.equals("other") ? App.the.store.setting("other_name", "your AI service") : "Gemini") + ".");
-        if (answer != null) state.setText("Type your answer, or touch Talk.");
+        // The line shows only when the person has to do something first. Otherwise the sheet is the title, the field and one button.
+        boolean setUp = Hands.on == null || brain.isEmpty();
+        state.setVisibility(answer == null && (setUp || brain.equals("agent") && !App.the.requests.agentHere()) ? View.VISIBLE : View.GONE);
+        open.setVisibility(answer == null && setUp ? View.VISIBLE : View.GONE);
         if (listen) listen();
         else {
             field.requestFocus();
             field.postDelayed(() -> { if (!isFinishing() && field.getWindowInsetsController() != null) field.getWindowInsetsController().show(WindowInsets.Type.ime()); }, 150);
         }
+    }
+
+    /** Says something in the line under the title, and shows the line. */
+    private void tell(String words) { state.setText(words); state.setVisibility(View.VISIBLE); }
+
+    /** The microphone button: saffron while it waits, indigo while it listens. The title says so too. */
+    private void mic(boolean on) {
+        android.graphics.drawable.Drawable icon = getDrawable(R.drawable.ic_mic).mutate();
+        if (on) icon.setTint(getColor(R.color.action_text));
+        android.graphics.drawable.LayerDrawable l = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {shape(on ? R.color.action : R.color.brand, 16), icon});
+        l.setLayerInset(1, px(14), px(14), px(14), px(14));
+        talk.setBackground(l);
+        if (title != null && answer == null) title.setText(on ? "Listening" : "What should I do?");
     }
 
     private Button button(String s, boolean main) {
@@ -264,7 +283,7 @@ public final class AskActivity extends Activity {
         }
         listening = true;
         Leaf.wanted();
-        talk.setText("Listening\u2026");
+        mic(true);
         App.the.voice.listen(this, new Voice.Heard() {
             @Override public void partly(String s) { if (listening) field.setText(s); }
             @Override public void all(String s, List<String> more, float sure) {
@@ -274,26 +293,26 @@ public final class AskActivity extends Activity {
                 field.setText(s);
                 aloud = true;
                 others = more;
-                if (sure >= 0 && sure < 0.4f && !BuildConfig.TESTING) { state.setText("Did I hear that right? Change it if not, then touch " + go.getText() + "."); return; }
+                if (sure >= 0 && sure < 0.4f && !BuildConfig.TESTING) { tell("Did I hear that right? Change it if not, then touch " + go.getText() + "."); return; }
                 send();
             }
             @Override public void failed(String why, int kind) {
                 stopListening();
-                if (again && kind != TROUBLE) finish(); else state.setText(why);
+                if (again && kind != TROUBLE) finish(); else tell(why);
             }
         });
     }
 
     private void stopListening() {
         listening = false;
-        talk.setText("Talk");
+        mic(false);
         App.the.voice.stopListening();
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         super.onRequestPermissionsResult(code, names, results);
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) listen();
-        else state.setText("To talk to Sarthi, allow the microphone. You can still type.");
+        else tell("To talk to Sarthi, allow the microphone. You can still type.");
     }
 
     private void send() {
@@ -307,7 +326,7 @@ public final class AskActivity extends Activity {
             to.accept(s);
             return;
         }
-        if (Hands.on == null) { state.setText("First switch on Sarthi in Accessibility. Touch Open app."); return; }
+        if (Hands.on == null) { tell("First switch on Sarthi in Accessibility. Touch Open app."); return; }
         finish();
         overridePendingTransition(0, 0);
         App.the.runner.ask(s, aloud, others);
