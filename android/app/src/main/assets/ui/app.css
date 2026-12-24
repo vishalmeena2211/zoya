@@ -1,12 +1,19 @@
-@font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Space Grotesk";src:url(space-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Fraunces;src:url(fraunces-latin-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Mukta;src:url(mukta-devanagari-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+@font-face{font-family:Mukta;src:url(mukta-latin-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Mukta;src:url(mukta-devanagari-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+@font-face{font-family:Mukta;src:url(mukta-latin-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Mukta;src:url(mukta-devanagari-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+@font-face{font-family:Mukta;src:url(mukta-latin-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Mukta;src:url(mukta-devanagari-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+@font-face{font-family:Mukta;src:url(mukta-latin-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 /* light-dark() only came to WebView in 2024, so the two sets of colors are written out. */
 :root{color-scheme:light dark;--bg:#F6EDDD;--surface:#FFFDF8;--sunken:#F3E8D6;--ink:#241A12;--ink2:#6B5B4B;--line:#EBDFCC;--line2:#D6C4A8;--brand:#E07A12;--text:#2E2A72;--soft:#FCE8CF;--act:#2E2A72;--on:#FFFAF1;--pick:#E8E5F6;--glass:#FFFDF8;--bar:#FFFDF8;--rim:rgba(255,255,255,.95);--rim2:rgba(255,255,255,.3);--deep:rgba(36,26,18,.10);--b1:transparent;--b2:transparent;--b3:transparent}
 @media(prefers-color-scheme:dark){:root{--bg:#17110C;--surface:#221912;--sunken:#1B140E;--ink:#FBF3E6;--ink2:#CDBBA6;--line:#3A2C1F;--line2:#54402C;--text:#BDB8F6;--soft:#3B2A17;--act:#BDB8F6;--on:#17143F;--pick:#2A2752;--glass:#221912;--bar:#221912;--rim:rgba(255,255,255,.22);--rim2:rgba(255,255,255,.04);--deep:rgba(0,0,0,.35);--b1:transparent;--b2:transparent;--b3:transparent}}
 *{box-sizing:border-box;min-width:0;margin:0}html,body{height:100%}
 /* A see-through look: surfaces of clear glass over soft warm light. It stands still, so it costs no battery. */
-body{background:radial-gradient(60% 38% at 8% 4%,var(--b1),transparent 100%),radial-gradient(55% 34% at 102% 30%,var(--b3),transparent 100%),radial-gradient(70% 40% at 20% 78%,var(--b2),transparent 100%),radial-gradient(50% 30% at 96% 100%,var(--b1),transparent 100%),var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
-h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.15}h1{font-size:29px;margin:18px 0 6px}h2{font-size:19px;margin:26px 0 10px}
+body{background:radial-gradient(60% 38% at 8% 4%,var(--b1),transparent 100%),radial-gradient(55% 34% at 102% 30%,var(--b3),transparent 100%),radial-gradient(70% 40% at 20% 78%,var(--b2),transparent 100%),radial-gradient(50% 30% at 96% 100%,var(--b1),transparent 100%),var(--bg);color:var(--ink);font:16px/1.45 Mukta,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.15}h1{font-size:29px;margin:18px 0 6px}h2{font-size:19px;margin:26px 0 10px}
 button,input,textarea,select{font:inherit;color:inherit}button{border:0;background:none;text-align:start;padding:0}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
@@ -47,7 +54,7 @@ div.li{cursor:default}
 .seg [aria-checked=true]{background:var(--act);color:var(--on)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
 .stat{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
-.stat b{display:block;font:600 26px/1.15 "Space Grotesk",Inter,sans-serif}
+.stat b{display:block;font:600 26px/1.15 Fraunces,Georgia,serif}
 .stat span{font-size:13px;color:var(--ink2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
 .chip{border:1px solid var(--line2);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:600;background:var(--glass);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px}
