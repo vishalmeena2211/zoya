@@ -113,7 +113,10 @@ public final class SafetyGate {
             "com.google.android.apps.nbu.paisa.user", "com.phonepe.app", "net.one97.paytm", "in.org.npci.upiapp",
             "in.amazon.mShop.android.shopping.pay", "com.paypal.android.p2pmobile", "com.venmo",
             "com.squareup.cash", "com.google.android.apps.walletnfcrel", "com.revolut.revolut",
-            "com.transferwise.android", "com.dreamplug.androidapp", "com.mobikwik_new", "com.freecharge.android"));
+            "com.transferwise.android", "com.dreamplug.androidapp", "com.mobikwik_new", "com.freecharge.android",
+            // Banks, password managers and code generators: Sarthi stays out of these as well.
+            "com.snapwork.hdfc", "com.sbi.lotusintouch", "com.csam.icici.bank.imobile", "com.axis.mobile",
+            "com.x8bit.bitwarden", "com.lastpass.lpandroid", "com.agilebits.onepassword", "com.google.android.apps.authenticator2"));
 
     private static final Pattern RESET = Pattern.compile("erase all data|factory (data )?reset|delete all data|wipe (this )?(phone|device)");
 
@@ -124,6 +127,7 @@ public final class SafetyGate {
         if (NEVER.contains(app)) {
             return "This is an Android security prompt. Only you can answer it.";
         }
+        if (MONEY_APPS.contains(app)) return "Sarthi does not work in payment, banking and password apps. Only you use this one.";
         if (PROMPTS.contains(app) && fold(screenText).contains("sarthi")) {
             return "This prompt is about Sarthi itself. Only you can answer it.";
         }
@@ -251,19 +255,8 @@ public final class SafetyGate {
         }
     }
 
-    /** Which setting "Always" switches off. Never one for paying, for another agent, or when every step should be asked. */
-    private String always(Kind kind, boolean external, Step s) {
-        if (kind == Kind.PAY || external || rules.askEveryStep) return "";
-        if (PROMPTS.contains(s.app) && rules.askPrompts) return "ask_prompts";
-        switch (kind) {
-            case SEND: if (rules.askSend) return "ask_send"; break;
-            case CALL: if (rules.askCall) return "ask_call"; break;
-            case DELETE: if (rules.askDelete) return "ask_delete"; break;
-            case ACCEPT: if (rules.askAccept) return "ask_accept"; break;
-            default: break;
-        }
-        return s.unknownTarget ? "ask_unknown" : "";
-    }
+    /** No question offers "Always" any more. The switches are in Settings, where the person chooses with time to think. */
+    private String always(Kind kind, boolean external, Step s) { return ""; }
 
     public static final class Decision {
         public final Answer answer;
@@ -289,6 +282,8 @@ public final class SafetyGate {
                     : "Guide is on, so Sarthi shows the way and you press. Use the show tool.", false);
         }
         Kind kind = judge(s);
+        // Sarthi never pays, whoever asks and whatever the settings say. The step is the person's own.
+        if (kind == Kind.PAY && !s.readOnly) return new Decision(Answer.REFUSED, "This step pays, and Sarthi never pays. Do not look for another way to pay. Tell the person that the next step is theirs to press, and finish.", false);
         if (!asks(kind, context.external, s)) return new Decision(Answer.ALLOW, "", false);
         boolean yes = person.confirm(new Ask(context.caller, kind, Text.blank(s.appName) ? s.app : s.appName, s.action, s.detail, always(kind, context.external, s)), context.cancel);
         context.cancel.check();

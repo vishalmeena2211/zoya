@@ -598,13 +598,20 @@ final class Leaf {
     private static void buildBar() {
         bar = new LinearLayout(context);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackground(new Glass(context, px(28), false));
-        bar.setPadding(px(16), px(6), px(6), px(6));
+        bar.setBackground(shape(color(R.color.capsule), 22, 0));
+        bar.setPadding(px(10), px(6), px(6), px(6));
+        android.widget.ImageView wheel = new android.widget.ImageView(context);
+        wheel.setImageDrawable(context.getDrawable(R.drawable.mark));
+        wheel.setBackground(shape(color(R.color.brand), 14, 0));
+        wheel.setPadding(px(6), px(6), px(6), px(6));
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(px(28), px(28));
+        wp.rightMargin = px(10);
+        bar.addView(wheel, wp);
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
-        caption = text("", 12, color(R.color.glass_ink2), false);
+        caption = text("", 12, color(R.color.capsule_ink2), false);
         caption.setMaxLines(1);
-        stepNow = text("", 14, color(R.color.ink), true);
+        stepNow = text("", 14, color(R.color.capsule_ink), true);
         stepNow.setMaxLines(2);
         for (TextView t : new TextView[] {caption, stepNow}) { t.setEllipsize(TextUtils.TruncateAt.END); words.addView(t); }
         words.setOnClickListener(v -> {
@@ -618,10 +625,14 @@ final class Leaf {
         control.setOnClickListener(v -> App.the.runner.hold(!held));
         Button stop = button("Stop", true);
         stop.setOnClickListener(v -> App.the.runner.stop());
+        control.setTextColor(color(R.color.capsule_ink));
+        control.setBackground(shape(Color.TRANSPARENT, 14, color(R.color.capsule_ink2)));
+        stop.setTextColor(color(R.color.stop));
+        stop.setBackground(shape(color(R.color.capsule_ink), 14, 0));
         for (Button b : new Button[] {control, stop}) {
-            b.setTextSize(14);
-            b.setPadding(px(13), 0, px(13), 0);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, px(46));
+            b.setTextSize(13);
+            b.setPadding(px(11), 0, px(11), 0);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, px(40));
             p.leftMargin = px(6);
             bar.addView(b, p);
         }
@@ -637,7 +648,7 @@ final class Leaf {
         if (plan == null) {
             plan = new LinearLayout(context);
             plan.setOrientation(LinearLayout.VERTICAL);
-            plan.setBackground(new Glass(context, px(20), false));
+            plan.setBackground(shape(color(R.color.capsule), 20, 0));
             plan.setPadding(px(14), px(8), px(14), px(8));
             planAt = params(width(), WindowManager.LayoutParams.WRAP_CONTENT, false);
         }
@@ -647,8 +658,8 @@ final class Leaf {
             boolean ticked = i < done, current = i == done;
             LinearLayout row = new LinearLayout(context);
             row.setPadding(0, px(2), 0, px(2));
-            row.addView(text(ticked ? "\u2713" : String.valueOf(i + 1), 13, color(ticked || current ? R.color.action : R.color.glass_ink2), true), new LinearLayout.LayoutParams(px(22), -2));
-            TextView t = text(list.get(i), 13, color(current ? R.color.ink : R.color.glass_ink2), current);
+            row.addView(text(ticked ? "\u2713" : String.valueOf(i + 1), 13, color(ticked || current ? R.color.brand : R.color.capsule_ink2), true), new LinearLayout.LayoutParams(px(22), -2));
+            TextView t = text(list.get(i), 13, color(current ? R.color.capsule_ink : R.color.capsule_ink2), current);
             t.setMaxLines(1);
             t.setEllipsize(TextUtils.TruncateAt.END);
             row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
@@ -1302,7 +1313,9 @@ final class Leaf {
             }
             boolean aloud = !pay && a.caller.equals("you");
             if (aloud) { TextView h = hint(); h.setPadding(0, px(6), 0, 0); c.addView(h); }
-            Button no = button("Don't", false), yes = button(pay ? "Pay" : "Allow", true);
+            // The buttons say what happens, so nobody has to work out what "Allow" allows.
+            String act = a.kind == SafetyGate.Kind.SEND ? "Send" : a.kind == SafetyGate.Kind.CALL ? "Call" : a.kind == SafetyGate.Kind.DELETE ? "Delete" : pay ? "Pay" : "Allow";
+            Button no = button("Don't " + act.toLowerCase(java.util.Locale.ENGLISH), false), yes = button(act, true);
             no.setOnClickListener(v -> { if (closed(c)) reply.accept(false, false, ""); });
             yes.setOnClickListener(v -> { if (closed(c)) reply.accept(true, false, ""); });
             // A tap that was on its way to something else must not count as a yes.
