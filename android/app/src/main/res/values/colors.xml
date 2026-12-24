@@ -14,4 +14,6 @@
     <color name="brand_soft">#FCE8CF</color>
     <color name="action">#2E2A72</color>
     <color name="action_text">#FFFAF1</color>
+    <!-- On saffron, in light and dark alike. -->
+    <color name="tab_ink">#241A12</color>
 </resources>

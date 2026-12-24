@@ -108,6 +108,10 @@ final class Leaf {
     private static int px(float v) { return Math.round(v * dp); }
     private static int color(int id) { return context.getColor(id); }
 
+    /** The tab on the screen edge. The window is a little wider than what is drawn, so a finger finds it. */
+    private static int tabW() { return px(26); }
+    private static int tabH() { return px(72); }
+
     // ---- windows ----
 
     private static WindowManager.LayoutParams params(int w, int h, boolean touch) {
@@ -223,14 +227,14 @@ final class Leaf {
     private static void addButton() {
         if (leaf != null || App.the.flag("leaf_off", false)) return;
         leaf = new LeafView(context);
-        leafAt = params(px(60), px(60), true);
+        leafAt = params(tabW(), tabH(), true);
         Point s = size();
         if (homeX < 0) {
-            homeX = s.x - px(62);
-            homeY = s.y * 55 / 100;
+            homeX = s.x - tabW();
+            homeY = s.y * 45 / 100;
             String[] was = App.the.store.setting("leaf_at", "").split(",");
             if (was.length == 2) try {
-                homeX = was[0].equals("left") ? px(2) : homeX;
+                homeX = was[0].equals("left") ? 0 : homeX;
                 homeY = s.y * Integer.parseInt(was[1]) / 1000;
             } catch (NumberFormatException e) { /* the usual place */ }
         }
@@ -247,7 +251,7 @@ final class Leaf {
         ui(() -> {
             dp = context.getResources().getDisplayMetrics().density;
             Point s = size();
-            homeX = homeX > px(40) ? s.x - px(62) : px(2);
+            homeX = homeX > px(40) ? s.x - tabW() : 0;
             drop(leaf);
             leaf = null;
             addButton();
@@ -439,8 +443,8 @@ final class Leaf {
                     if (leaf != null) leaf.press(false);
                     if (moved) {
                         Point s = size();
-                        boolean left = leafAt.x + px(30) < s.x / 2;
-                        homeX = left ? px(2) : s.x - px(62);
+                        boolean left = leafAt.x + tabW() / 2 < s.x / 2;
+                        homeX = left ? 0 : s.x - tabW();
                         homeY = Math.max(edges().top, Math.min(leafAt.y, s.y - px(120)));
                         flow(leaf, leafAt, homeX, homeY);
                         String at = (left ? "left," : "right,") + homeY * 1000 / Math.max(1, s.y);
@@ -681,7 +685,7 @@ final class Leaf {
         boolean[] changed = {false};
         uiWait(() -> {
             boolean onBar = bar != null && new Rect(barAt.x, barAt.y, barAt.x + barAt.width, barAt.y + barHeight).contains(x, y);
-            boolean onLeaf = leaf != null && new Rect(leafAt.x, leafAt.y, leafAt.x + px(60), leafAt.y + px(60)).contains(x, y);
+            boolean onLeaf = leaf != null && new Rect(leafAt.x, leafAt.y, leafAt.x + tabW(), leafAt.y + tabH()).contains(x, y);
             if (!onBar && !onLeaf) return;
             changed[0] = true;
             if (onBar) through(bar, barAt, true);
@@ -1150,7 +1154,7 @@ final class Leaf {
         View f = frame(c);
         f.post(() -> {
             int top = size().y - at.y - f.getHeight();
-            if (question == c && leaf != null && !leaf.isPressed() && homeY + px(60) > top) flow(leaf, leafAt, homeX, Math.max(edges().top, top - px(68)));
+            if (question == c && leaf != null && !leaf.isPressed() && homeY + tabH() > top) flow(leaf, leafAt, homeX, Math.max(edges().top, top - px(68)));
         });
         if (spoken == null) return;
         // Some phones hear nothing here, and without the permission Android has to ask first. Both work in the sheet.
@@ -1503,35 +1507,25 @@ final class Leaf {
     }
 
     /**
-     * The floating button: a drop of saffron glass with Sarthi's own mark in it. It lies still while it waits, which
-     * costs no battery. While it listens it moves with the voice, and while it works a light runs around it.
+     * The tab on the screen edge: a slim saffron strip with Sarthi's own mark. It stands still, so it costs no
+     * battery. While it listens a soft edge moves with the voice, and while Sarthi works it is only a thin line.
      */
     private static final class LeafView extends View {
-        private final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG), glow = new Paint(Paint.ANTI_ALIAS_FLAG), rim = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG), white = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final android.graphics.Path drop = new android.graphics.Path();
+        private final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG), halo = new Paint(Paint.ANTI_ALIAS_FLAG), ink = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Drawable mark;
-        private final boolean solid, moves;
+        private final boolean moves;
         private boolean busy, listen;
         private float level;
 
         LeafView(Context c) {
             super(c);
             mark = c.getDrawable(R.drawable.mark);
-            solid = Glass.level(c) == Glass.SOLID;
             moves = Glass.moves();
-            int green = color(R.color.icon_back), r = Color.red(green), g = Color.green(green), b = Color.blue(green);
-            float m = px(30), size = px(26);
-            // Clearer in the middle, denser at the edge. The white mark stays easy to see over any app.
-            body.setShader(new android.graphics.RadialGradient(m, m - px(6), size * 1.25f, new int[] {Color.argb(solid ? 255 : 205, r, g, b), Color.argb(solid ? 255 : 225, r, g, b), Color.argb(255, r * 3 / 4, g * 3 / 4, b * 3 / 4)}, new float[] {0, 0.62f, 1}, android.graphics.Shader.TileMode.CLAMP));
-            glow.setShader(new android.graphics.LinearGradient(0, m - size, 0, m, Color.argb(solid ? 0 : 120, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP));
-            rim.setStyle(Paint.Style.STROKE);
-            rim.setStrokeWidth(px(1.5f));
-            rim.setShader(new android.graphics.LinearGradient(m - size, m - size, m + size, m + size, new int[] {Color.WHITE, Color.argb(90, 255, 255, 255), Color.argb(210, 255, 255, 255)}, null, android.graphics.Shader.TileMode.CLAMP));
-            ring.setColor(color(R.color.brand));
-            ring.setStyle(Paint.Style.STROKE);
-            ring.setStrokeWidth(px(3));
-            ring.setStrokeCap(Paint.Cap.ROUND);
-            white.setColor(Color.WHITE);
+            body.setColor(color(R.color.brand));
+            halo.setColor(color(R.color.brand));
+            halo.setAlpha(90);
+            ink.setColor(color(R.color.tab_ink));
+            ink.setStrokeCap(Paint.Cap.ROUND);
             say();
         }
 
@@ -1540,59 +1534,38 @@ final class Leaf {
         void listen(boolean b) { listen = b; level = 0; say(); invalidate(); }
         void loud(float v) { level = level * 0.6f + v * 0.4f; }
 
-        /** Gives way under the finger and springs back. */
+        /** Dims a little under the finger. It does not change size, so it never leaves the edge. */
         void press(boolean down) {
             setPressed(down);
-            if (!moves) return;
-            animate().scaleX(down ? 0.88f : 1).scaleY(down ? 0.88f : 1).setDuration(down ? 90 : 340).setInterpolator(down ? new android.view.animation.DecelerateInterpolator() : new android.view.animation.OvershootInterpolator(3));
-        }
-
-        /** A circle whose edge swings a little, like a drop. how is 0 for a plain circle. */
-        private void shape(float m, float r, float how, float t) {
-            drop.reset();
-            int n = 48;
-            for (int i = 0; i <= n; i++) {
-                double a = 2 * Math.PI * i / n;
-                double x = r + px(3) * how * (0.6 * Math.sin(3 * a + t * 3.1) + 0.4 * Math.sin(2 * a - t * 2.3));
-                float px = (float) (m + x * Math.cos(a)), py = (float) (m + x * Math.sin(a));
-                if (i == 0) drop.moveTo(px, py); else drop.lineTo(px, py);
-            }
-            drop.close();
+            setAlpha(down ? 0.8f : 1f);
         }
 
         @Override protected void onDraw(Canvas c) {
-            float m = getWidth() / 2f, r = px(24), t = (SystemClock.uptimeMillis() % 1000000) / 1000f;
+            float w = getWidth(), h = getHeight(), r = px(14), gap = px(2);
+            boolean left = leafAt != null && leafAt.x < size().x / 2;
+            // While Sarthi works the capsule at the top says so. Here only a thin line stays, and a touch on it still pauses.
+            float wide = busy ? px(5) : px(18);
             if (listen) {
-                ring.setAlpha(110);
-                c.drawCircle(m, m, r + px(1) + px(4) * level, ring);
-                ring.setAlpha(255);
+                float more = px(3) + px(5) * level;
+                c.drawRoundRect(left ? new RectF(-r, 0, wide + more, h) : new RectF(w - wide - more, 0, w + r, h), r, r, halo);
             }
-            shape(m, busy ? r - px(1) : r, moves && listen ? 0.25f + 0.75f * level : 0, t);
-            c.drawPath(drop, body);
-            c.save();
-            c.clipPath(drop);
-            c.drawOval(new RectF(m - px(17), m - px(23), m + px(17), m - px(2)), glow);
-            c.restore();
-            c.drawPath(drop, rim);
-            int half = px(15);
-            if (listen) { mic(c, m); postInvalidateDelayed(moves ? 24 : 120); return; }
-            mark.setBounds(Math.round(m) - half, Math.round(m) - half, Math.round(m) + half, Math.round(m) + half);
+            c.drawRoundRect(left ? new RectF(-r, gap, wide, h - gap) : new RectF(w - wide, gap, w + r, h - gap), r, r, body);
+            if (busy) return;
+            float x = left ? wide / 2 : w - wide / 2, y = h / 2;
+            if (listen) { mic(c, x, y); postInvalidateDelayed(moves ? 24 : 120); return; }
+            int half = px(6);
+            mark.setBounds(Math.round(x) - half, Math.round(y) - half, Math.round(x) + half, Math.round(y) + half);
             mark.draw(c);
-            if (busy) {
-                float turn = (SystemClock.uptimeMillis() % 1100) / 1100f * 360, o = r + px(3);
-                c.drawArc(new RectF(m - o, m - o, m + o, m + o), turn, 250, false, ring);
-                postInvalidateDelayed(24);
-            }
         }
 
-        /** A microphone in place of the mark, so it is plain to see that it is on. */
-        private void mic(Canvas c, float m) {
-            white.setStyle(Paint.Style.FILL);
-            c.drawRoundRect(new RectF(m - px(4), m - px(11), m + px(4), m + px(3)), px(4), px(4), white);
-            white.setStyle(Paint.Style.STROKE);
-            white.setStrokeWidth(px(2));
-            c.drawArc(new RectF(m - px(8), m - px(8), m + px(8), m + px(7)), 0, 180, false, white);
-            c.drawLine(m, m + px(7), m, m + px(11), white);
+        /** A small microphone in place of the mark, so it is plain to see that it is on. */
+        private void mic(Canvas c, float x, float y) {
+            ink.setStyle(Paint.Style.FILL);
+            c.drawRoundRect(new RectF(x - px(2.5f), y - px(8), x + px(2.5f), y + px(1)), px(2.5f), px(2.5f), ink);
+            ink.setStyle(Paint.Style.STROKE);
+            ink.setStrokeWidth(px(1.5f));
+            c.drawArc(new RectF(x - px(5), y - px(6), x + px(5), y + px(4)), 0, 180, false, ink);
+            c.drawLine(x, y + px(4), x, y + px(7), ink);
         }
     }
 }
