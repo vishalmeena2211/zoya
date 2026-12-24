@@ -485,6 +485,33 @@ public class Tests {
         GeminiVoice.Sound m = GeminiVoice.metal(a); ok("the machine is lower and as long", m.rate < a.rate && m.pcm.length == a.pcm.length && !Arrays.equals(m.pcm, a.pcm));
         ok("Hindi in English letters is noticed", GeminiVoice.hinglish("Maine Priya ko message bhej diya hai.") && !GeminiVoice.hinglish("I sent the message to Priya."));
     }
+    static void azure() throws Exception {
+        Script http = new Script(); byte[] pcm = tone(4800, 9000), wav = Ear.wav(pcm, 16000);
+        for (int i = 0; i < 3; i++) http.answers.add(new Http.Response(200, new HashMap<>(), pcm));
+        http.answers.add(new Http.Response(401, new HashMap<>(), new byte[0]));
+        GeminiVoice.Sound s = AzureVoice.speak(http, "K", "centralindia", "", "plain", "Done & <ok>");
+        ok("Azure's sound comes back as plain samples", s.pcm.length == 9600 && s.rate == 24000);
+        Http.Request q = http.asked.get(0); String said = new String(q.body, Text.UTF8);
+        ok("the key goes in a header only, to the region's own address", q.url.equals("https://centralindia.tts.speech.microsoft.com/cognitiveservices/v1") && "K".equals(q.headers.get("Ocp-Apim-Subscription-Key")) && "raw-24khz-16bit-mono-pcm".equals(q.headers.get("X-Microsoft-OutputFormat")));
+        ok("English gets the Indian English voice, and signs cannot break out of the words", said.contains("xml:lang='en-IN'") && said.contains("name='en-IN-AartiNeural'") && said.contains(">Done &amp; &lt;ok&gt;<"));
+        GeminiVoice.Sound m = AzureVoice.speak(http, "K", "centralindia", "", "machine", "\u0928\u092e\u0938\u094d\u0924\u0947");
+        ok("Hindi gets the Hindi voice, and the machine style is lower", new String(http.asked.get(1).body, Text.UTF8).contains("name='hi-IN-SwaraNeural'") && new String(http.asked.get(1).body, Text.UTF8).contains("xml:lang='hi-IN'") && m.rate < s.rate);
+        AzureVoice.speak(http, "K", "centralindia", " en-IN-NeerjaNeural ", "butler", "Maine Priya ko message bhej diya hai.");
+        ok("a chosen voice wins", new String(http.asked.get(2).body, Text.UTF8).contains("name='en-IN-NeerjaNeural'"));
+        is("Hindi in English letters gets the Hindi voice", AzureVoice.HINDI, AzureVoice.voiceFor("not a voice", "Maine Priya ko message bhej diya hai."));
+        String why = ""; try { AzureVoice.speak(http, "K", "centralindia", "", "butler", "x"); } catch (AzureVoice.Refused e) { why = e.plain(); } has("a wrong key is said plainly", why, "did not accept the key");
+        int before = http.asked.size(); boolean stopped = false;
+        for (String bad : new String[] {"", "evil.example/x", "central india", "a.b", "Centralindia"}) try { AzureVoice.speak(http, "K", bad, "", "plain", "x"); stopped = false; break; } catch (IOException e) { stopped = true; }
+        ok("a region that is not a region sends nothing", stopped && http.asked.size() == before);
+        http.then(200, Json.obj("combinedPhrases", Json.arr(Json.obj("text", " Kal  milte hain ")))); is("Azure writes down speech", "Kal milte hain", AzureVoice.hear(http, "K", "https://mine.cognitiveservices.azure.com/", wav));
+        Http.Request h = http.asked.get(before); String form = new String(h.body, java.nio.charset.StandardCharsets.ISO_8859_1);
+        ok("it asks the person's own resource, in English and Hindi", h.url.equals("https://mine.cognitiveservices.azure.com/speechtotext/transcriptions:transcribe?api-version=2025-10-15") && "K".equals(h.headers.get("Ocp-Apim-Subscription-Key")) && form.contains("name=\"definition\"") && form.contains("\"locales\":[\"en-IN\",\"hi-IN\"]"));
+        ok("the form holds the sound", form.contains("name=\"audio\"; filename=\"said.wav\"") && form.contains("RIFF") && form.trim().endsWith("--") && h.headers.get("Content-Type").startsWith("multipart/form-data; boundary="));
+        http.then(200, Json.obj("combinedPhrases", Json.arr())); is("no speech is nothing", "", AzureVoice.hear(http, "K", "https://mine.cognitiveservices.azure.com", wav));
+        before = http.asked.size(); stopped = false;
+        for (String bad : new String[] {"", "http://mine.cognitiveservices.azure.com", "https://evil.example", "https://mine.cognitiveservices.azure.com.evil.example", "https://mine.cognitiveservices.azure.com/x"}) try { AzureVoice.hear(http, "K", bad, wav); stopped = false; break; } catch (IOException e) { stopped = true; }
+        ok("an address that is not Azure's sends nothing", stopped && http.asked.size() == before);
+    }
     static void fish() throws Exception {
         Script http = new Script(); byte[] wav = Ear.wav(tone(4800, 9000), 24000);
         http.answers.add(new Http.Response(402, new HashMap<>(), new byte[0])); http.answers.add(new Http.Response(200, new HashMap<>(), wav)); http.answers.add(new Http.Response(200, new HashMap<>(), wav)); http.answers.add(new Http.Response(401, new HashMap<>(), new byte[0]));
@@ -791,7 +818,7 @@ public class Tests {
     public static void main(String[] a) throws Exception {
         Model.firstWait = 5;
         LinkedHashMap<String, Group> all = new LinkedHashMap<>();
-        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("fish", Tests::fish); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
+        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("fish", Tests::fish); all.put("azure", Tests::azure); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
         for (Map.Entry<String, Group> g : all.entrySet()) {
             if (a.length > 0 && !Arrays.asList(a).contains(g.getKey())) continue;
             int before = passed, bad = failed.size();

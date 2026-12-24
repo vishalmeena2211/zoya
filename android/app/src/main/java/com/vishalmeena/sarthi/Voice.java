@@ -15,6 +15,7 @@ import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
+import com.vishalmeena.sarthi.core.AzureVoice;
 import com.vishalmeena.sarthi.core.FishAudio;
 import com.vishalmeena.sarthi.core.GeminiVoice;
 
@@ -302,13 +303,14 @@ final class Voice {
         App.WORK.execute(() -> {
             try {
                 App app = App.the;
-                GeminiVoice.Sound s = with.equals("fish") ? FishAudio.speak(app.http, app.vault.get("fish_key"), FishAudio.BASE, app.store.setting("fish_voice", ""), manner(), BuildConfig.TESTING, text)
+                GeminiVoice.Sound s = with.equals("azure") ? AzureVoice.speak(app.http, app.vault.get("azure_key"), app.store.setting("azure_region", ""), app.store.setting("azure_voice", ""), manner(), text)
+                        : with.equals("fish") ? FishAudio.speak(app.http, app.vault.get("fish_key"), FishAudio.BASE, app.store.setting("fish_voice", ""), manner(), BuildConfig.TESTING, text)
                         : GeminiVoice.speak(app.http, app.geminiAuth(), App.GEMINI, app.store.setting("gemini_voice", ""), GeminiVoice.style(manner()), text);
                 if (turn == mine) play(s, mine);
                 said(mine);
             } catch (Exception e) {
                 // The phone's own voice does it for a while, so no answer waits for a refusal first.
-                String why = e instanceof FishAudio.Refused ? ((FishAudio.Refused) e).plain() : e.getMessage() != null && e.getMessage().matches(".*status 40[0134]\\D.*") ? "Gemini did not accept the key for the voice." : "";
+                String why = e instanceof AzureVoice.Refused ? ((AzureVoice.Refused) e).plain() : e instanceof FishAudio.Refused ? ((FishAudio.Refused) e).plain() : e.getMessage() != null && e.getMessage().matches(".*status 40[0134]\\D.*") ? "Gemini did not accept the key for the voice." : "";
                 if (!why.isEmpty()) Leaf.note(why + " This is the phone's own voice.");
                 again = System.currentTimeMillis() + 5 * 60000;
                 App.the.store.addProblem("voice", with + " " + (e instanceof java.io.IOException ? e.getMessage() : com.vishalmeena.sarthi.core.Store.where(e)));
@@ -317,11 +319,12 @@ final class Voice {
         });
     }
 
-    /** What speaks: fish, gemini or phone. Without a choice, Gemini only speaks when it already does the thinking. */
+    /** What speaks: azure, fish, gemini or phone. Without a choice, Gemini only speaks when it already does the thinking. */
     static String with() {
         App app = App.the;
         String brain = app.brain(), with = app.store.setting("talk_with", "");
         boolean thinks = brain.equals("google") || brain.equals("gemini");
+        if (with.equals("azure") && app.vault.has("azure_key") && AzureVoice.region(app.store.setting("azure_region", ""))) return "azure";
         if (with.equals("fish") && app.vault.has("fish_key")) return "fish";
         if (!with.equals("phone") && (brain.equals("google") || app.vault.has("gemini_key")) && (with.equals("gemini") || thinks)) return "gemini";
         return "phone";

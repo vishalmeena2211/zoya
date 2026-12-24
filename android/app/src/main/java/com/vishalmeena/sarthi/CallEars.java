@@ -82,6 +82,7 @@ final class CallEars {
     static String with() {
         App app = App.the;
         if (app.vault.has("fish_key")) return "Fish Audio";
+        if (app.vault.has("azure_key") && !AzureVoice.address(app.store.setting("azure_address", "")).isEmpty()) return "Azure";
         if (app.vault.has("gemini_key") || app.brain().equals("google")) return "Gemini";
         return Build.VERSION.SDK_INT >= 33 ? "this phone's speech recognition" : "";
     }
@@ -91,6 +92,7 @@ final class CallEars {
         String with = with();
         try {
             if (with.equals("Fish Audio")) return FishAudio.hear(app.http, app.vault.get("fish_key"), FishAudio.BASE, Ear.wav(pcm, RATE));
+            if (with.equals("Azure")) return AzureVoice.hear(app.http, app.vault.get("azure_key"), app.store.setting("azure_address", ""), Ear.wav(pcm, RATE));
             if (with.equals("Gemini")) return GeminiVoice.hear(app.http, app.geminiAuth(), App.GEMINI, app.store.setting("gemini_model", Model.Gemini.DEFAULT), Ear.wav(pcm, RATE));
         } catch (java.io.IOException e) {
             app.store.addProblem("speech", "in a call: " + e.getMessage());

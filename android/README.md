@@ -7,7 +7,7 @@ It needs Android 11 or newer. Test version 0.13 builds and runs.
 ## What it does on Android
 
 - **Works in your apps:** taps, types, scrolls, draws and zooms, and shows each touch and the plan while it works. The screen is locked for your touches until you press **Take control**. **Stop** is always in the same place.
-- **Listens and talks:** hands-free, with the phone's own voice, Gemini or Fish Audio.
+- **Listens and talks:** hands-free, with the phone's own voice, Azure, Gemini or Fish Audio.
 - **Thinks with the AI you choose:** Claude, Gemini, any service in the OpenAI format, or your own AI agent over MCP with no API key.
 - **Remembers:** tasks, notes and conversations stay on the phone in SQLite. API keys are encrypted by Android's Keystore.
 - **Calls and chats:** can answer calls and messages for you and always says that it is an AI. Off until you switch it on.
