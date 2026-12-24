@@ -227,7 +227,7 @@ public abstract class Model {
     // ---- Claude ----
 
     public static final class Claude extends Model {
-        public static final String DEFAULT = "claude-opus-5-6";
+        public static final String DEFAULT = "claude-haiku-5-5";
         private final List<Object> messages = new ArrayList<Object>();
         private final boolean fallbacks;
 
