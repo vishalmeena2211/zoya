@@ -759,6 +759,7 @@ final class Leaf {
         Button b = new Button(context, null, 0, android.R.style.Widget_DeviceDefault_Button_Borderless);
         b.setText(s);
         b.setAllCaps(false);
+        b.setDefaultFocusHighlightEnabled(false);
         b.setMaxLines(1);
         b.setTextSize(15);
         b.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
@@ -825,17 +826,21 @@ final class Leaf {
         drop(card);
         LinearLayout c = panel();
         boolean free = handsFree();
-        c.addView(text(listening && !unsure.isEmpty() ? cardHead + " Say yes or no" : listening ? small ? "Listening. Say what you want done" : "Listening" : free && unsure.isEmpty() ? cardHead + ". Touch the button to talk" : cardHead, 12, color(R.color.glass_ink2), listening));
+        c.addView(text(listening && !unsure.isEmpty() ? cardHead + " Say yes or no" : listening ? small ? "Listening. Say what you want done" : "Listening" : cardHead, 12, color(R.color.glass_ink2), listening));
         if (!cardText.isEmpty()) {
-            TextView t = text(cardText, 16, color(R.color.ink), false);
+            // A short result reads as a headline. A long answer stays plain, so it is easy to read.
+            TextView t = text(cardText, 17, color(R.color.ink), cardText.length() < 90);
             t.setPadding(0, px(2), 0, px(10));
             ScrollView scroll = new ScrollView(context);
+            // Android greys a scrolling area that has the focus. The card should stay one plain surface.
+            scroll.setDefaultFocusHighlightEnabled(false);
+            scroll.setFocusable(false);
             scroll.addView(t);
             c.addView(scroll, new LinearLayout.LayoutParams(-1, cardText.length() > 420 ? px(220) : -2));
         }
         heard = null;
         if (listening && !small && unsure.isEmpty()) {
-            heard = text(cardText.isEmpty() ? "Say what you want done" : "Say the next thing", 16, color(R.color.ink), true);
+            heard = text(cardText.isEmpty() ? "Say what you want done" : "Say the next thing", 14, color(R.color.glass_ink2), false);
             heard.setPadding(0, 0, 0, px(10));
             c.addView(heard);
         }
@@ -861,7 +866,11 @@ final class Leaf {
             talk.setTextColor(color(R.color.action));
             c.addView(row(yes, type, talk));
         } else if (!free) c.addView(listening ? row(type, close) : row(talk, type, close));
-        else if (!small) c.addView(talking || listening ? row(mic, close) : row(close));
+        else if (!small) {
+            Button more = button("Ask something else", false);
+            more.setOnClickListener(v -> { dropCard(); type(); });
+            c.addView(talking || listening ? row(mic, close) : row(more, close));
+        }
         if (small) c.setPadding(px(16), px(8), px(16), px(8));
         c.setOnTouchListener((v, e) -> {
             if (e.getActionMasked() != MotionEvent.ACTION_OUTSIDE ) return false;
@@ -1303,6 +1312,8 @@ final class Leaf {
                 d.setBackground(shape(color(R.color.sunken), 12, 0));
                 d.setPadding(px(12), px(10), px(12), px(10));
                 ScrollView s = new ScrollView(context);
+                s.setDefaultFocusHighlightEnabled(false);
+                s.setFocusable(false);
                 s.addView(d);
                 c.addView(s, new LinearLayout.LayoutParams(-1, a.detail.length() > 300 ? px(180) : -2));
             }
