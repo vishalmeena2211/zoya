@@ -19,6 +19,15 @@ final class Runner {
     private static final long PAUSE = 30 * 60000L;
     private volatile long running;
     private volatile String lastAsked = "";
+    /** Who a scheduled run is saved as. */
+    static final String SCHEDULE = "schedule";
+    private static final String SCHEDULED = "\nThis is a scheduled run. The person set it up earlier and may not be watching. You may open apps, press to move around, scroll and read. "
+            + "You may not type, send, call, delete, buy or change anything. Finish with a short answer that tells them what they asked for.";
+    /** The schedule that is waiting to start or running, so the same one is never started twice. */
+    private volatile long scheduled;
+    /** How the last task on this thread of work came out, or empty when it never started. */
+    private volatile String ended = "";
+    private volatile boolean began;
     volatile Listener listener;
 
     Runner(App app) { this.app = app; }
@@ -105,6 +114,26 @@ final class Runner {
         Leaf.idle();
     }
 
+    /** For a schedule that is due. False when Sarthi cannot take it now; it is then tried again later. */
+    boolean startScheduled(long id, long at, String text) {
+        synchronized (this) {
+            if (scheduled != 0 || busy() || Calls.busy()) return false;
+            scheduled = id;
+        }
+        App.WORK.execute(() -> {
+            try {
+                ended = "";
+                began = false;
+                run(text, false, java.util.Collections.emptyList(), SCHEDULE, 0);
+                if (began && !ended.isEmpty()) app.store.scheduleRan(id, at, ended);
+            } finally {
+                scheduled = 0;
+                Schedules.check();
+            }
+        });
+        return true;
+    }
+
     private void run(String request, boolean aloud, List<String> others, String caller, long existing) {
         long task = existing;
         // Outside the try, so that a task that comes second does not mark the first one as over.
@@ -119,13 +148,15 @@ final class Runner {
         }
         try {
             Tool.Cancel mine = cancel = new Tool.Cancel();
-            boolean own = caller.equals("you");
+            boolean own = caller.equals("you"), sched = caller.equals(SCHEDULE);
+            String who = own ? "" : sched ? "Scheduled" : caller;
+            if (sched) began = true;
             if (task == 0) task = app.store.startTask(request, caller, "running");
             else app.store.taskState(task, "running");
             running = task;
             app.screen.newTask();
             if (own) lastAsked = Text.clip(Text.oneLine(request), 80);
-            Leaf.working(own ? "" : caller, "Reading the screen");
+            Leaf.working(who, "Reading the screen");
             changed();
 
             Instant quick = own && app.rules.mode == SafetyGate.Mode.DO ? Instant.of(request) : null;
@@ -140,6 +171,7 @@ final class Runner {
                     return;
                 }
             }
+            if (sched && app.brain().equals("agent")) { end(task, "failed", "A scheduled run needs an AI key in Sarthi.", false, true, false); return; }
             if (app.brain().equals("agent")) { throughAgent(task, request, aloud, others, mine); return; }
 
             AgentLoop loop;
@@ -148,11 +180,10 @@ final class Runner {
                 if (goOn) loop = talk;
                 else {
                     Model m = app.model();
-                    ToolBox box = app.box;
+                    ToolBox box = sched ? app.box.looking() : app.box;
                     m.begin(AgentLoop.system(about()), box.all());
                     loop = new AgentLoop(m, box, app.store, (kind, text) -> {
                         if (cancel.on()) return;
-                        String who = own ? "" : caller;
                         if (kind.equals("thinking")) Leaf.working(who, null);
                         else if (kind.equals("step") || kind.equals("said") || kind.equals("waiting")) Leaf.working(who, Text.clip(Text.oneLine(text), 120));
                         changed();
@@ -167,9 +198,11 @@ final class Runner {
             }
             try {
                 Hands.waitForOwnSheet();
-                AgentLoop.Outcome o = loop.run(task, spoken(request, aloud, others), background(request, own), new Tool.Context(caller, !own, app.gate, mine, request));
+                Tool.Context context = new Tool.Context(caller, !own, app.gate, mine, request);
+                context.looking = sched;
+                AgentLoop.Outcome o = loop.run(task, spoken(request, aloud, others), background(request, own) + (sched ? SCHEDULED : ""), context);
                 if (loop.problem != null) app.store.addProblem(loop.problem.kind, app.brain() + " " + loop.problem.code);
-                end(task, o.state, o.text, aloud, own, false);
+                end(task, o.state, o.text, aloud, own || sched, false);
             } finally {
                 app.access.hands.unlock();
             }
@@ -212,6 +245,7 @@ final class Runner {
 
     private void end(long task, String state, String text, boolean aloud, boolean show, boolean brief) {
         app.store.endTask(task, state, text);
+        ended = state;
         if (state.equals("stopped")) { Leaf.idle(); return; }
         if (show) Leaf.answer(text, state.equals("done"), brief && !aloud); else Leaf.idle();
         if (!show) return;

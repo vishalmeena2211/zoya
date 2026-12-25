@@ -184,7 +184,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private static final Set<String> SETTINGS = new HashSet<>(Arrays.asList("brain", "mode", "ask_send", "ask_call", "ask_delete", "ask_accept", "ask_prompts", "ask_unknown", "ask_every", "touch_lock", "only_app", "always_talk", "talk_with", "voice_style",
+    private static final Set<String> SETTINGS = new HashSet<>(Arrays.asList("schedules_paused", "brain", "mode", "ask_send", "ask_call", "ask_delete", "ask_accept", "ask_prompts", "ask_unknown", "ask_every", "touch_lock", "only_app", "always_talk", "talk_with", "voice_style",
             "gemini_voice", "fish_voice", "azure_voice", "azure_region", "azure_address", "calls_phone", "calls_net", "calls_video", "chats_on", "calls_who", "calls_list", "calls_after", "calls_direct", "calls_direct_net", "calls_mute", "calls_written", "learn", "my_name", "about_me", "voice_language", "voice_here", "keep_listening", "hands_free", "careful", "claude_model", "gemini_model", "other_name", "other_url", "other_model", "google_client", "google_project", "relay_url", "agreed", "leaf_off", "glass"));
     private static final Set<String> KEYS = new HashSet<>(Arrays.asList("claude_key", "gemini_key", "fish_key", "azure_key", "other_key", "google_secret", "relay_key"));
 
@@ -205,6 +205,7 @@ public final class MainActivity extends Activity {
                 store.set(k, v);
                 app.loadRules();
                 app.forgetSignIn();
+                if (k.equals("schedules_paused")) App.WORK.execute(Schedules::check);
                 if (k.equals("glass")) Leaf.turned();
                 if (k.equals("leaf_off")) Leaf.visible(!v.equals("1"));
                 return null;
@@ -292,6 +293,30 @@ public final class MainActivity extends Activity {
             }
             case "site_delete": store.deleteSite(Json.str(a, "host")); app.vault.put("site:" + Json.str(a, "host"), ""); return null;
 
+            case "schedules": {
+                java.util.List<Object> out = new java.util.ArrayList<>();
+                java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+                for (Map<String, Object> row : store.schedules()) {
+                    Map<String, Object> m = new java.util.LinkedHashMap<>(row);
+                    m.put("when", Schedule.when((int) Json.num(row, "days", 0), (int) Json.num(row, "minute", 0)));
+                    m.put("next", Json.num(row, "enabled", 0) == 1 ? Schedule.at(row, zone) : -1);
+                    out.add(m);
+                }
+                return out;
+            }
+            case "schedule_add": {
+                String r = Json.str(a, "request").trim();
+                if (r.isEmpty()) throw new Wrong("Write what Sarthi should do.");
+                long once = Json.num(a, "once", 0);
+                int days = (int) Json.num(a, "days", 0);
+                if (days == 0 && once <= System.currentTimeMillis()) throw new Wrong("That time has already passed.");
+                long id = store.addSchedule(r, days, (int) Json.num(a, "minute", 0), once);
+                if (id < 0) throw new Wrong(store.schedules().size() >= Schedule.MOST ? "You already have " + Schedule.MOST + " schedules. Delete one first." : "That time does not work.");
+                App.WORK.execute(Schedules::check);
+                return id;
+            }
+            case "schedule_on": store.enableSchedule(Json.num(a, "id", 0), Json.bool(a, "on", false)); App.WORK.execute(Schedules::check); return null;
+            case "schedule_delete": store.deleteSchedule(Json.num(a, "id", 0)); App.WORK.execute(Schedules::check); return null;
             case "agent_add": {
                 Tool.Scope scope;
                 try { scope = Tool.Scope.valueOf(Json.str(a, "scope", "ACT")); } catch (IllegalArgumentException e) { scope = Tool.Scope.MEMORY; }
@@ -338,7 +363,7 @@ public final class MainActivity extends Activity {
 
             case "allow": {
                 String what = Json.str(a, "what");
-                String[] p = what.equals("mic") ? new String[] {Manifest.permission.RECORD_AUDIO} : what.equals("contacts") ? new String[] {Manifest.permission.READ_CONTACTS}
+                String[] p = what.equals("notify") ? new String[] {"android.permission.POST_NOTIFICATIONS"} : what.equals("mic") ? new String[] {Manifest.permission.RECORD_AUDIO} : what.equals("contacts") ? new String[] {Manifest.permission.READ_CONTACTS}
                         : what.equals("calls") ? new String[] {Manifest.permission.ANSWER_PHONE_CALLS, Manifest.permission.CALL_PHONE, Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS}
                         : new String[] {Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR};
                 App.MAIN.post(() -> requestPermissions(p, 2));

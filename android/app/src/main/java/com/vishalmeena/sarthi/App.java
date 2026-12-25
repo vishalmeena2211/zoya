@@ -64,6 +64,7 @@ public final class App extends Application {
         Calls.watch(this);
         WORK.execute(() -> {
             store.closeLeftovers();
+            Schedules.check();
             connectRemotes();
             if (flag("mcp_on", false)) startServer();
             if (flag("relay_on", false)) startRelay();

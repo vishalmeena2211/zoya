@@ -57,6 +57,8 @@ div.li{cursor:default}
 .stat b{display:block;font:600 26px/1.15 Fraunces,Georgia,serif}
 .stat span{font-size:13px;color:var(--ink2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+[hidden]{display:none!important}
+.chip[aria-checked=true]{background:var(--act);color:var(--on);border-color:var(--act)}
 .chip{border:1px solid var(--line2);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:600;background:var(--glass);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px}
 .c{box-shadow:none;border:1px solid var(--line);border-radius:20px}
 .li{border-top:1px solid var(--line)}
