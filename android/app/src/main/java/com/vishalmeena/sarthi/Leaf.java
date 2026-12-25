@@ -1303,7 +1303,7 @@ final class Leaf {
             LinearLayout c = panel();
             c.setFilterTouchesWhenObscured(true);
             boolean pay = a.kind == SafetyGate.Kind.PAY;
-            c.addView(text((a.caller.equals("you") ? "Sarthi" : a.caller) + " asks" + (Text.blank(a.app) ? "" : ", in " + a.app), 13, color(R.color.glass_ink2), false));
+            c.addView(text((a.caller.equals("you") ? "Sarthi" : a.caller.equals(Runner.SCHEDULE) ? "A scheduled task" : a.caller) + " asks" + (Text.blank(a.app) ? "" : ", in " + a.app), 13, color(R.color.glass_ink2), false));
             TextView head = text(a.action + "?", 18, color(R.color.ink), true);
             head.setPadding(0, px(2), 0, px(4));
             c.addView(head);
@@ -1325,7 +1325,7 @@ final class Leaf {
             boolean aloud = !pay && a.caller.equals("you");
             if (aloud) { TextView h = hint(); h.setPadding(0, px(6), 0, 0); c.addView(h); }
             // The buttons say what happens, so nobody has to work out what "Allow" allows.
-            String act = a.kind == SafetyGate.Kind.SEND ? "Send" : a.kind == SafetyGate.Kind.CALL ? "Call" : a.kind == SafetyGate.Kind.DELETE ? "Delete" : pay ? "Pay" : "Allow";
+            String act = !a.button.isEmpty() ? a.button : a.kind == SafetyGate.Kind.SEND ? "Send" : a.kind == SafetyGate.Kind.CALL ? "Call" : a.kind == SafetyGate.Kind.DELETE ? "Delete" : pay ? "Pay" : "Allow";
             Button no = button("Don't " + act.toLowerCase(java.util.Locale.ENGLISH), false), yes = button(act, true);
             no.setOnClickListener(v -> { if (closed(c)) reply.accept(false, false, ""); });
             yes.setOnClickListener(v -> { if (closed(c)) reply.accept(true, false, ""); });

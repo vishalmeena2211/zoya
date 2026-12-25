@@ -24,7 +24,7 @@ import java.util.Map;
  */
 final class Schedules {
     private static final String CHANNEL = "schedules";
-    private static final int NOTE = 41;
+    private static final int NOTE = 41, QUESTION = 42;
     /** While a run waits for the phone, look again this often, so that it is marked as missed in the end. */
     private static final long AGAIN = 10 * 60000L;
 
@@ -61,7 +61,7 @@ final class Schedules {
             if (row == null || at < 0 || Json.num(row, "enabled", 0) != 1) continue;
             if (Schedule.due(at, now) != Schedule.Due.RUN) { next = Math.min(next, at); continue; }
             String request = Json.str(row, "request");
-            if (!paused && !started && ready(app) && app.runner.startScheduled(id, at, request)) started = true;
+            if (!paused && !started && ready(app) && app.runner.startScheduled(id, at, request, Json.num(row, "acts", 0) == 1)) started = true;
             else if (waiting.isEmpty()) waiting = request;
             next = Math.min(next, now + AGAIN);
         }
@@ -83,14 +83,23 @@ final class Schedules {
         else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, wake);
     }
 
-    /** Says that a run waits for the phone, or takes that back. Without the permission it waits silently. */
-    private static void tell(App app, String request) {
+    /** A scheduled run asks the person something, or with empty text no longer does. */
+    static void asks(String question) {
+        App app = App.the;
+        if (app != null) post(app, QUESTION, "Sarthi asks", question);
+    }
+
+    /** Says that a run waits for the phone, or takes that back. */
+    private static void tell(App app, String request) { post(app, NOTE, "Sarthi is ready", request); }
+
+    /** Empty text takes the notification back. Without the permission nothing is shown. */
+    private static void post(App app, int id, String title, String request) {
         NotificationManager notes = app.getSystemService(NotificationManager.class);
-        if (request.isEmpty()) { notes.cancel(NOTE); return; }
+        if (request.isEmpty()) { notes.cancel(id); return; }
         if (app.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return;
         notes.createNotificationChannel(new NotificationChannel(CHANNEL, "Scheduled tasks", NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent open = PendingIntent.getActivity(app, 2, new Intent(app, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        notes.notify(NOTE, new Notification.Builder(app, CHANNEL).setSmallIcon(R.drawable.ic_notification).setContentTitle("Sarthi is ready")
+        notes.notify(id, new Notification.Builder(app, CHANNEL).setSmallIcon(R.drawable.ic_notification).setContentTitle(title)
                 .setContentText(request).setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true).build());
     }
 }

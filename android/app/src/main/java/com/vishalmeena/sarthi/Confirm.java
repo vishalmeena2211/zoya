@@ -28,7 +28,19 @@ final class Confirm implements SafetyGate.Person, AskTool.Person {
             if (a && always && !ask.setting.isEmpty()) App.WORK.execute(() -> { App.the.store.set(ask.setting, "0"); App.the.loadRules(); });
             answered.countDown();
         });
-        return waitFor(answered, 120, cancel) && yes[0];
+        // Nobody may be watching a scheduled run, so its question also goes out as a notification and waits longer.
+        boolean sched = ask.caller.equals(Runner.SCHEDULE);
+        if (!sched) return waitFor(answered, 120, cancel) && yes[0];
+        Schedules.asks(ask.action + "?");
+        try {
+            if (waitFor(answered, 300, cancel)) return yes[0];
+        } finally {
+            Schedules.asks("");
+        }
+        // No answer is a no, and the run ends there rather than going on without the person.
+        Runner.unanswered = true;
+        cancel.now();
+        throw new Tool.StoppedException();
     }
 
     @Override public synchronized String choose(String question, List<String> choices, Tool.Cancel cancel) throws Tool.StoppedException {

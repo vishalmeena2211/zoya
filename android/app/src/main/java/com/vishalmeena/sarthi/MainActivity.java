@@ -310,7 +310,14 @@ public final class MainActivity extends Activity {
                 long once = Json.num(a, "once", 0);
                 int days = (int) Json.num(a, "days", 0);
                 if (days == 0 && once <= System.currentTimeMillis()) throw new Wrong("That time has already passed.");
-                long id = store.addSchedule(r, days, (int) Json.num(a, "minute", 0), once);
+                long edit = Json.num(a, "id", 0);
+                boolean acts = Json.bool(a, "acts", false);
+                if (edit > 0) {
+                    if (!store.editSchedule(edit, r, days, (int) Json.num(a, "minute", 0), once, acts)) throw new Wrong("That time does not work.");
+                    App.WORK.execute(Schedules::check);
+                    return edit;
+                }
+                long id = store.addSchedule(r, days, (int) Json.num(a, "minute", 0), once, acts);
                 if (id < 0) throw new Wrong(store.schedules().size() >= Schedule.MOST ? "You already have " + Schedule.MOST + " schedules. Delete one first." : "That time does not work.");
                 App.WORK.execute(Schedules::check);
                 return id;

@@ -39,6 +39,13 @@ public final class ToolBox {
         return out;
     }
 
+    /** What a scheduled run that may act can use. */
+    public ToolBox acting() {
+        ToolBox out = new ToolBox();
+        for (Tool t : all()) if (t.readOnly || Schedule.MOVES.contains(t.name) || Schedule.ACTS.contains(t.name)) out.add(t);
+        return out;
+    }
+
     /** Runs one call. Problems come back as a result the model can read, except Stop. */
     public Tool.Result call(String name, Map<String, Object> args, Tool.Context context) throws Tool.StoppedException {
         Tool tool = get(name);

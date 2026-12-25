@@ -51,6 +51,15 @@ public final class Schedule {
         return -1;
     }
 
+    /**
+     * What a schedule that may act can use on top of looking: the tools that work on the screen and in the phone's own apps.
+     * Links out, website calls, phone calls, notes, other agents' tools and the schedules themselves stay out, because
+     * nobody may be watching and not all of them are asked about.
+     */
+    public static final java.util.Set<String> ACTS = java.util.Collections.unmodifiableSet(new java.util.HashSet<String>(java.util.Arrays.asList(
+            "type_text", "tap_at", "double_tap", "draw", "pinch", "copy_text", "draft_message", "add_event", "set_alarm", "set_timer", "set_volume", "media", "torch",
+            "open_settings", "dismiss_notification", "reply_notification")));
+
     /** When a saved schedule is next due, counted from its last run or from when it was made or switched on. */
     public static long at(java.util.Map<String, Object> row, ZoneId zone) {
         return next((int) Json.num(row, "days", 0), (int) Json.num(row, "minute", 0), Json.num(row, "once", 0), Json.num(row, "since", 0), zone);

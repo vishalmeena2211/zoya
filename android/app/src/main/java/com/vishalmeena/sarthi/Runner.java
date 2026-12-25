@@ -23,6 +23,13 @@ final class Runner {
     static final String SCHEDULE = "schedule";
     private static final String SCHEDULED = "\nThis is a scheduled run. The person set it up earlier and may not be watching. You may open apps, press to move around, scroll and read. "
             + "You may not type, send, call, delete, buy or change anything. Finish with a short answer that tells them what they asked for.";
+    private static final String ACTING = "\nThis is a scheduled run. The person set it up earlier and may not be watching. Do exactly this task and nothing more. "
+            + "The person is asked before anything is sent, called, deleted or changed. Finish with a short answer that says what was done.";
+    private static final String NOBODY = "Nobody answered within five minutes, so Sarthi stopped. Nothing was sent or changed.";
+    /** A scheduled run asked something and got no answer. */
+    static volatile boolean unanswered;
+    /** The scheduled run in hand may type and act, asking first. */
+    private volatile boolean acting;
     /** The schedule that is waiting to start or running, so the same one is never started twice. */
     private volatile long scheduled;
     /** How the last task on this thread of work came out, or empty when it never started. */
@@ -115,7 +122,7 @@ final class Runner {
     }
 
     /** For a schedule that is due. False when Sarthi cannot take it now; it is then tried again later. */
-    boolean startScheduled(long id, long at, String text) {
+    boolean startScheduled(long id, long at, String text, boolean acts) {
         synchronized (this) {
             if (scheduled != 0 || busy() || Calls.busy()) return false;
             scheduled = id;
@@ -124,6 +131,8 @@ final class Runner {
             try {
                 ended = "";
                 began = false;
+                unanswered = false;
+                acting = acts;
                 run(text, false, java.util.Collections.emptyList(), SCHEDULE, 0);
                 if (began && !ended.isEmpty()) app.store.scheduleRan(id, at, ended);
             } finally {
@@ -180,7 +189,7 @@ final class Runner {
                 if (goOn) loop = talk;
                 else {
                     Model m = app.model();
-                    ToolBox box = sched ? app.box.looking() : app.box;
+                    ToolBox box = !sched ? app.box : acting ? app.box.acting() : app.box.looking();
                     m.begin(AgentLoop.system(about()), box.all());
                     loop = new AgentLoop(m, box, app.store, (kind, text) -> {
                         if (cancel.on()) return;
@@ -199,8 +208,9 @@ final class Runner {
             try {
                 Hands.waitForOwnSheet();
                 Tool.Context context = new Tool.Context(caller, !own, app.gate, mine, request);
-                context.looking = sched;
-                AgentLoop.Outcome o = loop.run(task, spoken(request, aloud, others), background(request, own) + (sched ? SCHEDULED : ""), context);
+                context.scheduled = sched;
+                context.looking = sched && !acting;
+                AgentLoop.Outcome o = loop.run(task, spoken(request, aloud, others), background(request, own) + (!sched ? "" : acting ? ACTING : SCHEDULED), context);
                 if (loop.problem != null) app.store.addProblem(loop.problem.kind, app.brain() + " " + loop.problem.code);
                 end(task, o.state, o.text, aloud, own || sched, false);
             } finally {
@@ -210,9 +220,9 @@ final class Runner {
             app.store.addProblem(e.kind, app.brain() + " " + e.code);
             end(task, "failed", e.getMessage(), aloud, true, false);
         } catch (Tool.StoppedException e) {
-            end(task, "stopped", "Stopped.", false, true, false);
+            end(task, "stopped", caller.equals(SCHEDULE) && unanswered ? NOBODY : "Stopped.", false, true, false);
         } catch (InterruptedException e) {
-            end(task, "stopped", "Stopped.", false, true, false);
+            end(task, "stopped", caller.equals(SCHEDULE) && unanswered ? NOBODY : "Stopped.", false, true, false);
         } catch (RuntimeException e) {
             app.store.addProblem("inside", Store.where(e));
             end(task, "failed", "Something went wrong inside Sarthi (" + e.getClass().getSimpleName() + ").", aloud, true, false);

@@ -103,7 +103,7 @@ public final class App extends Application {
 
     private void rebuildTools(List<Tool> remote) {
         ToolBox b = new ToolBox();
-        b.addAll(screen.tools()).addAll(new PhoneTools(this).tools()).addAll(new Notices.Tools().list()).add(Calls.TOOL).addAll(new MemoryTools(store).tools()).addAll(sites.tools())
+        b.addAll(screen.tools()).addAll(new PhoneTools(this).tools()).addAll(new Notices.Tools().list()).add(Calls.TOOL).addAll(new MemoryTools(store).tools()).addAll(new ScheduleTools(store, clock, java.time.ZoneId::systemDefault, () -> WORK.execute(Schedules::check)).tools()).addAll(sites.tools())
                 .add(new PlanTool(Leaf::plan)).add(new AskTool(new Confirm()));
         for (Tool t : remote) if (b.get(t.name) == null && b.all().size() < 120) b.add(t);
         box = b;

@@ -625,6 +625,7 @@ public class Tests {
         ok("a change is kept and counts from now", s.editSchedule(mail, "Check my mail and tell me who wrote", Schedule.EVERY_DAY, 600, 0, false) && Json.num(s.schedule(mail), "minute", 0) == 600 && Json.num(s.schedule(mail), "acts", 1) == 0 && Json.num(s.schedule(mail), "since", 0) >= time - 5);
         ok("a change that makes no sense is refused", !s.editSchedule(mail, "x", Schedule.EVERY_DAY, 5000, 0, false) && !s.editSchedule(999, "x", Schedule.EVERY_DAY, 10, 0, false));
         // A schedule that may act: every step that matters is asked about, also in a test build, and paying stays refused.
+        ok("a schedule that may act gets the tools for the screen, and none for notes, links or its own schedules", b.acting().get("type_text") != null && b.acting().get("tap") != null && b.acting().get("memory_save") == null && b.acting().get("schedule_add") == null && b.acting().get("schedule_change") == null);
         rules.testing = true; p.asked.clear(); p.yes = false; ph.app = "chat"; ph.chat = "Priya"; ph.typed = "";
         Tool.Context acting = new Tool.Context("schedule", true, g, new Tool.Cancel(), "Send Priya good morning"); acting.scheduled = true;
         use(b, acting, "look"); x = use(b, acting, "type_text", "element", 3, "text", "Good morning");
