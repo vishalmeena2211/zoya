@@ -546,6 +546,27 @@ public class Tests {
         is("a one-time schedule switches itself off after its run", 0L, Json.num(s.schedule(one), "enabled", 1));
         s.enableSchedule(id, false); is("a schedule can be paused", 0L, Json.num(s.schedule(id), "enabled", 1));
         s.deleteSchedule(one); is("and deleted", 1, s.schedules().size());
+        long more = s.addSchedule("Tell me my chats", Schedule.EVERY_DAY, 480, 0);
+        long first = Schedule.at(s.schedule(more), ist), day = 86400000L;
+        ok("first due the next time its hour comes", first > time && first - time <= day);
+        s.scheduleRan(more, first, "done"); is("then a day later", first + day, Schedule.at(s.schedule(more), ist));
+        s.enableSchedule(more, false); time = first + 5 * day + 1000; s.enableSchedule(more, true);
+        is("switched on again it does not make up the days it missed", first + 6 * day, Schedule.at(s.schedule(more), ist));
+        s.deleteSchedule(more);
+        Phone ph = new Phone(); Person p = new Person(); p.yes = true; SafetyGate g = new SafetyGate(new SafetyGate.Rules(), p, "own");
+        ToolBox look = box(ph, s).looking(); boolean only = true;
+        for (Tool tool : look.all()) only &= tool.readOnly || Schedule.MOVES.contains(tool.name);
+        ok("a scheduled run gets the tools for looking and moving around, and no others", only && look.get("look") != null && look.get("tap") != null && look.get("type_text") == null && look.get("memory_save") == null);
+        Tool.Context c = new Tool.Context("schedule", true, g, new Tool.Cancel(), "Tell me my chats"); c.looking = true;
+        use(look, c, "look"); Tool.Result x = use(look, c, "tap", "element", 1, "effect", "none");
+        ok("it may open an app", !x.error && ph.app.equals("chat"));
+        use(look, c, "look"); x = use(look, c, "tap", "element", 1, "effect", "none");
+        ok("and open a chat to read it", !x.error && ph.chat.equals("Priya"));
+        ph.typed = "hello"; use(look, c, "look"); x = use(look, c, "tap", "element", 4, "effect", "none");
+        ok("it may not send, and does not ask either", x.error && ph.sent.isEmpty() && p.asked.isEmpty()); has("it is told why", x.text, "scheduled run");
+        ok("typing is not among its tools", use(look, c, "type_text", "element", 3, "text", "hi").error && ph.typed.equals("hello"));
+        c.looking = false; use(look, c, "look"); use(look, c, "tap", "element", 4, "effect", "none");
+        is("the same press outside a scheduled run is asked about", 1, p.asked.size());
         for (int i = 0; i < Schedule.MOST + 3; i++) s.addSchedule("task " + i, Schedule.EVERY_DAY, i, 0);
         is("no more than the most allowed", Schedule.MOST, s.schedules().size());
     }

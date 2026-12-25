@@ -268,6 +268,8 @@ public final class SafetyGate {
         public String tag() { return answer == Answer.ALLOW ? asked ? "asked" : "allowed" : answer == Answer.DRY_RUN ? "dry run" : "refused"; }
     }
 
+    static final String LOOKING = "This is a scheduled run, and a scheduled run may only look and tell. This step would change something, so it was not run. Do not try it another way. Tell the person what you found and what is left for them to do, and finish.";
+
     static final String TOOK_OVER = "The person used the phone themselves for a while and has handed it back, so this step was not run.";
 
     public Decision check(Step s, Tool.Context context) throws Tool.StoppedException {
@@ -284,6 +286,7 @@ public final class SafetyGate {
         Kind kind = judge(s);
         // Sarthi never pays, whoever asks and whatever the settings say. The step is the person's own.
         if (kind == Kind.PAY && !s.readOnly) return new Decision(Answer.REFUSED, "This step pays, and Sarthi never pays. Do not look for another way to pay. Tell the person that the next step is theirs to press, and finish.", false);
+        if (context.looking && !s.readOnly && (kind != Kind.NONE || s.unknownTarget)) return new Decision(Answer.REFUSED, LOOKING, false);
         if (!asks(kind, context.external, s)) return new Decision(Answer.ALLOW, "", false);
         boolean yes = person.confirm(new Ask(context.caller, kind, Text.blank(s.appName) ? s.app : s.appName, s.action, s.detail, always(kind, context.external, s)), context.cancel);
         context.cancel.check();

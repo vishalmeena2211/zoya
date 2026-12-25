@@ -39,6 +39,8 @@ public abstract class Tool {
         public volatile int before;
         /** More steps follow in the same turn, so the whole new screen is not needed yet. */
         public volatile boolean more;
+        /** A scheduled run, which nobody may be watching: it may move around and read, and change nothing. */
+        public volatile boolean looking;
 
         public Context(String caller, boolean external, SafetyGate gate, Cancel cancel, String request) {
             this(caller, external, gate, cancel, request, 0);

@@ -21,7 +21,7 @@ public final class Store {
     /** Keys and sign-ins, already encrypted by the app with a key from Android's Keystore. They never come in here readable. */
     /** Requests the person wants done at set times. days 0 means once, at the moment in once. */
     private static final String SCHEDULES = "CREATE TABLE schedules (id INTEGER PRIMARY KEY AUTOINCREMENT, request TEXT NOT NULL, days INTEGER NOT NULL,"
-        + " minute INTEGER NOT NULL, once INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL,"
+        + " minute INTEGER NOT NULL, once INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, since INTEGER NOT NULL,"
         + " last_at INTEGER, last_state TEXT NOT NULL DEFAULT '', runs INTEGER NOT NULL DEFAULT 0)";
 
     private static final String SEALED = "CREATE TABLE sealed (name TEXT PRIMARY KEY, value TEXT NOT NULL)";
@@ -382,7 +382,7 @@ public final class Store {
     /** The id of the new schedule, or -1 when it makes no sense or there are already as many as allowed. */
     public long addSchedule(String request, int days, int minute, long once) {
         if (Text.blank(request) || !Schedule.valid(days, minute, once) || schedules().size() >= Schedule.MOST) return -1;
-        return db.insert("INSERT INTO schedules (request, days, minute, once, created) VALUES (?, ?, ?, ?, ?)", Text.oneLine(request), days, minute, once, clock.now());
+        return db.insert("INSERT INTO schedules (request, days, minute, once, created, since) VALUES (?, ?, ?, ?, ?, ?)", Text.oneLine(request), days, minute, once, clock.now(), clock.now());
     }
 
     public List<Map<String, Object>> schedules() { return db.query("SELECT * FROM schedules ORDER BY minute, id"); }
@@ -392,12 +392,16 @@ public final class Store {
         return l.isEmpty() ? null : l.get(0);
     }
 
-    public void enableSchedule(long id, boolean on) { db.run("UPDATE schedules SET enabled = ? WHERE id = ?", on ? 1 : 0, id); }
+    /** Switched on again, it counts from now, so the runs it missed while it was off are not made up. */
+    public void enableSchedule(long id, boolean on) {
+        db.run("UPDATE schedules SET enabled = ? WHERE id = ?", on ? 1 : 0, id);
+        if (on) db.run("UPDATE schedules SET since = ? WHERE id = ?", clock.now(), id);
+    }
     public void deleteSchedule(long id) { db.run("DELETE FROM schedules WHERE id = ?", id); }
 
     /** What came of a run: done, failed, stopped or skipped. A skipped run is not counted, and a one-time schedule is switched off. */
     public void scheduleRan(long id, long at, String state) {
-        db.run("UPDATE schedules SET last_at = ?, last_state = ?, runs = runs + ? WHERE id = ?", at, state, state.equals("skipped") ? 0 : 1, id);
+        db.run("UPDATE schedules SET last_at = ?, since = ?, last_state = ?, runs = runs + ? WHERE id = ?", at, at, state, state.equals("skipped") ? 0 : 1, id);
         db.run("UPDATE schedules SET enabled = 0 WHERE id = ? AND days = 0", id);
     }
 

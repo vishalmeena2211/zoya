@@ -22,6 +22,9 @@ public final class Schedule {
 
     public enum Due { WAIT, RUN, SKIP }
 
+    /** The tools that are not read-only and that a scheduled run may still use, to get to what it reads. Each press still passes the safety gate. */
+    public static final java.util.Set<String> MOVES = java.util.Collections.unmodifiableSet(new java.util.HashSet<String>(java.util.Arrays.asList("open_app", "tap", "scroll", "swipe", "press_key")));
+
     private Schedule() {}
 
     /** days 0 means once. minute counts from midnight. */
@@ -46,6 +49,11 @@ public final class Schedule {
             if (at > after) return at;
         }
         return -1;
+    }
+
+    /** When a saved schedule is next due, counted from its last run or from when it was made or switched on. */
+    public static long at(java.util.Map<String, Object> row, ZoneId zone) {
+        return next((int) Json.num(row, "days", 0), (int) Json.num(row, "minute", 0), Json.num(row, "once", 0), Json.num(row, "since", 0), zone);
     }
 
     private static int bit(DayOfWeek d) { return 1 << (d.getValue() - 1); }
