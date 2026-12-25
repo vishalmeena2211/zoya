@@ -13,7 +13,7 @@ import java.util.Set;
 
 /** Everything Sarthi remembers, in one SQLite file. Keys are in it only encrypted; see Vault in the app. */
 public final class Store {
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
     public static final String FILE = "sarthi.db";
 
     private static final String PROBLEMS = "CREATE TABLE problems (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT NOT NULL)";
@@ -23,6 +23,9 @@ public final class Store {
     private static final String SCHEDULES = "CREATE TABLE schedules (id INTEGER PRIMARY KEY AUTOINCREMENT, request TEXT NOT NULL, days INTEGER NOT NULL,"
         + " minute INTEGER NOT NULL, once INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, since INTEGER NOT NULL,"
         + " last_at INTEGER, last_state TEXT NOT NULL DEFAULT '', runs INTEGER NOT NULL DEFAULT 0)";
+
+    /** A schedule that may also type, send and change things, asking first. Without it a schedule only looks and tells. */
+    private static final String ACTS = "ALTER TABLE schedules ADD COLUMN acts INTEGER NOT NULL DEFAULT 0";
 
     private static final String SEALED = "CREATE TABLE sealed (name TEXT PRIMARY KEY, value TEXT NOT NULL)";
 
@@ -52,7 +55,7 @@ public final class Store {
             + " key_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, last_used INTEGER)",
         "CREATE TABLE remote_servers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, url TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1)",
         "CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
-        PROBLEMS, SEALED, SCHEDULES,
+        PROBLEMS, SEALED, SCHEDULES, ACTS,
     };
 
     /** UPGRADES[n] takes a database from version n+1 to n+2. */
@@ -62,6 +65,8 @@ public final class Store {
         PROBLEMS, SEALED,
     }, {
         SCHEDULES,
+    }, {
+        ACTS,
     }};
 
     public interface Clock { long now(); }
@@ -380,9 +385,18 @@ public final class Store {
     // ---- schedules ----
 
     /** The id of the new schedule, or -1 when it makes no sense or there are already as many as allowed. */
-    public long addSchedule(String request, int days, int minute, long once) {
+    public long addSchedule(String request, int days, int minute, long once) { return addSchedule(request, days, minute, once, false); }
+
+    public long addSchedule(String request, int days, int minute, long once, boolean acts) {
         if (Text.blank(request) || !Schedule.valid(days, minute, once) || schedules().size() >= Schedule.MOST) return -1;
-        return db.insert("INSERT INTO schedules (request, days, minute, once, created, since) VALUES (?, ?, ?, ?, ?, ?)", Text.oneLine(request), days, minute, once, clock.now(), clock.now());
+        return db.insert("INSERT INTO schedules (request, days, minute, once, created, since, acts) VALUES (?, ?, ?, ?, ?, ?, ?)", Text.oneLine(request), days, minute, once, clock.now(), clock.now(), acts ? 1 : 0);
+    }
+
+    /** Changed, it is switched on and counts from now. False when the new time makes no sense. */
+    public boolean editSchedule(long id, String request, int days, int minute, long once, boolean acts) {
+        if (Text.blank(request) || !Schedule.valid(days, minute, once) || schedule(id) == null) return false;
+        db.run("UPDATE schedules SET request = ?, days = ?, minute = ?, once = ?, acts = ?, enabled = 1, since = ? WHERE id = ?", Text.oneLine(request), days, minute, once, acts ? 1 : 0, clock.now(), id);
+        return true;
     }
 
     public List<Map<String, Object>> schedules() { return db.query("SELECT * FROM schedules ORDER BY minute, id"); }

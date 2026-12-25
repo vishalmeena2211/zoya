@@ -29,6 +29,8 @@ public final class SafetyGate {
         public final String detail;
         /** The setting that stops this kind of question for good, or empty when it is asked every time. */
         public final String setting;
+        /** What the yes button says, when the kind of step has no word of its own. */
+        public String button = "";
 
         public Ask(String caller, Kind kind, String app, String action, String detail) { this(caller, kind, app, action, detail, ""); }
 
@@ -272,6 +274,16 @@ public final class SafetyGate {
 
     static final String TOOK_OVER = "The person used the phone themselves for a while and has handed it back, so this step was not run.";
 
+    /** A question that is put every time, whatever the switches say. For Sarthi's own schedules, which only the person may change. */
+    public boolean sure(Kind kind, String button, String action, String detail, Tool.Context context) throws Tool.StoppedException {
+        context.cancel.check();
+        Ask ask = new Ask(context.caller, kind, "", action, detail);
+        ask.button = button;
+        boolean yes = person.confirm(ask, context.cancel);
+        context.cancel.check();
+        return yes;
+    }
+
     public Decision check(Step s, Tool.Context context) throws Tool.StoppedException {
         int breaks = context.cancel.breaks();
         context.cancel.check();
@@ -287,7 +299,13 @@ public final class SafetyGate {
         // Sarthi never pays, whoever asks and whatever the settings say. The step is the person's own.
         if (kind == Kind.PAY && !s.readOnly) return new Decision(Answer.REFUSED, "This step pays, and Sarthi never pays. Do not look for another way to pay. Tell the person that the next step is theirs to press, and finish.", false);
         if (context.looking && !s.readOnly && (kind != Kind.NONE || s.unknownTarget)) return new Decision(Answer.REFUSED, LOOKING, false);
+        // A schedule that may act is asked about every step that matters, and about any press it cannot see.
+        if (context.scheduled && !s.readOnly && (kind != Kind.NONE || s.unknownTarget)) return asked(kind, s, context);
         if (!asks(kind, context.external, s)) return new Decision(Answer.ALLOW, "", false);
+        return asked(kind, s, context);
+    }
+
+    private Decision asked(Kind kind, Step s, Tool.Context context) throws Tool.StoppedException {
         boolean yes = person.confirm(new Ask(context.caller, kind, Text.blank(s.appName) ? s.app : s.appName, s.action, s.detail, always(kind, context.external, s)), context.cancel);
         context.cancel.check();
         String instead = yes ? "" : Text.clip(Text.oneLine(person.instead()), 300);

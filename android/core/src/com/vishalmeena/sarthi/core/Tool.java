@@ -41,6 +41,8 @@ public abstract class Tool {
         public volatile boolean more;
         /** A scheduled run, which nobody may be watching: it may move around and read, and change nothing. */
         public volatile boolean looking;
+        /** Any scheduled run, also one that may act. Its questions are put every time. */
+        public volatile boolean scheduled;
 
         public Context(String caller, boolean external, SafetyGate gate, Cancel cancel, String request) {
             this(caller, external, gate, cancel, request, 0);

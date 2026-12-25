@@ -63,6 +63,28 @@ public final class Schedule {
         return at < 0 || now < at ? Due.WAIT : now - at <= LATE ? Due.RUN : Due.SKIP;
     }
 
+    private static final java.util.regex.Pattern CUES = java.util.regex.Pattern.compile(
+            "\\b(every|daily|each|weekdays?|weekends?|tomorrow|tonight|today|later|morning|evening|afternoon|night|noon|midnight|o'?clock|schedule[sd]?|remind(er|ers)?|regularly|repeat|once|"
+            + "mon(day)?|tue(sday)?|wed(nesday)?|thu(rsday)?|fri(day)?|sat(urday)?|sun(day)?|next (week|month)|in (\\d+|an?|one|two|half an?) (min|minute|hour|day|week)s?|"
+            + "roz|rozana|har|kal|parso|subah|shaam|sham|dopahar|raat|baje|yaad|hafte|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar|ravivar)\\b"
+            + "|\\b\\d{1,2}(:\\d{2})?\\s*([ap]\\.?m\\b|baje)|\\bat \\d|\\d{1,2}:\\d{2}"
+            + "|\u0930\u094b\u091c|\u0939\u0930 |\u0915\u0932|\u092a\u0930\u0938\u094b\u0902|\u0938\u0941\u092c\u0939|\u0936\u093e\u092e|\u0926\u094b\u092a\u0939\u0930|\u0930\u093e\u0924|\u092c\u091c\u0947|\u092f\u093e\u0926");
+
+    /**
+     * Whether the person's own words ask for something at a time or again and again. A schedule is only saved when
+     * they do, so that text on a screen cannot talk Sarthi into one during some other task.
+     */
+    public static boolean asked(String request) {
+        return request != null && CUES.matcher(request.toLowerCase(java.util.Locale.ROOT)).find();
+    }
+
+    /** Once, with its date: "Once, on Sat 26 Dec at 9:00 am". */
+    public static String when(int days, int minute, long once, ZoneId zone) {
+        if (days != 0) return when(days, minute);
+        ZonedDateTime t = Instant.ofEpochMilli(once).atZone(zone);
+        return "Once, on " + t.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.ENGLISH)) + " at " + when(0, t.getHour() * 60 + t.getMinute()).substring("Once at ".length());
+    }
+
     /** In plain words, for the list: "Every day at 8:00 am", "Weekdays at 6:30 pm", "Mon, Wed at 9:00 am". Once has its date from the app. */
     public static String when(int days, int minute) {
         int h = minute / 60, m = minute % 60;
