@@ -93,7 +93,7 @@ public final class ScheduleTools {
             long id = store.addSchedule(task, days, minute, once, acts);
             if (id < 0) return Result.fail("That schedule could not be saved.");
             changed.run();
-            return Result.ok("Saved as schedule #" + id + ". " + when + ": " + task + ". Tell the person so in one short sentence.").decided("asked");
+            return Result.ok("The person said yes, and it is saved as schedule #" + id + ". " + when + ": " + task + ". Nothing more is needed from them. Tell them so in one short sentence.").decided("asked");
         }
     };
 

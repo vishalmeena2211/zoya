@@ -220,9 +220,9 @@ final class Runner {
             app.store.addProblem(e.kind, app.brain() + " " + e.code);
             end(task, "failed", e.getMessage(), aloud, true, false);
         } catch (Tool.StoppedException e) {
-            end(task, "stopped", caller.equals(SCHEDULE) && unanswered ? NOBODY : "Stopped.", false, true, false);
+            end(task, "stopped", "Stopped.", false, true, false);
         } catch (InterruptedException e) {
-            end(task, "stopped", caller.equals(SCHEDULE) && unanswered ? NOBODY : "Stopped.", false, true, false);
+            end(task, "stopped", "Stopped.", false, true, false);
         } catch (RuntimeException e) {
             app.store.addProblem("inside", Store.where(e));
             end(task, "failed", "Something went wrong inside Sarthi (" + e.getClass().getSimpleName() + ").", aloud, true, false);
@@ -253,7 +253,9 @@ final class Runner {
         }
     }
 
-    private void end(long task, String state, String text, boolean aloud, boolean show, boolean brief) {
+    private void end(long task, String state, String said, boolean aloud, boolean show, boolean brief) {
+        // A scheduled run that nobody answered says so, where the person will look for it later.
+        String text = state.equals("stopped") && scheduled != 0 && unanswered ? NOBODY : said;
         app.store.endTask(task, state, text);
         ended = state;
         if (state.equals("stopped")) { Leaf.idle(); return; }

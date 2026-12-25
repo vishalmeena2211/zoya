@@ -75,12 +75,19 @@ final class Schedules {
                 && !app.getSystemService(KeyguardManager.class).isKeyguardLocked() && !Calls.busy() && !app.runner.busy();
     }
 
-    /** Android may deliver this some minutes late. That is enough here, and an exact alarm would need a permission meant for clocks. */
+    /**
+     * Two wake-ups for the same moment. The first comes within ten minutes of it, which is as close as Android allows
+     * without the permission meant for clocks. The second also comes through while the phone is resting, when the
+     * first would be held back, but Android may then bring it up to an hour late.
+     */
     private static void wake(App app, long at) {
         AlarmManager alarms = app.getSystemService(AlarmManager.class);
-        PendingIntent wake = PendingIntent.getBroadcast(app, 1, new Intent(app, Wake.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (at == Long.MAX_VALUE) alarms.cancel(wake);
-        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, wake);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent near = PendingIntent.getBroadcast(app, 1, new Intent(app, Wake.class), flags);
+        PendingIntent resting = PendingIntent.getBroadcast(app, 3, new Intent(app, Wake.class).setAction("resting"), flags);
+        if (at == Long.MAX_VALUE) { alarms.cancel(near); alarms.cancel(resting); return; }
+        alarms.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60000L, near);
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, resting);
     }
 
     /** A scheduled run asks the person something, or with empty text no longer does. */
