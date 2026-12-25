@@ -516,6 +516,39 @@ public class Tests {
         for (String bad : new String[] {"", "http://mine.cognitiveservices.azure.com", "https://evil.example", "https://mine.cognitiveservices.azure.com.evil.example", "https://mine.cognitiveservices.azure.com/x"}) try { AzureVoice.hear(http, "K", bad, wav); stopped = false; break; } catch (IOException e) { stopped = true; }
         ok("an address that is not Azure's sends nothing", stopped && http.asked.size() == before);
     }
+    static void schedule() throws Exception {
+        java.time.ZoneId ist = java.time.ZoneId.of("Asia/Kolkata"), ny = java.time.ZoneId.of("America/New_York");
+        java.util.function.Function<String, Long> at = x -> java.time.LocalDateTime.parse(x).atZone(ist).toInstant().toEpochMilli();
+        long now = at.apply("2026-12-25T09:41:00"); // a Friday
+        is("later the same day", at.apply("2026-12-25T20:00:00"), Schedule.next(Schedule.EVERY_DAY, 20 * 60, 0, now, ist));
+        is("tomorrow, when today's time has passed", at.apply("2026-12-26T08:00:00"), Schedule.next(Schedule.EVERY_DAY, 8 * 60, 0, now, ist));
+        is("not again in the minute it just ran", at.apply("2026-12-26T08:00:00"), Schedule.next(Schedule.EVERY_DAY, 8 * 60, 0, at.apply("2026-12-25T08:00:00"), ist));
+        is("weekdays skip the weekend", at.apply("2026-12-28T08:00:00"), Schedule.next(Schedule.WEEKDAYS, 8 * 60, 0, now, ist));
+        is("one day of the week comes round again", at.apply("2027-01-01T08:00:00"), Schedule.next(1 << 4, 8 * 60, 0, now, ist));
+        is("over the end of the year", at.apply("2027-01-01T00:05:00"), Schedule.next(Schedule.EVERY_DAY, 5, 0, at.apply("2026-12-31T23:59:00"), ist));
+        is("once, still to come", 5000L, Schedule.next(0, 0, 5000, 4000, ist)); is("once, already past", -1L, Schedule.next(0, 0, 5000, 5000, ist));
+        is("nonsense is never due", -1L, Schedule.next(200, 8 * 60, 0, now, ist)); ok("a minute after midnight that does not exist is refused", !Schedule.valid(Schedule.EVERY_DAY, 1440, 0) && !Schedule.valid(0, 10, 0));
+        // New York: on 14 March 2027 the clocks jump from 2:00 to 3:00, so 2:30 does not exist that night.
+        java.time.ZonedDateTime spring = java.time.Instant.ofEpochMilli(Schedule.next(Schedule.EVERY_DAY, 150, 0, java.time.LocalDateTime.parse("2027-03-13T12:00:00").atZone(ny).toInstant().toEpochMilli(), ny)).atZone(ny);
+        ok("a time the clocks skip moves to the next valid one that day", spring.toLocalDate().toString().equals("2027-03-14") && spring.toLocalTime().toString().equals("03:30"));
+        is("the same schedule is due at another moment in another time zone", at.apply("2026-12-25T18:30:00"), Schedule.next(Schedule.EVERY_DAY, 8 * 60, 0, now, ny));
+        is("before its time it waits", "WAIT", Schedule.due(1000, 999)); is("on time it runs", "RUN", Schedule.due(1000, 1000)); is("two hours late it still runs", "RUN", Schedule.due(1000, 1000 + Schedule.LATE));
+        is("later than that it is skipped", "SKIP", Schedule.due(1000, 1001 + Schedule.LATE)); is("never due waits", "WAIT", Schedule.due(-1, 5));
+        is("every day in words", "Every day at 8:00 am", Schedule.when(Schedule.EVERY_DAY, 480)); is("weekdays in words", "Weekdays at 6:30 pm", Schedule.when(Schedule.WEEKDAYS, 18 * 60 + 30));
+        is("chosen days in words", "Mon, Wed at 12:05 pm", Schedule.when(5, 12 * 60 + 5)); is("midnight in words", "Once at 12:00 am", Schedule.when(0, 0));
+        Store s = store();
+        long id = s.addSchedule("  Tell me\nmy calendar ", Schedule.EVERY_DAY, 480, 0);
+        ok("a schedule is saved as one line, switched on", id > 0 && s.schedules().size() == 1 && Json.str(s.schedule(id), "request").equals("Tell me my calendar") && Json.num(s.schedule(id), "enabled", 0) == 1);
+        is("an empty request is refused", -1L, s.addSchedule(" ", Schedule.EVERY_DAY, 480, 0)); is("a time that makes no sense is refused", -1L, s.addSchedule("x", Schedule.EVERY_DAY, 2000, 0));
+        s.scheduleRan(id, 99, "done"); s.scheduleRan(id, 100, "skipped");
+        ok("runs are counted, skipped ones are not", Json.num(s.schedule(id), "runs", 0) == 1 && Json.str(s.schedule(id), "last_state").equals("skipped") && Json.num(s.schedule(id), "enabled", 0) == 1);
+        long one = s.addSchedule("Remind me to call Rohit", 0, 0, 5000); s.scheduleRan(one, 5000, "done");
+        is("a one-time schedule switches itself off after its run", 0L, Json.num(s.schedule(one), "enabled", 1));
+        s.enableSchedule(id, false); is("a schedule can be paused", 0L, Json.num(s.schedule(id), "enabled", 1));
+        s.deleteSchedule(one); is("and deleted", 1, s.schedules().size());
+        for (int i = 0; i < Schedule.MOST + 3; i++) s.addSchedule("task " + i, Schedule.EVERY_DAY, i, 0);
+        is("no more than the most allowed", Schedule.MOST, s.schedules().size());
+    }
     static void fish() throws Exception {
         Script http = new Script(); byte[] wav = Ear.wav(tone(4800, 9000), 24000);
         http.answers.add(new Http.Response(402, new HashMap<>(), new byte[0])); http.answers.add(new Http.Response(200, new HashMap<>(), wav)); http.answers.add(new Http.Response(200, new HashMap<>(), wav)); http.answers.add(new Http.Response(401, new HashMap<>(), new byte[0]));
@@ -822,7 +855,7 @@ public class Tests {
     public static void main(String[] a) throws Exception {
         Model.firstWait = 5;
         LinkedHashMap<String, Group> all = new LinkedHashMap<>();
-        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("fish", Tests::fish); all.put("azure", Tests::azure); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
+        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("fish", Tests::fish); all.put("schedule", Tests::schedule); all.put("azure", Tests::azure); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
         for (Map.Entry<String, Group> g : all.entrySet()) {
             if (a.length > 0 && !Arrays.asList(a).contains(g.getKey())) continue;
             int before = passed, bad = failed.size();

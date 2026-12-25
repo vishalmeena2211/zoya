@@ -13,12 +13,17 @@ import java.util.Set;
 
 /** Everything Sarthi remembers, in one SQLite file. Keys are in it only encrypted; see Vault in the app. */
 public final class Store {
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
     public static final String FILE = "sarthi.db";
 
     private static final String PROBLEMS = "CREATE TABLE problems (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT NOT NULL)";
 
     /** Keys and sign-ins, already encrypted by the app with a key from Android's Keystore. They never come in here readable. */
+    /** Requests the person wants done at set times. days 0 means once, at the moment in once. */
+    private static final String SCHEDULES = "CREATE TABLE schedules (id INTEGER PRIMARY KEY AUTOINCREMENT, request TEXT NOT NULL, days INTEGER NOT NULL,"
+        + " minute INTEGER NOT NULL, once INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL,"
+        + " last_at INTEGER, last_state TEXT NOT NULL DEFAULT '', runs INTEGER NOT NULL DEFAULT 0)";
+
     private static final String SEALED = "CREATE TABLE sealed (name TEXT PRIMARY KEY, value TEXT NOT NULL)";
 
     /** Makes the database from nothing. Each later version adds an array to UPGRADES. */
@@ -47,7 +52,7 @@ public final class Store {
             + " key_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, last_used INTEGER)",
         "CREATE TABLE remote_servers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, url TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1)",
         "CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
-        PROBLEMS, SEALED,
+        PROBLEMS, SEALED, SCHEDULES,
     };
 
     /** UPGRADES[n] takes a database from version n+1 to n+2. */
@@ -55,6 +60,8 @@ public final class Store {
         "ALTER TABLE tasks ADD COLUMN plan TEXT NOT NULL DEFAULT ''",
         "ALTER TABLE tasks ADD COLUMN plan_done INTEGER NOT NULL DEFAULT 0",
         PROBLEMS, SEALED,
+    }, {
+        SCHEDULES,
     }};
 
     public interface Clock { long now(); }
@@ -369,6 +376,30 @@ public final class Store {
 
     public List<Map<String, Object>> remotes() { return db.query("SELECT * FROM remote_servers ORDER BY name"); }
     public void deleteRemote(String name) { db.run("DELETE FROM remote_servers WHERE name = ?", name); }
+
+    // ---- schedules ----
+
+    /** The id of the new schedule, or -1 when it makes no sense or there are already as many as allowed. */
+    public long addSchedule(String request, int days, int minute, long once) {
+        if (Text.blank(request) || !Schedule.valid(days, minute, once) || schedules().size() >= Schedule.MOST) return -1;
+        return db.insert("INSERT INTO schedules (request, days, minute, once, created) VALUES (?, ?, ?, ?, ?)", Text.oneLine(request), days, minute, once, clock.now());
+    }
+
+    public List<Map<String, Object>> schedules() { return db.query("SELECT * FROM schedules ORDER BY minute, id"); }
+
+    public Map<String, Object> schedule(long id) {
+        List<Map<String, Object>> l = db.query("SELECT * FROM schedules WHERE id = ?", String.valueOf(id));
+        return l.isEmpty() ? null : l.get(0);
+    }
+
+    public void enableSchedule(long id, boolean on) { db.run("UPDATE schedules SET enabled = ? WHERE id = ?", on ? 1 : 0, id); }
+    public void deleteSchedule(long id) { db.run("DELETE FROM schedules WHERE id = ?", id); }
+
+    /** What came of a run: done, failed, stopped or skipped. A skipped run is not counted, and a one-time schedule is switched off. */
+    public void scheduleRan(long id, long at, String state) {
+        db.run("UPDATE schedules SET last_at = ?, last_state = ?, runs = runs + ? WHERE id = ?", at, state, state.equals("skipped") ? 0 : 1, id);
+        db.run("UPDATE schedules SET enabled = 0 WHERE id = ? AND days = 0", id);
+    }
 
     // ---- settings ----
 
