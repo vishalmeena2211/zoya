@@ -299,9 +299,9 @@ public final class SafetyGate {
         // Sarthi never pays, whoever asks and whatever the settings say. The step is the person's own.
         if (kind == Kind.PAY && !s.readOnly) return new Decision(Answer.REFUSED, "This step pays, and Sarthi never pays. Do not look for another way to pay. Tell the person that the next step is theirs to press, and finish.", false);
         if (context.looking && !s.readOnly && (kind != Kind.NONE || s.unknownTarget)) return new Decision(Answer.REFUSED, LOOKING, false);
-        // A schedule that may act is asked about every step that matters, and about any press it cannot see.
-        if (context.scheduled && !s.readOnly && (kind != Kind.NONE || s.unknownTarget)) return asked(kind, s, context);
-        if (!asks(kind, context.external, s)) return new Decision(Answer.ALLOW, "", false);
+        // A schedule is the person's own, set up by them. Its steps are asked about where their switches say so, as in
+        // a task they start themselves, and not at every step as for another agent.
+        if (!asks(kind, context.external && !context.scheduled, s)) return new Decision(Answer.ALLOW, "", false);
         return asked(kind, s, context);
     }
 

@@ -24,7 +24,7 @@ final class Runner {
     private static final String SCHEDULED = "\nThis is a scheduled run. The person set it up earlier and may not be watching. You may open apps, press to move around, scroll and read. "
             + "You may not type, send, call, delete, buy or change anything. Finish with a short answer that tells them what they asked for.";
     private static final String ACTING = "\nThis is a scheduled run. The person set it up earlier and may not be watching. Do exactly this task and nothing more. "
-            + "The person is asked before anything is sent, called, deleted or changed. Finish with a short answer that says what was done.";
+            + "Where the person's safety settings say so, they are asked before a step. When a step is not allowed, do not try it another way. Finish with a short answer that says what was done.";
     private static final String NOBODY = "Nobody answered within five minutes, so Sarthi stopped. Nothing was sent or changed.";
     /** A scheduled run asked something and got no answer. */
     static volatile boolean unanswered;

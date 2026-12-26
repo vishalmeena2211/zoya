@@ -595,7 +595,7 @@ public class Tests {
         ok("a scheduled run that may act cannot either", use(b, run, "schedule_add", "task", "x", "time", "09:00", "repeat", "every_day").error && use(b, run, "schedule_change", "id", 1, "do", "delete").error && s.schedules().size() == 1);
         ok("a time that is not a time is turned down before asking", use(b, c, "schedule_add", "task", "x", "time", "8am", "repeat", "every_day").error && use(b, c, "schedule_add", "task", "x", "time", "25:00", "repeat", "every_day").error && p.asked.isEmpty());
         x = use(b, c, "schedule_add", "task", "Check my mail", "time", "18:30", "repeat", "weekdays", "acts", true); long mail = s.schedules().get(1) == null ? 0 : Json.num(s.schedules().get(1), "id", 0);
-        ok("weekdays, and a task that may act", !x.error && Json.num(s.schedule(mail), "days", 0) == Schedule.WEEKDAYS && Json.num(s.schedule(mail), "acts", 0) == 1); has("the person is told that it may act", p.asked.get(p.asked.size() - 1).detail, "asks you before it sends");
+        ok("weekdays, and a task that may act", !x.error && Json.num(s.schedule(mail), "days", 0) == Schedule.WEEKDAYS && Json.num(s.schedule(mail), "acts", 0) == 1); has("the person is told that it may act", p.asked.get(p.asked.size() - 1).detail, "by itself");
         x = use(b, c, "schedule_add", "task", "Water the plants", "time", "07:15", "repeat", "days", "days", "Mon, Wednesday and fri");
         ok("chosen days are read from words", !x.error && s.schedules().stream().anyMatch(r -> Json.num(r, "days", 0) == 21 && Json.num(r, "minute", 0) == 435));
         ok("chosen days need a day", use(b, c, "schedule_add", "task", "x", "time", "07:15", "repeat", "days", "days", "").error);
@@ -624,16 +624,22 @@ public class Tests {
         ok("a schedule that is not there cannot be changed", use(b, stop, "schedule_change", "id", 999, "do", "pause").error);
         ok("a change is kept and counts from now", s.editSchedule(mail, "Check my mail and tell me who wrote", Schedule.EVERY_DAY, 600, 0, false) && Json.num(s.schedule(mail), "minute", 0) == 600 && Json.num(s.schedule(mail), "acts", 1) == 0 && Json.num(s.schedule(mail), "since", 0) >= time - 5);
         ok("a change that makes no sense is refused", !s.editSchedule(mail, "x", Schedule.EVERY_DAY, 5000, 0, false) && !s.editSchedule(999, "x", Schedule.EVERY_DAY, 10, 0, false));
-        // A schedule that may act: every step that matters is asked about, also in a test build, and paying stays refused.
         ok("a schedule that may act gets the tools for the screen, and none for notes, links or its own schedules", b.acting().get("type_text") != null && b.acting().get("tap") != null && b.acting().get("memory_save") == null && b.acting().get("schedule_add") == null && b.acting().get("schedule_change") == null);
-        rules.testing = true; p.asked.clear(); p.yes = false; ph.app = "chat"; ph.chat = "Priya"; ph.typed = "";
+        // A schedule that may act is asked what the person's own tasks are asked: their switches decide. Paying stays refused.
+        p.asked.clear(); p.yes = false; ph.app = "chat"; ph.chat = "Priya"; ph.typed = "";
         Tool.Context acting = new Tool.Context("schedule", true, g, new Tool.Cancel(), "Send Priya good morning"); acting.scheduled = true;
         use(b, acting, "look"); x = use(b, acting, "type_text", "element", 3, "text", "Good morning");
         ok("a schedule that may act can type", !x.error && ph.typed.equals("Good morning") && p.asked.isEmpty());
         use(b, acting, "look"); x = use(b, acting, "tap", "element", 4, "effect", "none");
-        ok("sending is asked about, and a no sends nothing", x.error && ph.sent.isEmpty() && p.asked.size() == 1 && p.asked.get(0).kind == SafetyGate.Kind.SEND);
+        ok("with the switch on, sending is asked about, and a no sends nothing", x.error && ph.sent.isEmpty() && p.asked.size() == 1 && p.asked.get(0).kind == SafetyGate.Kind.SEND);
         p.yes = true; use(b, acting, "look"); x = use(b, acting, "tap", "element", 4, "effect", "none");
         ok("a yes sends, and it was asked again", !x.error && ph.sent.size() == 1 && p.asked.size() == 2);
+        rules.askSend = false; p.asked.clear(); ph.typed = "Again"; use(b, acting, "look"); x = use(b, acting, "tap", "element", 4, "effect", "none");
+        ok("with the person's switch off, a schedule sends without asking", !x.error && ph.sent.size() == 2 && p.asked.isEmpty());
+        Tool.Context other = new Tool.Context("Claude Code", true, g, new Tool.Cancel(), "Send Priya good morning"); p.yes = false; ph.typed = "From an agent";
+        use(b, other, "look"); x = use(b, other, "tap", "element", 4, "effect", "none");
+        ok("another agent is still asked, whatever the switch says", x.error && ph.sent.size() == 2 && p.asked.size() == 1);
+        rules.askSend = true; p.yes = true; p.asked.clear();
         ph.app = "shop"; ph.chat = ""; use(b, acting, "look"); x = use(b, acting, "tap", "element", 3, "effect", "none");
         ok("it never pays, even with a yes", x.error && ph.bought.isEmpty());
     }

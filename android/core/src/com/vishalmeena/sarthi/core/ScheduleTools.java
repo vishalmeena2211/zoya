@@ -88,7 +88,7 @@ public final class ScheduleTools {
             if (store.schedules().size() >= Schedule.MOST) return Result.fail("There are already " + Schedule.MOST + " schedules, which is the most. The person has to delete one first.");
             boolean acts = Json.bool(args, "acts", false);
             String when = Schedule.when(days, minute, once, z);
-            String shown = when + "\n" + task + (acts ? "\nIt may press and type, and asks you before it sends or changes anything." : "");
+            String shown = when + "\n" + task + (acts ? "\nIt may type and send by itself. It asks only where your Safety settings say so." : "");
             if (!c.gate.sure(SafetyGate.Kind.CHANGE, "Save", "Save this schedule", shown, c)) return Result.fail("The person said no, so nothing was saved. Do not try again unless they ask.").decided("refused");
             long id = store.addSchedule(task, days, minute, once, acts);
             if (id < 0) return Result.fail("That schedule could not be saved.");
