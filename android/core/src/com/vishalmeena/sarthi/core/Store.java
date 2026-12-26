@@ -13,7 +13,7 @@ import java.util.Set;
 
 /** Everything Zoya remembers, in one SQLite file. Keys are in it only encrypted; see Vault in the app. */
 public final class Store {
-    public static final int VERSION = 4;
+    public static final int VERSION = 5;
     public static final String FILE = "sarthi.db";
 
     private static final String PROBLEMS = "CREATE TABLE problems (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT NOT NULL)";
@@ -26,6 +26,9 @@ public final class Store {
 
     /** A schedule that may also type, send and change things, asking first. Without it a schedule only looks and tells. */
     private static final String ACTS = "ALTER TABLE schedules ADD COLUMN acts INTEGER NOT NULL DEFAULT 0";
+
+    /** More than 0: it runs again that many minutes after its last run, and the time of day does not count. */
+    private static final String EVERY = "ALTER TABLE schedules ADD COLUMN every INTEGER NOT NULL DEFAULT 0";
 
     private static final String SEALED = "CREATE TABLE sealed (name TEXT PRIMARY KEY, value TEXT NOT NULL)";
 
@@ -55,7 +58,7 @@ public final class Store {
             + " key_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, last_used INTEGER)",
         "CREATE TABLE remote_servers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, url TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1)",
         "CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
-        PROBLEMS, SEALED, SCHEDULES, ACTS,
+        PROBLEMS, SEALED, SCHEDULES, ACTS, EVERY,
     };
 
     /** UPGRADES[n] takes a database from version n+1 to n+2. */
@@ -67,6 +70,8 @@ public final class Store {
         SCHEDULES,
     }, {
         ACTS,
+    }, {
+        EVERY,
     }};
 
     public interface Clock { long now(); }
@@ -438,10 +443,24 @@ public final class Store {
         return db.insert("INSERT INTO schedules (request, days, minute, once, created, since, acts) VALUES (?, ?, ?, ?, ?, ?, ?)", Text.oneLine(request), days, minute, once, clock.now(), clock.now(), acts ? 1 : 0);
     }
 
+    /** One that runs again and again, every so many minutes. */
+    public long addEvery(String request, int every, boolean acts) {
+        if (every < 1 || !Schedule.validEvery(every)) return -1;
+        long id = addSchedule(request, Schedule.EVERY_DAY, 0, 0, acts);
+        if (id > 0) db.run("UPDATE schedules SET every = ? WHERE id = ?", every, id);
+        return id;
+    }
+
+    public boolean editEvery(long id, String request, int every, boolean acts) {
+        if (every < 1 || !Schedule.validEvery(every) || !editSchedule(id, request, Schedule.EVERY_DAY, 0, 0, acts)) return false;
+        db.run("UPDATE schedules SET every = ? WHERE id = ?", every, id);
+        return true;
+    }
+
     /** Changed, it is switched on and counts from now. False when the new time makes no sense. */
     public boolean editSchedule(long id, String request, int days, int minute, long once, boolean acts) {
         if (Text.blank(request) || !Schedule.valid(days, minute, once) || schedule(id) == null) return false;
-        db.run("UPDATE schedules SET request = ?, days = ?, minute = ?, once = ?, acts = ?, enabled = 1, since = ? WHERE id = ?", Text.oneLine(request), days, minute, once, acts ? 1 : 0, clock.now(), id);
+        db.run("UPDATE schedules SET request = ?, days = ?, minute = ?, once = ?, acts = ?, every = 0, enabled = 1, since = ? WHERE id = ?", Text.oneLine(request), days, minute, once, acts ? 1 : 0, clock.now(), id);
         return true;
     }
 
@@ -462,6 +481,8 @@ public final class Store {
     /** What came of a run: done, failed, stopped or skipped. A skipped run is not counted, and a one-time schedule is switched off. */
     public void scheduleRan(long id, long at, String state) {
         db.run("UPDATE schedules SET last_at = ?, since = ?, last_state = ?, runs = runs + ? WHERE id = ?", at, at, state, state.equals("skipped") ? 0 : 1, id);
+        // Counted from the end of the run, so runs cannot pile up behind a slow one or behind a locked phone.
+        db.run("UPDATE schedules SET since = ? WHERE id = ? AND every > 0", clock.now(), id);
         db.run("UPDATE schedules SET enabled = 0 WHERE id = ? AND days = 0", id);
     }
 

@@ -89,7 +89,10 @@ public abstract class Tool {
     public static final class Image {
         public final String mime;
         public final byte[] data;
-        public Image(String mime, byte[] data) { this.mime = mime; this.data = data; }
+        /** Android gave a black picture, which it does for an app that lets nobody take pictures of it. */
+        public final boolean black;
+        public Image(String mime, byte[] data) { this(mime, data, false); }
+        public Image(String mime, byte[] data, boolean black) { this.mime = mime; this.data = data; this.black = black; }
         public String base64() { return java.util.Base64.getEncoder().encodeToString(data); }
     }
 

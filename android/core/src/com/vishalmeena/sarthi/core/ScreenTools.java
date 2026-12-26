@@ -145,6 +145,10 @@ public final class ScreenTools {
         }
     };
 
+    private static final String BLACK = "The picture came out black. Most often that means the app allows no pictures of its screen; a protected video or a page that is still loading does it too. The person sees the app as usual, so do not tell them that their screen is black. Do not take another picture of this page. ";
+    static final String ONLY_READ = BLACK + "Go on with the elements in the list, which still work.";
+    static final String NOTHING_SEEN = BLACK + "The app also gives no readable elements. Call wait once, in case it is still loading. If there is still nothing, tell the person that this app keeps its screen hidden from Zoya, and which step is left for them.";
+
     private final Tool picture = new Tool("screenshot", Tool.Scope.SCREEN, true,
             "Take a picture of the screen, for maps, photos, games or anything look does not list. tap_at uses this picture's pixels.",
             Tool.object(Tool.need())) {
@@ -160,6 +164,7 @@ public final class ScreenTools {
                 }
                 Image img = driver.picture(PICTURE_SIDE);
                 if (img == null) return Result.fail("Android did not allow a picture of this screen.\n" + text);
+                if (img.black) return Result.fail((last.elements.isEmpty() ? NOTHING_SEEN : ONLY_READ) + "\n" + text);
                 int[] size = jpegSize(img.data);
                 pictureWidth = size[0];
                 pictureHeight = size[1];

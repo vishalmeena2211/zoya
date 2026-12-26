@@ -10,7 +10,8 @@ import java.time.ZonedDateTime;
 /**
  * When a request that the person scheduled is due. Only time arithmetic, so it can be tested without a phone.
  *
- * A schedule is either once, at a moment, or repeating: on some days of the week at a minute of the day.
+ * A schedule is once, at a moment, or repeating: on some days of the week at a minute of the day, or again and again
+ * after so many minutes.
  */
 public final class Schedule {
     /** A run that could not start on time, because the phone was locked or busy, may still start this much later. */
@@ -60,8 +61,17 @@ public final class Schedule {
             "type_text", "tap_at", "double_tap", "draw", "pinch", "copy_text", "draft_message", "add_event", "set_alarm", "set_timer", "set_volume", "media", "torch",
             "open_settings", "dismiss_notification", "reply_notification")));
 
+    /** The longest time between two runs of a schedule that repeats after so many minutes: a day. */
+    public static final int LONGEST = 24 * 60;
+
+    public static boolean validEvery(int every) { return every >= 0 && every <= LONGEST; }
+
+    /** The minutes between two runs, or 0 for a schedule with a time of day. */
+    public static int every(java.util.Map<String, Object> row) { return (int) Json.num(row, "every", 0); }
+
     /** When a saved schedule is next due, counted from its last run or from when it was made or switched on. */
     public static long at(java.util.Map<String, Object> row, ZoneId zone) {
+        if (every(row) > 0) return Json.num(row, "since", 0) + every(row) * 60000L;
         return next((int) Json.num(row, "days", 0), (int) Json.num(row, "minute", 0), Json.num(row, "once", 0), Json.num(row, "since", 0), zone);
     }
 
@@ -72,10 +82,15 @@ public final class Schedule {
         return at < 0 || now < at ? Due.WAIT : now - at <= LATE ? Due.RUN : Due.SKIP;
     }
 
+    /** The same for a saved schedule. One that repeats after so many minutes is never missed: it runs once, as soon as it can. */
+    public static Due due(java.util.Map<String, Object> row, long at, long now) {
+        return every(row) > 0 ? now < at ? Due.WAIT : Due.RUN : due(at, now);
+    }
+
     private static final java.util.regex.Pattern CUES = java.util.regex.Pattern.compile(
-            "\\b(every|daily|each|weekdays?|weekends?|tomorrow|tonight|today|later|morning|evening|afternoon|night|noon|midnight|o'?clock|schedule[sd]?|remind(er|ers)?|regularly|repeat|once|"
+            "\\b(every|hourly|daily|each|weekdays?|weekends?|tomorrow|tonight|today|later|morning|evening|afternoon|night|noon|midnight|o'?clock|schedule[sd]?|remind(er|ers)?|regularly|repeat|once|"
             + "mon(day)?|tue(sday)?|wed(nesday)?|thu(rsday)?|fri(day)?|sat(urday)?|sun(day)?|next (week|month)|in (\\d+|an?|one|two|half an?) (min|minute|hour|day|week)s?|"
-            + "roz|rozana|har|kal|parso|subah|shaam|sham|dopahar|raat|baje|yaad|hafte|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar|ravivar)\\b"
+            + "ghante|ghanta|roz|rozana|har|kal|parso|subah|shaam|sham|dopahar|raat|baje|yaad|hafte|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar|ravivar)\\b"
             + "|\\b\\d{1,2}(:\\d{2})?\\s*([ap]\\.?m\\b|baje)|\\bat \\d|\\d{1,2}:\\d{2}"
             + "|\u0930\u094b\u091c|\u0939\u0930 |\u0915\u0932|\u092a\u0930\u0938\u094b\u0902|\u0938\u0941\u092c\u0939|\u0936\u093e\u092e|\u0926\u094b\u092a\u0939\u0930|\u0930\u093e\u0924|\u092c\u091c\u0947|\u092f\u093e\u0926");
 
@@ -85,6 +100,13 @@ public final class Schedule {
      */
     public static boolean asked(String request) {
         return request != null && CUES.matcher(request.toLowerCase(java.util.Locale.ROOT)).find();
+    }
+
+    /** "Every 5 minutes", "Every hour", "Every 90 minutes". */
+    public static String whenEvery(int every) {
+        int n = every % 60 == 0 ? every / 60 : every;
+        String unit = every % 60 == 0 ? "hour" : "minute";
+        return n == 1 ? "Every " + unit : "Every " + n + " " + unit + "s";
     }
 
     /** Once, with its date: "Once, on Sat 26 Dec at 9:00 am". */

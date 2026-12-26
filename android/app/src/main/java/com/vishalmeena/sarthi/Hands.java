@@ -378,11 +378,23 @@ public final class Hands extends AccessibilityService {
                 r = h.read();
                 Leaf.blind(!r.screen.hidden);
             }
+            // Some apps make their list of elements only once somebody asks for it, so an empty one is asked for again.
+            // An app that stays empty, such as a game, is not waited for every time.
+            for (int i = 0; i < 5 && h != null && empty(r) && !r.screen.app.equals(bare); i++) {
+                SystemClock.sleep(250);
+                r = h.read();
+            }
+            if (empty(r)) bare = r.screen.app; else if (r.screen.app.equals(bare)) bare = "";
             if (h == null) r.screen.hidden = true;
             // Numbers must keep pointing at the screen the model saw, so a peek does not replace it.
             if (last == null || !last.screen.fingerprint().equals(r.screen.fingerprint())) last = r;
             return last.screen;
         }
+
+        /** The app that last had nothing to read. */
+        private volatile String bare = "";
+
+        private static boolean empty(Reading r) { return !r.screen.hidden && !r.screen.locked && r.screen.elements.isEmpty(); }
 
         @Override public void settle(int maxMs) {
             Hands h = on;
@@ -555,7 +567,16 @@ public final class Hands extends AccessibilityService {
             return h.performGlobalAction(a) ? null : "Android did not carry it out.";
         }
 
+        /** A black one may be an app that is only starting, so it is taken once more. */
         @Override public Tool.Image picture(int maxSide) {
+            Tool.Image first = shot(maxSide);
+            if (first == null || !first.black) return first;
+            SystemClock.sleep(1200);
+            Tool.Image second = shot(maxSide);
+            return second == null ? first : second;
+        }
+
+        private Tool.Image shot(int maxSide) {
             Hands h = on;
             if (h == null) return null;
             Leaf.hide(true);
@@ -585,7 +606,10 @@ public final class Hands extends AccessibilityService {
             Bitmap small = Bitmap.createScaledBitmap(full, Math.max(1, Math.round(full.getWidth() * k)), Math.max(1, Math.round(full.getHeight() * k)), true);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             small.compress(Bitmap.CompressFormat.JPEG, 72, out);
-            return new Tool.Image("image/jpeg", out.toByteArray());
+            int w = small.getWidth(), high = small.getHeight();
+            int[] pixels = new int[w * high];
+            small.getPixels(pixels, 0, w, 0, 0, w, high);
+            return new Tool.Image("image/jpeg", out.toByteArray(), Screen.black(pixels, w, high));
         }
 
         @Override public void show(String shape, int l, int t, int r, int b, String label) { Leaf.show(shape, new Rect(l, t, r, b), label); }

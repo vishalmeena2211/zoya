@@ -317,7 +317,7 @@ public final class MainActivity extends Activity {
                 java.time.ZoneId zone = java.time.ZoneId.systemDefault();
                 for (Map<String, Object> row : store.schedules()) {
                     Map<String, Object> m = new java.util.LinkedHashMap<>(row);
-                    m.put("when", Schedule.when((int) Json.num(row, "days", 0), (int) Json.num(row, "minute", 0)));
+                    m.put("when", Schedule.every(row) > 0 ? Schedule.whenEvery(Schedule.every(row)) : Schedule.when((int) Json.num(row, "days", 0), (int) Json.num(row, "minute", 0)));
                     m.put("next", Json.num(row, "enabled", 0) == 1 ? Schedule.at(row, zone) : -1);
                     out.add(m);
                 }
@@ -327,16 +327,16 @@ public final class MainActivity extends Activity {
                 String r = Json.str(a, "request").trim();
                 if (r.isEmpty()) throw new Wrong("Write what Zoya should do.");
                 long once = Json.num(a, "once", 0);
-                int days = (int) Json.num(a, "days", 0);
-                if (days == 0 && once <= System.currentTimeMillis()) throw new Wrong("That time has already passed.");
+                int days = (int) Json.num(a, "days", 0), every = (int) Json.num(a, "every", 0);
+                if (every == 0 && days == 0 && once <= System.currentTimeMillis()) throw new Wrong("That time has already passed.");
                 long edit = Json.num(a, "id", 0);
                 boolean acts = Json.bool(a, "acts", false);
                 if (edit > 0) {
-                    if (!store.editSchedule(edit, r, days, (int) Json.num(a, "minute", 0), once, acts)) throw new Wrong("That time does not work.");
+                    if (!(every != 0 ? store.editEvery(edit, r, every, acts) : store.editSchedule(edit, r, days, (int) Json.num(a, "minute", 0), once, acts))) throw new Wrong("That time does not work.");
                     App.WORK.execute(Schedules::check);
                     return edit;
                 }
-                long id = store.addSchedule(r, days, (int) Json.num(a, "minute", 0), once, acts);
+                long id = every != 0 ? store.addEvery(r, every, acts) : store.addSchedule(r, days, (int) Json.num(a, "minute", 0), once, acts);
                 if (id < 0) throw new Wrong(store.schedules().size() >= Schedule.MOST ? "You already have " + Schedule.MOST + " schedules. Delete one first." : "That time does not work.");
                 App.WORK.execute(Schedules::check);
                 return id;

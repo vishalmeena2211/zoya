@@ -20,6 +20,7 @@ It speaks in one of three styles: a calm butler, a deep machine, or plain. With 
 - A conversation that gets long goes on from a summary, with the request, the list and the steps in it.
 - It tries again when the internet drops, the AI is busy, or the AI asks it to wait a moment. It never repeats a step on the phone by itself.
 - When Gemini's voice is at its limit, the phone's own voice answers for a few minutes.
+- Some apps allow no pictures of their screen, and Android then hands over a black one. Zoya notices that, goes on with the app's readable text and buttons, and says so when there are none. It does not try to get round it.
 - When it can't go on, it says why in plain words. The problem list in Settings keeps the kind and time of each error, with no messages and no keys.
 
 ## 1. How Android shapes the design
@@ -87,6 +88,10 @@ There is one third-party library, sherpa-onnx, which hears the wake word on the 
 7. When it is done, it tells you in one line, aloud if you asked aloud.
 
 These end a task: you press Stop, 100 steps are used, the model fails three times in a row, or the same step repeats without changing the screen.
+
+### Schedules
+
+A task can run once, on days of the week at a time, or every so many minutes or hours. A run starts only while the phone is unlocked and Zoya is free. One with a time of day may start up to two hours late. One that repeats by minutes or hours counts from the end of its last run, so missed runs do not pile up: after a night there is one run, not many.
 
 ## 4. Memory in SQLite
 

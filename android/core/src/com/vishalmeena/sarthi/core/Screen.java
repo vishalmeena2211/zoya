@@ -64,6 +64,16 @@ public final class Screen {
         return Text.sha256Hex(sb.toString());
     }
 
+    /**
+     * Whether a picture is only black apart from the bars at its top and bottom. Android paints an app black that
+     * allows no pictures of itself. A dark page has words and lines on it, so it is not taken for one.
+     */
+    public static boolean black(int[] pixels, int width, int height) {
+        int from = height / 10 * width, to = (height - height / 10) * width, light = 0;
+        for (int i = from; i < to; i++) if ((pixels[i] >> 16 & 255) > 6 || (pixels[i] >> 8 & 255) > 6 || (pixels[i] & 255) > 6) light++;
+        return to > from && light * 1000L < to - from;
+    }
+
     private static final int MAX_ELEMENTS = 220;
     private static final int MAX_CHARS = 14000;
 

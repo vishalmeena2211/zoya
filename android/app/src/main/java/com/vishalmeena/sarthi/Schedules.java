@@ -44,7 +44,8 @@ final class Schedules {
     static synchronized void check() {
         App app = App.the;
         if (app == null) return;
-        long now = System.currentTimeMillis(), next = Long.MAX_VALUE;
+        // next is for Android's alarms, soon for Zoya's own clock, which is exact while the phone is in use.
+        long now = System.currentTimeMillis(), next = Long.MAX_VALUE, soon = Long.MAX_VALUE;
         ZoneId zone = ZoneId.systemDefault();
         boolean paused = app.flag("schedules_paused", false), started = false;
         String waiting = "";
@@ -53,21 +54,28 @@ final class Schedules {
             long id = Json.num(first, "id", 0);
             Map<String, Object> row = first;
             long at = Schedule.at(row, zone);
-            for (int i = 0; i < 400 && row != null && Schedule.due(at, now) == Schedule.Due.SKIP; i++) {
+            for (int i = 0; i < 400 && row != null && Schedule.due(row, at, now) == Schedule.Due.SKIP; i++) {
                 app.store.scheduleRan(id, at, "skipped");
                 row = app.store.schedule(id);
                 at = row == null ? -1 : Schedule.at(row, zone);
             }
             if (row == null || at < 0 || Json.num(row, "enabled", 0) != 1) continue;
-            if (Schedule.due(at, now) != Schedule.Due.RUN) { next = Math.min(next, at); continue; }
+            // A run every few minutes needs no alarm: it cannot start on a resting phone, and unlocking looks here again.
+            boolean often = Schedule.every(row) > 0;
+            if (Schedule.due(row, at, now) != Schedule.Due.RUN) { soon = Math.min(soon, at); if (!often) next = Math.min(next, at); continue; }
             String request = Json.str(row, "request");
             if (!paused && !started && ready(app) && app.runner.startScheduled(id, at, request, Json.num(row, "acts", 0) == 1)) started = true;
-            else if (waiting.isEmpty()) waiting = request;
-            next = Math.min(next, now + AGAIN);
+            else if (!often && waiting.isEmpty()) waiting = request;
+            if (!often) next = Math.min(next, now + AGAIN);
+            else if (!paused) soon = Math.min(soon, now + 60000L);
         }
         tell(app, paused || started ? "" : waiting);
         wake(app, next);
+        App.MAIN.removeCallbacks(LOOK);
+        if (soon != Long.MAX_VALUE) App.MAIN.postDelayed(LOOK, Math.max(500, Math.min(soon - now, 60 * 60000L)));
     }
+
+    private static final Runnable LOOK = () -> App.WORK.execute(Schedules::check);
 
     /** The phone is on and unlocked, Zoya can use it, and nothing else is going on. */
     private static boolean ready(App app) {
