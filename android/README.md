@@ -65,4 +65,4 @@ There is no Zoya server and no tracking. What a task needs from the screen goes 
 
 ## Licences
 
-No open source licence has been chosen for this code yet. The parts that others wrote or inspired, with their licences, are in `THIRD_PARTY_NOTICES.txt`, and those notices have to stay.
+Zoya's own code is under the [MIT licence](../LICENSE). The parts that others wrote or inspired, with their licences, are in `THIRD_PARTY_NOTICES.txt`, and those notices have to stay.
