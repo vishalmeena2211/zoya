@@ -119,7 +119,7 @@ public final class HttpServer {
             } catch (BadRequest e) {
                 a = Answer.text(e.status, e.getMessage());
             } catch (RuntimeException e) {
-                a = Answer.text(500, "Something went wrong inside Sarthi.");
+                a = Answer.text(500, "Something went wrong inside Zoya.");
             }
             write(c.getOutputStream(), a);
         } catch (IOException e) {

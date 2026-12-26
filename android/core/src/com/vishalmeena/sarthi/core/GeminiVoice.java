@@ -14,7 +14,7 @@ public final class GeminiVoice {
         Sound(byte[] pcm, int rate) { this.pcm = pcm; this.rate = rate; }
     }
 
-    /** A way of speaking. These are Sarthi's own and copy nobody's voice. */
+    /** A way of speaking. These are Zoya's own and copy nobody's voice. */
     public static final class Style {
         public final String voice, manner;
         public final boolean machine;
@@ -24,7 +24,7 @@ public final class GeminiVoice {
     public static Style style(String name) {
         if (name.equals("machine")) return new Style("Algenib", "deep, slow, cold and commanding, like a powerful machine", true);
         if (name.equals("plain")) return new Style("Kore", "", false);
-        return new Style("Algieba", "calm, composed and polished, warm with a little dry wit, like a trusted personal assistant", false);
+        return new Style("Sulafat", "calm, composed and polished, warm with a little dry wit, like a trusted personal assistant", false);
     }
 
     private GeminiVoice() {}

@@ -14,7 +14,7 @@ public final class ScreenTools {
 
     public static final int PICTURE_SIDE = 1400;
 
-    private static final String OFF = "Sarthi is not switched on in Android's Accessibility settings, so it cannot see or press anything. "
+    private static final String OFF = "Zoya is not switched on in Android's Accessibility settings, so it cannot see or press anything. "
             + "Ask the person to switch it on. The open_settings tool can open the page.";
     private static final String EFFECT = "What pressing it does. none: only opens, moves or selects. send: sends or posts something. "
             + "call: starts a call. pay: spends money or places an order. delete: removes or cancels something. "
@@ -456,7 +456,7 @@ public final class ScreenTools {
             String k = Json.str(args, "key");
             // Leaving a place is always allowed, also from a page where nothing may be pressed.
             if (c.gate.rules().mode != SafetyGate.Mode.DO) {
-                return Result.fail("Nothing was pressed, because Sarthi is not in Do it mode. It would have been: " + k + ".").decided("dry run");
+                return Result.fail("Nothing was pressed, because Zoya is not in Do it mode. It would have been: " + k + ".").decided("dry run");
             }
             String problem = driver.global(k);
             if (problem != null) return Result.fail(problem);

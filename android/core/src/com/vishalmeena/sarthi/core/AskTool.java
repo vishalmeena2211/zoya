@@ -16,7 +16,7 @@ public final class AskTool extends Tool {
 
     public AskTool(Person person) {
         super("ask_person", Scope.SCREEN, true, "Ask the person one short question with 1 to 4 likely answers, such as who should get a message. They can also say or type something else, so one likely answer is enough for an open question. "
-                        + "Only when the screen, their words and the conversation do not settle it. Never for permission to do a step, because Sarthi asks for that itself.",
+                        + "Only when the screen, their words and the conversation do not settle it. Never for permission to do a step, because Zoya asks for that itself.",
                 object(need("question", "choices"), "question", text("One short question in the person's language"),
                         "choices", Json.obj("type", "array", "description", "1 to 4 short answers, the likeliest first", "items", Json.obj("type", "string"))));
         this.person = person;

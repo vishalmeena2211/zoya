@@ -4,7 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * How a request made in Sarthi reaches an agent that is connected over MCP, so Sarthi works with no API key.
+ * How a request made in Zoya reaches an agent that is connected over MCP, so Zoya works with no API key.
  * MCP has no way to wake a client, so the agent waits here: it calls wait_for_request, does the work with
  * the phone tools, and calls finish_request.
  */

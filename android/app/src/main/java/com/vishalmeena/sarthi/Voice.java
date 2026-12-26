@@ -70,7 +70,7 @@ final class Voice {
     }
 
     /**
-     * Phones' recognisers differ. Some take everything Sarthi asks for and then hand back no words. So after two
+     * Phones' recognisers differ. Some take everything Zoya asks for and then hand back no words. So after two
      * rounds without words it asks in another way, and keeps the way that worked. 0: with every extra. 1: plain.
      * 2: the recogniser on the phone itself.
      */
@@ -104,7 +104,7 @@ final class Voice {
 
             { App.MAIN.postDelayed(this::look, 1000); }
 
-            /** A recogniser that goes quiet in the middle would leave Sarthi listening for ever. */
+            /** A recogniser that goes quiet in the middle would leave Zoya listening for ever. */
             private void look() {
                 if (ears != mine || over) return;
                 long now = android.os.SystemClock.uptimeMillis();
@@ -158,7 +158,7 @@ final class Voice {
                 if (none) { heard.failed("I didn't catch that.", sound ? Heard.NOTHING : Heard.NO_SOUND); return; }
                 App.WORK.execute(() -> App.the.store.addProblem("speech", "error " + e));
                 heard.failed(e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "Speech recognition needs the internet right now."
-                        : e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Allow the microphone to talk to Sarthi."
+                        : e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Allow the microphone to talk to Zoya."
                         : e == 12 || e == 13 ? "This phone cannot listen in that language yet. Choose another one in Settings." : "Listening did not work. Try again, or type.",
                         e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS || e == SpeechRecognizer.ERROR_AUDIO ? Heard.BLOCKED : Heard.TROUBLE);
             }
@@ -178,7 +178,7 @@ final class Voice {
         try {
             mine.startListening(i);
         } catch (SecurityException e) {
-            heard.failed("Allow the microphone to talk to Sarthi.", Heard.BLOCKED);
+            heard.failed("Allow the microphone to talk to Zoya.", Heard.BLOCKED);
         }
     }
 
@@ -266,7 +266,7 @@ final class Voice {
 
     private ArrayList<String> appNames() {
         if (names != null) return names;
-        ArrayList<String> out = new ArrayList<>();
+        ArrayList<String> out = new ArrayList<>(Arrays.asList(com.vishalmeena.sarthi.core.Wake.NAME));
         PackageManager pm = context.getPackageManager();
         for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
             String n = String.valueOf(r.loadLabel(pm));
@@ -342,20 +342,20 @@ final class Voice {
     /** butler, machine or plain. */
     static String manner() { return App.the.store.setting("voice_style", "butler"); }
 
-    /** What Google's speech engine calls its male voices. On another engine none matches, and the best voice is taken. */
+    /** What Google's speech engine calls its male voices. Zoya takes them only for the machine style. On another engine none matches, and the best voice is taken. */
     private static final java.util.regex.Pattern LOWER = java.util.regex.Pattern.compile("en-gb-x-(rjs|gbb|gbd).*|en-in-x-(end|ene).*|hi-in-x-(hid|hie).*|en-us-x-(iom|tpd|iol).*");
 
     /** The most natural voice this phone has for the language, in the chosen style. */
     private void dress(Locale want) {
         String style = manner();
-        mouth.setPitch(style.equals("machine") ? 0.6f : style.equals("butler") ? 0.88f : 1f);
+        mouth.setPitch(style.equals("machine") ? 0.6f : 1f);
         mouth.setSpeechRate(style.equals("machine") ? 0.9f : 1f);
         android.speech.tts.Voice best = null;
         int most = -1;
         try {
             for (android.speech.tts.Voice v : mouth.getVoices()) {
                 if (!v.getLocale().getLanguage().equals(want.getLanguage()) || v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
-                int score = v.getQuality() + (v.getLocale().getCountry().equals(want.getCountry()) ? 1000 : 0) + (!style.equals("plain") && LOWER.matcher(v.getName().toLowerCase(Locale.ROOT)).matches() ? 500 : 0)
+                int score = v.getQuality() + (v.getLocale().getCountry().equals(want.getCountry()) ? 1000 : 0) + (LOWER.matcher(v.getName().toLowerCase(Locale.ROOT)).matches() ? style.equals("machine") ? 500 : -500 : 0)
                         - (v.isNetworkConnectionRequired() ? 60 : 0);
                 if (score > most) { most = score; best = v; }
             }
@@ -438,7 +438,7 @@ final class Voice {
         }));
     }
 
-    /** The phone's own voice can only speak aloud or into a file. The file holds one answer of Sarthi and is gone at once. */
+    /** The phone's own voice can only speak aloud or into a file. The file holds one answer of Zoya and is gone at once. */
     private void intoLine(String text, long mine) {
         java.io.File f = new java.io.File(context.getCacheDir(), "say-" + mine + ".wav");
         mouth.setOnUtteranceProgressListener(new UtteranceProgressListener() {
@@ -469,7 +469,6 @@ final class Voice {
             if (Character.UnicodeBlock.of(s.charAt(i)) == Character.UnicodeBlock.DEVANAGARI) hindi++;
         }
         if (hindi * 3 > letters) return Locale.forLanguageTag("hi-IN");
-        if (manner().equals("butler") && !GeminiVoice.hinglish(s)) return Locale.UK;
         return language().equals("mixed") ? Locale.forLanguageTag("en-IN") : Locale.getDefault();
     }
 

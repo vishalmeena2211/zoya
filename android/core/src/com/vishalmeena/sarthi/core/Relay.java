@@ -79,7 +79,7 @@ public final class Relay {
         try {
             return Json.parseObject(r.text());
         } catch (Json.ParseException e) {
-            throw new IOException("The relay sent something Sarthi could not read.");
+            throw new IOException("The relay sent something Zoya could not read.");
         }
     }
 

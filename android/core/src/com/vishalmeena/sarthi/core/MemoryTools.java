@@ -56,7 +56,7 @@ public final class MemoryTools {
         @Override public Result run(Map<String, Object> args, Context c) throws StoppedException {
             SafetyGate.Step s = new SafetyGate.Step();
             s.declared = SafetyGate.Kind.DELETE;
-            s.appName = "Sarthi memory";
+            s.appName = "Zoya memory";
             s.action = "Forget note #" + Json.num(args, "id", 0);
             SafetyGate.Decision d = c.gate.check(s, c);
             if (d.answer != SafetyGate.Answer.ALLOW) return Result.fail(d.why).decided(d.tag());

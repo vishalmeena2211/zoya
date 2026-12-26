@@ -21,7 +21,7 @@ public final class SiteTools {
     private final HostGuard guard;
     private final Browser browser;
     private final SiteKeys keys;
-    private static final String AGENT = "Mozilla/5.0 (Linux; Android) Sarthi/1.0";
+    private static final String AGENT = "Mozilla/5.0 (Linux; Android) Zoya/1.0";
     private static final int MAX_SCRIPTS = 25;
 
     public SiteTools(Store store, Http http, HostGuard guard, Browser browser, SiteKeys keys) {
@@ -34,12 +34,12 @@ public final class SiteTools {
 
     public List<Tool> tools() { return new ArrayList<Tool>(Arrays.asList(read, analyse, list, api, call)); }
 
-    /** Follows redirects by hand, checking each address, so a site cannot send Sarthi to the home network. */
+    /** Follows redirects by hand, checking each address, so a site cannot send Zoya to the home network. */
     private Http.Response get(String url, int max, String stayOn) throws IOException {
         String at = url;
         for (int hop = 0; hop < 6; hop++) {
             URI u = guard.check(at);
-            if (stayOn != null && !HostGuard.site(u.getHost()).equals(stayOn)) throw new IOException("The site sent Sarthi to another site, " + u.getHost() + ".");
+            if (stayOn != null && !HostGuard.site(u.getHost()).equals(stayOn)) throw new IOException("The site sent Zoya to another site, " + u.getHost() + ".");
             Http.Request q = new Http.Request("GET", at).header("User-Agent", AGENT).header("Accept", "text/html,application/json;q=0.9,*/*;q=0.5");
             q.timeoutMs = 25000;
             q.maxBytes = max;
@@ -69,7 +69,7 @@ public final class SiteTools {
         String landed = page.header("x-sarthi-url");
         String host = new URI(landed).getHost().toLowerCase(Locale.ROOT);
         if (guarded(page.status, page.text())) {
-            return host + " is showing a bot check, so Sarthi stopped there. It does not get past those.";
+            return host + " is showing a bot check, so Zoya stopped there. It does not get past those.";
         }
         String own = HostGuard.site(host);
         SiteApi site = new SiteApi(host);
@@ -146,7 +146,7 @@ public final class SiteTools {
             if (no != null) return no;
             Http.Response r = get(url, 6 * 1024 * 1024, null);
             String body = r.text();
-            if (guarded(r.status, body)) return Result.fail("The site is showing a bot check. Sarthi does not get past those.");
+            if (guarded(r.status, body)) return Result.fail("The site is showing a bot check. Zoya does not get past those.");
             if (!r.ok()) return Result.fail("The site answered with status " + r.status + ".");
             boolean html = r.header("content-type").contains("html") || body.trim().startsWith("<");
             String text = html ? plainText(body) : body;
@@ -284,9 +284,9 @@ public final class SiteTools {
             }
             Http.Response a = http.send(r);
             String text = a.text();
-            if (guarded(a.status, text)) return Result.fail("The site is showing a bot check. Sarthi does not get past those.");
+            if (guarded(a.status, text)) return Result.fail("The site is showing a bot check. Zoya does not get past those.");
             if (a.status == 401 || a.status == 403) {
-                return Result.fail("The site wants a sign-in or a key for this call (status " + a.status + "). The person can add the site's key on Sarthi's Websites page, or do it in the site's app.");
+                return Result.fail("The site wants a sign-in or a key for this call (status " + a.status + "). The person can add the site's key on Zoya's Websites page, or do it in the site's app.");
             }
             if (a.status >= 300 && a.status < 400) return Result.fail("The site answered with a redirect to " + Screen.clean(a.header("location"), 200) + ".");
             String shown = a.header("content-type").contains("html") ? plainText(text) : text;

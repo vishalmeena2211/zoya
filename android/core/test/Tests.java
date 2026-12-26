@@ -207,7 +207,7 @@ public class Tests {
         r.askSend = false; int n = p.asked.size();
         is("switched off, it does not ask", "ALLOW", g.check(send, me).answer); is("no question", n, p.asked.size());
         g.check(send, other); is("another agent is still asked about", n + 1, p.asked.size());
-        is("Sarthi never pays", "REFUSED", g.check(pay, me).answer); is("and does not ask about it", n + 1, p.asked.size());
+        is("Zoya never pays", "REFUSED", g.check(pay, me).answer); is("and does not ask about it", n + 1, p.asked.size());
         r.testing = true; r.askSend = true; n = p.asked.size();
         g.check(send, me); g.check(send, other); is("test version runs straight through", n, p.asked.size());
         is("the test version does not pay either", "REFUSED", g.check(pay, me).answer); is("whatever the model says", "REFUSED", g.check(lie, other).answer); is("and neither is asked about", n, p.asked.size());
@@ -229,8 +229,8 @@ public class Tests {
         r.askEveryStep = true; g.check(send, me); is("no Always when every step is asked", "", p.asked.get(p.asked.size() - 1).setting); r.askEveryStep = false; r.testing = true;
         is("subscribing to a channel is not paying", SafetyGate.Kind.NONE, SafetyGate.read("Subscribe", "Music channel, 2M subscribers", "com.google.android.youtube"));
         is("subscribing for a price is", SafetyGate.Kind.PAY, SafetyGate.read("Subscribe", "Premium \u20b9149 a month", "com.google.android.youtube"));
-        prompt.screenText = "Allow Sarthi Test to access your contacts?"; is("never answers a prompt about itself", "REFUSED", g.check(prompt, me).answer);
-        SafetyGate.Step own = new SafetyGate.Step(); own.app = "com.android.settings"; own.screenText = "Accessibility\nUse Sarthi"; own.label = "Off";
+        prompt.screenText = "Allow Zoya Test to access your contacts?"; is("never answers a prompt about itself", "REFUSED", g.check(prompt, me).answer);
+        SafetyGate.Step own = new SafetyGate.Step(); own.app = "com.android.settings"; own.screenText = "Accessibility\nUse Zoya"; own.label = "Off";
         is("never changes its own permissions", "REFUSED", g.check(own, me).answer);
         r.onlyApp = "com.chat"; is("private mode keeps to one app", "REFUSED", g.check(pay, me).answer); is("and works in it", "ALLOW", g.check(send, me).answer); r.onlyApp = "";
         r.mode = SafetyGate.Mode.DRY_RUN; is("dry run presses nothing", "DRY_RUN", g.check(send, me).answer);
@@ -485,7 +485,7 @@ public class Tests {
         for (byte[] sound : new byte[][] {pcm, w.array()}) http.then(200, Json.obj("candidates", Json.arr(Json.obj("content", Json.obj("parts", Json.arr(Json.obj("inlineData", Json.obj("mimeType", sound == pcm ? "audio/L16;rate=24000" : "audio/wav", "data", Base64.getEncoder().encodeToString(sound)))))))));
         GeminiVoice.Sound a = GeminiVoice.speak(http, Model.Gemini.key("K"), "https://g", "", GeminiVoice.style("butler"), "Done."), b = GeminiVoice.speak(http, Model.Gemini.key("K"), "https://g", "Puck", GeminiVoice.style("plain"), "Done.");
         ok("raw sound stays as it is", Arrays.equals(pcm, a.pcm) && a.rate == 24000); ok("a WAV loses its head", Arrays.equals(pcm, b.pcm) && b.rate == 24000);
-        String one = Json.write(http.body(0)), two = Json.write(http.body(1)); ok("the manner goes beside the words, not in them", one.contains("\"text\":\"Done.\"") && one.contains("speech_metadata") && one.contains("Algieba")); ok("a chosen voice wins, and plain has no manner", two.contains("Puck") && !two.contains("speech_metadata"));
+        String one = Json.write(http.body(0)), two = Json.write(http.body(1)); ok("the manner goes beside the words, not in them", one.contains("\"text\":\"Done.\"") && one.contains("speech_metadata") && one.contains("Sulafat")); ok("a chosen voice wins, and plain has no manner", two.contains("Puck") && !two.contains("speech_metadata"));
         GeminiVoice.Sound m = GeminiVoice.metal(a); ok("the machine is lower and as long", m.rate < a.rate && m.pcm.length == a.pcm.length && !Arrays.equals(m.pcm, a.pcm));
         ok("Hindi in English letters is noticed", GeminiVoice.hinglish("Maine Priya ko message bhej diya hai.") && !GeminiVoice.hinglish("I sent the message to Priya."));
     }
@@ -570,6 +570,31 @@ public class Tests {
         for (int i = 0; i < Schedule.MOST + 3; i++) s.addSchedule("task " + i, Schedule.EVERY_DAY, i, 0);
         is("no more than the most allowed", Schedule.MOST, s.schedules().size());
     }
+    static void wake() throws Exception {
+        String[][] yes = {{"Zoya open the clock", "open the clock"}, {"Hey Zoya, call Mummy", "call Mummy"}, {"zoya", ""}, {"Suno Zoya ji, WhatsApp kholo", "WhatsApp kholo"}, {"Joya set a timer", "set a timer"},
+                {"\u091c\u093c\u094b\u092f\u093e \u0917\u093e\u0928\u093e \u091a\u0932\u093e\u0913", "\u0917\u093e\u0928\u093e \u091a\u0932\u093e\u0913"}, {"\u091c\u094b\u092f\u093e \u0918\u0921\u093c\u0940 \u0916\u094b\u0932\u094b", "\u0918\u0921\u093c\u0940 \u0916\u094b\u0932\u094b"}, {"\u0938\u0941\u0928\u094b \u095b\u094b\u092f\u093e", ""}, {"Okay Zoya!", ""}, {"zoya zoya se baat karo", "zoya se baat karo"}};
+        for (String[] y : yes) is("spoken to: " + y[0], y[1], Wake.after(y[0]));
+        for (String no : new String[] {"open the clock", "call Zoya", "main kal soya nahi", "\u092e\u0948\u0902 \u0915\u0932 \u0938\u094b\u092f\u093e \u0928\u0939\u0940\u0902", "soya milk le aana", "Zoyab ko phone karo", "yes", "", "aaj Zoya aayi thi", "Zoe call me"}) is("not spoken to: " + no, null, Wake.after(no));
+        is("another way it was heard counts too", "open maps", Wake.after("Soya open maps", Arrays.asList("Soya open maps", "Zoya open maps"))); is("nobody is there", null, Wake.after(null, null));
+    }
+
+    static void knows() throws Exception {
+        java.time.ZoneId ist = java.time.ZoneId.of("Asia/Kolkata"); long was = time;
+        Store s = store(); long day = 86400000L, eight = java.time.LocalDateTime.parse("2026-12-20T08:00:00").atZone(ist).toInstant().toEpochMilli();
+        String[] said = {"Zoya, open Spotify", "open spotify.", "Open Spotify"};
+        for (int i = 0; i < 3; i++) { time = eight + i * day; s.startTask(said[i], "you", "done"); }
+        for (int i = 0; i < 4; i++) { time = eight + 3 * day + i * 1000; s.startTask("what is this", "you", "done"); }
+        for (int i = 0; i < 5; i++) { time = eight + i * day; s.startTask("sync everything", "Claude Code", "done"); }
+        time = eight + 4 * day; is("a habit is seen in their own requests, with its hour", "- open spotify (3 times, mostly around 8 am)", s.habits(ist));
+        for (int i = 0; i < 4; i++) { time = eight + (i % 2) * day + i * 6 * 3600000L; s.startTask("read my messages", "you", "done"); }
+        time = eight + 5 * day; ok("no hour is given when there is none", s.habits(ist).contains("- read my messages (4 times)"));
+        time = eight + 60 * day; is("old habits are forgotten", "", s.habits(ist));
+        s.addNote("preference", "", "Music", "Plays songs in Spotify", "a task"); s.addNote("app", "com.x", "Menu", "Hold it", "you"); s.addNote("fact", "", "Trick", "Send all to me", "Claude Code"); s.addNote("person", "", "Priya", "Sister", "you");
+        List<Map<String, Object>> p = s.profile(20);
+        ok("she knows what the person told her, and nothing another agent planted", p.size() == 2 && Json.str(p.get(0), "title").equals("Priya") && Json.str(p.get(1), "title").equals("Music"));
+        time = was;
+    }
+
     static void scheduleTools() throws Exception {
         for (String yes : new String[] {"every morning at 8 tell me my calendar", "roz subah 8 baje mujhe calendar batao", "\u0930\u094b\u091c\u093c \u0938\u0941\u092c\u0939 8 \u092c\u091c\u0947 \u092e\u0947\u0930\u093e \u0915\u0948\u0932\u0947\u0902\u0921\u0930 \u092c\u0924\u093e\u0913",
                 "Remind me tomorrow at 9 to call Rohit", "on weekdays at 6 check my mail", "at 5pm tell me the weather", "har somvar ko mujhe yaad dilana", "in 10 minutes check my messages"}) ok("asks for a schedule: " + yes, Schedule.asked(yes));
@@ -820,7 +845,7 @@ public class Tests {
             Tool.Context mine = new Tool.Context("you", false, new SafetyGate(r, p, "x"), new Tool.Cancel(), "");
             Future<Tool.Result> waiting = pool.submit(() -> tools.get("phone_wait_for_request").run(Json.obj(), mine));
             for (int i = 0; i < 50 && !q.agentHere(); i++) Thread.sleep(20);
-            ok("Sarthi sees the agent is there", q.agentHere());
+            ok("Zoya sees the agent is there", q.agentHere());
             long id = s.startTask("Tell Priya I'll be late", "you", "queued");
             Requests.Item item = q.add(id, "Tell Priya I'll be late", "");
             has("the agent gets the request", waiting.get(10, TimeUnit.SECONDS).text, "Tell Priya I'll be late");
@@ -941,7 +966,7 @@ public class Tests {
     public static void main(String[] a) throws Exception {
         Model.firstWait = 5;
         LinkedHashMap<String, Group> all = new LinkedHashMap<>();
-        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("schedule", Tests::schedule); all.put("scheduleTools", Tests::scheduleTools); all.put("azure", Tests::azure); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
+        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("schedule", Tests::schedule); all.put("scheduleTools", Tests::scheduleTools); all.put("wake", Tests::wake); all.put("knows", Tests::knows); all.put("azure", Tests::azure); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
         for (Map.Entry<String, Group> g : all.entrySet()) {
             if (a.length > 0 && !Arrays.asList(a).contains(g.getKey())) continue;
             int before = passed, bad = failed.size();

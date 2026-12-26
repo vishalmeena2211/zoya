@@ -57,7 +57,7 @@ public final class AzureVoice {
         if (!region(region)) throw new IOException("The Azure region is missing or not a region.");
         Http.Request q = new Http.Request("POST", "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1")
                 .header("Ocp-Apim-Subscription-Key", key).header("Content-Type", "application/ssml+xml")
-                .header("X-Microsoft-OutputFormat", "raw-24khz-16bit-mono-pcm").header("User-Agent", "Sarthi");
+                .header("X-Microsoft-OutputFormat", "raw-24khz-16bit-mono-pcm").header("User-Agent", "Zoya");
         q.body = ssml(voiceFor(voice, text), Text.clip(text, 4000)).getBytes(Text.UTF8);
         q.timeoutMs = 30000;
         Http.Response r = http.send(q);

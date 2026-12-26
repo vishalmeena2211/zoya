@@ -15,7 +15,7 @@ import android.view.WindowManager;
 import com.vishalmeena.sarthi.core.Face;
 
 /**
- * Sarthi's face over the whole screen, for the other person in a video call to see when the person shares the
+ * Zoya's face over the whole screen, for the other person in a video call to see when the person shares the
  * screen there. No app may put itself in the place of the camera in another app, so this is the way that is open.
  */
 public final class FaceActivity extends Activity {
@@ -57,7 +57,7 @@ public final class FaceActivity extends Activity {
             words.setTextAlign(Paint.Align.CENTER);
             words.setColor(c.getColor(R.color.ink));
             String owner = App.the.store.setting("my_name", "").trim();
-            below = owner.isEmpty() ? "Sarthi" : "Sarthi for " + com.vishalmeena.sarthi.core.Text.clip(owner, 24);
+            below = owner.isEmpty() ? "Zoya" : "Zoya for " + com.vishalmeena.sarthi.core.Text.clip(owner, 24);
             setContentDescription(below + ", " + small);
         }
 

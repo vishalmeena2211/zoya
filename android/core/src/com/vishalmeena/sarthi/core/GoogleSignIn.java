@@ -73,7 +73,7 @@ public final class GoogleSignIn {
                 if (eq > 0) q.put(p.substring(0, eq), Text.urlDecode(p.substring(eq + 1)));
             }
             // Someone else's answer must not end this attempt, so a wrong state is only turned away.
-            if (!state.equals(q.get("state"))) return HttpServer.Answer.text(400, "This sign-in does not belong to Sarthi.");
+            if (!state.equals(q.get("state"))) return HttpServer.Answer.text(400, "This sign-in does not belong to Zoya.");
             String why = null;
             if (q.get("code") == null) {
                 why = "access_denied".equals(q.get("error")) ? "You did not allow it." : "Google did not finish the sign-in.";
@@ -93,7 +93,7 @@ public final class GoogleSignIn {
             }
             synchronized (this) { problem = why; done = true; notifyAll(); }
             return HttpServer.Answer.html(200, "<!doctype html><meta name=viewport content=\"width=device-width\"><body style=\"font:18px sans-serif;padding:32px\">"
-                    + (why == null ? "You're signed in. Go back to Sarthi." : "That did not work. Go back to Sarthi to try again."));
+                    + (why == null ? "You're signed in. Go back to Zoya." : "That did not work. Go back to Zoya to try again."));
         }
 
         /** Waits for the browser. Null when it worked, otherwise why not. */
@@ -126,7 +126,7 @@ public final class GoogleSignIn {
         try {
             t = Json.parseObject(r.text());
         } catch (Json.ParseException e) {
-            throw new IOException("Google sent an answer Sarthi could not read.");
+            throw new IOException("Google sent an answer Zoya could not read.");
         }
         if (!r.ok()) {
             throw new IOException(Json.str(t, "error").equals("invalid_grant") ? "The Google sign-in has ended. Sign in again in Settings."

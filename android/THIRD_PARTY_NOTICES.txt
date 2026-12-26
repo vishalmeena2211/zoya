@@ -1,4 +1,4 @@
-Sarthi uses ideas, wording and design from three open source projects, and two open source fonts and one icon set.
+Zoya uses ideas, wording and design from three open source projects, and two open source fonts and one icon set.
 
 
 ==== Freefall ====

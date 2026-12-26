@@ -34,6 +34,7 @@ import android.widget.TextView;
 import com.vishalmeena.sarthi.core.Instant;
 import com.vishalmeena.sarthi.core.SafetyGate;
 import com.vishalmeena.sarthi.core.Text;
+import com.vishalmeena.sarthi.core.Wake;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,7 +44,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Everything Sarthi draws over other apps: the floating button with its own mark, the bar with Take control
+ * Everything Zoya draws over other apps: the floating button with its own mark, the bar with Take control
  * and Stop, the plan, a mark for every touch, and the card with the answer. All of it is only touched from the
  * main thread, and each window has exactly one field here, so there is never a second one of anything.
  */
@@ -80,7 +81,7 @@ final class Leaf {
     private static String cardHead = "", cardText = "";
     private static boolean listening, listeningAlone, cardBrief, small;
     private static int silent;
-    /** The person is in a spoken conversation: Sarthi answers aloud and listens again until they end it. */
+    /** The person is in a spoken conversation: Zoya answers aloud and listens again until they end it. */
     private static boolean talking;
     /** Words heard with little certainty. They wait for a yes. */
     private static String unsure = "", spoken = "";
@@ -122,7 +123,7 @@ final class Leaf {
         // Without these two, Android moves the window away from a notch or a bar, and a mark is not where the touch is.
         p.setFitInsetsTypes(0);
         p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        p.setTitle("Sarthi");
+        p.setTitle("Zoya");
         return p;
     }
 
@@ -280,18 +281,18 @@ final class Leaf {
     private static volatile boolean locked;
     /** The model needs the person, so they can use the phone until they have answered. */
     private static boolean asking;
-    /** Sarthi's own finger is on its way through the lock. */
+    /** Zoya's own finger is on its way through the lock. */
     private static boolean opened;
     private static int[] spots = {};
     private static volatile int hit;
     /** Another agent does not say when it is finished, so its lock ends when it is quiet. */
     private static boolean quietAgent;
-    /** This phone does not let Sarthi read the screen under the lock, so there is none. */
+    /** This phone does not let Zoya read the screen under the lock, so there is none. */
     private static volatile boolean noLock;
     private static long nudged;
 
     /**
-     * While Sarthi works, touches on the screen do nothing until the person touches Take control. This window lies under
+     * While Zoya works, touches on the screen do nothing until the person touches Take control. This window lies under
      * the button, the bar and the questions, because it is there first, and it takes no room when nothing is locked.
      * Android keeps its own swipes for back and home, and no app can take those away.
      */
@@ -332,7 +333,7 @@ final class Leaf {
     private static volatile boolean noHoles;
 
     /**
-     * From Android 13 the lock opens only where Sarthi's fingers go down, so a touch of the person's at the same moment
+     * From Android 13 the lock opens only where Zoya's fingers go down, so a touch of the person's at the same moment
      * still stops at it. Before that, all of it has to let go for a moment. False when this phone has only the old way.
      */
     private static boolean holes(int[] at) {
@@ -351,7 +352,7 @@ final class Leaf {
         return true;
     }
 
-    /** Lets Sarthi's own touch through. at holds where each finger goes down: x, y, x, y. */
+    /** Lets Zoya's own touch through. at holds where each finger goes down: x, y, x, y. */
     static void open(int[] at) {
         hit = 0;
         if (!locked) return;
@@ -374,7 +375,7 @@ final class Leaf {
 
     private static final Runnable SHUT = () -> { if (!opened) return; opened = false; if (wm != null) locking(); };
 
-    /** At once, so that no touch of the person's slips through behind Sarthi's own. */
+    /** At once, so that no touch of the person's slips through behind Zoya's own. */
     static void shut() { App.MAIN.removeCallbacks(SHUT); App.MAIN.post(SHUT); }
 
     /** The screen cannot be read. Takes the lock away to see whether that is why. False when there was none. */
@@ -579,7 +580,7 @@ final class Leaf {
         if (leaf != null) leaf.busy(!held);
         boolean fresh = bar == null;
         if (fresh) buildBar();
-        String by = agent.isEmpty() ? "Sarthi" : agent;
+        String by = agent.isEmpty() ? "Zoya" : agent;
         String count = steps.isEmpty() ? "" : done >= steps.size() ? "Finishing" : "Step " + (done + 1) + " of " + steps.size();
         boolean fix = !spoken.isEmpty() && done == 0 && !held;
         caption.setText(fix ? "Heard: " + spoken + ". Touch to fix" : count.isEmpty() ? by : agent.isEmpty() ? count : by + ", " + count.toLowerCase(java.util.Locale.ENGLISH));
@@ -728,7 +729,7 @@ final class Leaf {
 
     private static void touchable(boolean yes) { through(leaf, leafAt, !yes); }
 
-    /** For a picture of the screen: what the AI sees is the app, not Sarthi's own drawings. */
+    /** For a picture of the screen: what the AI sees is the app, not Zoya's own drawings. */
     static void hide(boolean yes) {
         uiWait(() -> {
             for (View v : new View[] {leaf, bar, plan, marks, callCard}) if (v != null) frame(v).setVisibility(yes ? View.INVISIBLE : View.VISIBLE);
@@ -826,7 +827,7 @@ final class Leaf {
         drop(card);
         LinearLayout c = panel();
         boolean free = handsFree();
-        c.addView(text(listening && !unsure.isEmpty() ? cardHead + " Say yes or no" : listening ? small ? "Listening. Say what you want done" : "Listening" : cardHead, 12, color(R.color.glass_ink2), listening));
+        c.addView(text(listening && !unsure.isEmpty() ? cardHead + " Say yes or no" : listening ? small ? byName() ? "Say \u201cZoya\u201d when you need me" : "Listening. Say what you want done" : "Listening" : cardHead, 12, color(R.color.glass_ink2), listening));
         if (!cardText.isEmpty()) {
             // A short result reads as a headline. A long answer stays plain, so it is easy to read.
             TextView t = text(cardText, 17, color(R.color.ink), cardText.length() < 90);
@@ -840,7 +841,7 @@ final class Leaf {
         }
         heard = null;
         if (listening && !small && unsure.isEmpty()) {
-            heard = text(cardText.isEmpty() ? "Say what you want done" : "Say the next thing", 14, color(R.color.glass_ink2), false);
+            heard = text(!awake() ? "Say \u201cZoya\u201d, then what you want" : cardText.isEmpty() ? "Say what you want done" : "Say the next thing", 14, color(R.color.glass_ink2), false);
             heard.setPadding(0, 0, 0, px(10));
             c.addView(heard);
         }
@@ -893,7 +894,7 @@ final class Leaf {
     }
 
     /**
-     * Listens on the card, over whatever app is open. again means that a spoken conversation goes on: Sarthi has
+     * Listens on the card, over whatever app is open. again means that a spoken conversation goes on: Zoya has
      * answered and listens for the next thing. A pause does not end it. It ends when the person says so, touches the
      * button or stays quiet for some minutes, and it never goes on in a phone call or while music plays.
      */
@@ -911,6 +912,8 @@ final class Leaf {
                 return;
             }
             quietSince = SystemClock.uptimeMillis();
+            // Who touches the button speaks to her. When she listens on by herself, only her name wakes her.
+            awakeUntil = again ? 0 : quietSince + AWAKE;
             troubles = wordless = 0;
             asked = false;
             small = false;
@@ -937,6 +940,13 @@ final class Leaf {
     private static float sayingSure = -1;
     private static final Runnable SAID = Leaf::act;
 
+    /** After a touch, or after her name alone, she takes the next sentence without her name until this time. */
+    private static long awakeUntil;
+    private static final long AWAKE = 10000;
+
+    static boolean byName() { return App.the.flag("by_name", true); }
+    private static boolean awake() { return !byName() || SystemClock.uptimeMillis() < awakeUntil; }
+
     private static void listenNow() {
         listening = true;
         final int mine = ++round;
@@ -945,6 +955,13 @@ final class Leaf {
             private boolean over() { return !listening || wm == null || round != mine; }
             @Override public void partly(String s) {
                 if (over()) return;
+                if (saying.isEmpty() && unsure.isEmpty()) {
+                    String mineToo = Wake.after(s);
+                    if (mineToo == null && !awake()) return; // somebody talks, and not to her
+                    // A sentence that began in time may end later.
+                    awakeUntil = SystemClock.uptimeMillis() + AWAKE;
+                    if (mineToo != null) s = mineToo;
+                }
                 App.MAIN.removeCallbacks(SAID);
                 show((saying + " " + s).trim());
             }
@@ -953,7 +970,6 @@ final class Leaf {
                 if (over()) return;
                 App.MAIN.removeCallbacks(SAID);
                 silent = troubles = wordless = 0;
-                quietSince = SystemClock.uptimeMillis();
                 if (!App.the.flag("heard_here", false)) App.the.store.set("heard_here", "1");
                 if (!unsure.isEmpty()) {
                     String was = unsure;
@@ -963,6 +979,25 @@ final class Leaf {
                     if (Instant.over(s)) { drawCard(0); listenNow(); return; }
                 }
                 boolean more = !saying.isEmpty();
+                if (!more) {
+                    String rest = Wake.after(s, others);
+                    if (rest == null && !awake()) {
+                        App.MAIN.postDelayed(() -> { if (!over() && !working) listenNow(); }, 150);
+                        return;
+                    }
+                    if (rest != null) { s = rest; others = Collections.emptyList(); }
+                    awakeUntil = SystemClock.uptimeMillis() + AWAKE;
+                    if (s.isEmpty()) {
+                        quietSince = SystemClock.uptimeMillis();
+                        cardText = "";
+                        small = false;
+                        drawCard(0);
+                        show("Yes?");
+                        listenNow();
+                        return;
+                    }
+                }
+                quietSince = SystemClock.uptimeMillis();
                 if (!more && Instant.over(s)) { micOff(); return; }
                 if (more && Instant.over(s)) {
                     // "send hi to Priya ... thanks" goes ahead, "send hi to Priya ... no, stop" does not.
@@ -1115,7 +1150,7 @@ final class Leaf {
     private static void quietQuestion() {
         App.the.voice.quiet();
         if (listening) stopHearing();
-        line("The microphone is off. Touch the Sarthi button to speak");
+        line("The microphone is off. Touch the Zoya button to speak");
     }
 
     /** Opens the sheet to write the answer in, or to say it on phones that only hear there. */
@@ -1180,7 +1215,7 @@ final class Leaf {
         // Some phones hear nothing here, and without the permission Android has to ask first. Both work in the sheet.
         boolean here = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED && !App.the.flag("talk_in_sheet", false);
         questionHear = () -> { if (here) hearAnswer(c, spoken); else typeAnswer(c, ask, true, written); };
-        if (!here || stayOff || !talking && !handsFree()) { line("Touch the Sarthi button to speak"); return; }
+        if (!here || stayOff || !talking && !handsFree()) { line("Touch the Zoya button to speak"); return; }
         if (talking) App.the.voice.say(ask, questionHear); else questionHear.run();
     }
 
@@ -1197,7 +1232,7 @@ final class Leaf {
         ui(() -> {
             closed(question);
             LinearLayout c = panel();
-            c.addView(text("Sarthi asks", 12, color(R.color.glass_ink2), false));
+            c.addView(text("Zoya asks", 12, color(R.color.glass_ink2), false));
             TextView head = text(ask, 17, color(R.color.ink), true);
             head.setPadding(0, px(2), 0, px(4));
             c.addView(head);
@@ -1227,7 +1262,7 @@ final class Leaf {
         });
     }
 
-    // ---- while Sarthi is in a call ----
+    // ---- while Zoya is in a call ----
 
     private static LinearLayout callCard;
     private static TextView callHead, callLine;
@@ -1267,7 +1302,7 @@ final class Leaf {
                     p.topMargin = px(8);
                     callCard.addView(more, p);
                     if (Calls.busy()) {
-                        Button face = button("Show Sarthi's face", false);
+                        Button face = button("Show Zoya's face", false);
                         face.setOnClickListener(v -> Calls.face());
                         callCard.addView(row(face), p);
                     }
@@ -1303,7 +1338,7 @@ final class Leaf {
             LinearLayout c = panel();
             c.setFilterTouchesWhenObscured(true);
             boolean pay = a.kind == SafetyGate.Kind.PAY;
-            c.addView(text((a.caller.equals("you") ? "Sarthi" : a.caller.equals(Runner.SCHEDULE) ? "A scheduled task" : a.caller) + " asks" + (Text.blank(a.app) ? "" : ", in " + a.app), 13, color(R.color.glass_ink2), false));
+            c.addView(text((a.caller.equals("you") ? "Zoya" : a.caller.equals(Runner.SCHEDULE) ? "A scheduled task" : a.caller) + " asks" + (Text.blank(a.app) ? "" : ", in " + a.app), 13, color(R.color.glass_ink2), false));
             TextView head = text(a.action + "?", 18, color(R.color.ink), true);
             head.setPadding(0, px(2), 0, px(4));
             c.addView(head);
@@ -1531,8 +1566,8 @@ final class Leaf {
     }
 
     /**
-     * The tab on the screen edge: a slim saffron strip with Sarthi's own mark. It stands still, so it costs no
-     * battery. While it listens a soft edge moves with the voice, and while Sarthi works it is only a thin line.
+     * The tab on the screen edge: a slim saffron strip with Zoya's own mark. It stands still, so it costs no
+     * battery. While it listens a soft edge moves with the voice, and while Zoya works it is only a thin line.
      */
     private static final class LeafView extends View {
         private final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG), halo = new Paint(Paint.ANTI_ALIAS_FLAG), ink = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1553,7 +1588,7 @@ final class Leaf {
             say();
         }
 
-        private void say() { setContentDescription(busy ? "Sarthi is working. Touch to take control." : listen ? "The microphone is on. Touch to turn it off." : handsFree() ? "Sarthi. Touch to talk, hold to type." : "Sarthi. Touch to type, hold to talk."); }
+        private void say() { setContentDescription(busy ? "Zoya is working. Touch to take control." : listen ? "The microphone is on. Touch to turn it off." : handsFree() ? "Zoya. Touch to talk, hold to type." : "Zoya. Touch to type, hold to talk."); }
         void busy(boolean b) { if (busy != b) { busy = b; say(); invalidate(); } }
         void listen(boolean b) { listen = b; level = 0; say(); invalidate(); }
         void loud(float v) { level = level * 0.6f + v * 0.4f; }
@@ -1567,7 +1602,7 @@ final class Leaf {
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), r = px(14), gap = px(2);
             boolean left = leafAt != null && leafAt.x < size().x / 2;
-            // While Sarthi works the capsule at the top says so. Here only a thin line stays, and a touch on it still pauses.
+            // While Zoya works the capsule at the top says so. Here only a thin line stays, and a touch on it still pauses.
             float wide = busy ? px(5) : px(18);
             if (listen) {
                 float more = px(3) + px(5) * level;

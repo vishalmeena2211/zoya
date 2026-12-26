@@ -1,19 +1,19 @@
 <!--
-  Sarthi storyboard, made with stateframe (templates/starter.html).
+  Zoya storyboard, made with stateframe (templates/starter.html).
   The storyboard engine (header, map, sheets, pins, player, self-test) is the starter's.
-  The tokens, the phone pieces, WORLDS and STATES are Sarthi's.
+  The tokens, the phone pieces, WORLDS and STATES are Zoya's.
   Check it: python3 ~/projects/stateframe/scripts/check.py sarthi-storyboard.html --font Mukta
 -->
-<title>Sarthi storyboard</title>
+<title>Zoya storyboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&family=Geist+Mono:wght@400;500;600&display=swap">
 <style>
-/* Tokens: Sarthi's proposed theme. */
+/* Tokens: Zoya's proposed theme. */
 :root {
   color-scheme: light;
-  /* Warm Indian theme for Sarthi, proposed on 25 Dec 2026. Cream paper, saffron for
-     Sarthi's own marks (the edge tab, the microphone, touch rings), deep indigo for
+  /* Warm Indian theme for Zoya, proposed on 25 Dec 2026. Cream paper, saffron for
+     Zoya's own marks (the edge tab, the microphone, touch rings), deep indigo for
      the one main button on a screen. Not read from the app: this theme is new. */
   --ink: #241A12;
   --ink-2: #6B5B4B;               /* secondary text (6.3:1 on surface) */
@@ -34,7 +34,7 @@
   --bad: #A6261B;     --bad-soft: #FBE5E1;
   --info: #2E2A72;    --info-soft: #E8E5F6;
   --off: #EFE6D6;     --off-ink: #9A8B78;
-  /* Other apps under Sarthi, kept neutral so they never look like Sarthi */
+  /* Other apps under Zoya, kept neutral so they never look like Zoya */
   --other: #3D4A52;
   --other-soft: #E3E8EA;
   --other-out: #D9E8D6;
@@ -108,7 +108,7 @@ body.only .sheets { padding-top: 24px; padding-bottom: 32px; }
 body.only .sheet-head { border-top: 0; padding-top: 0; }
 .pn { position: relative; }
 
-/* ── Sarthi product UI (phone). Warm Indian theme, proposed in this storyboard on 25 Dec 2026. ── */
+/* ── Zoya product UI (phone). Warm Indian theme, proposed in this storyboard on 25 Dec 2026. ── */
 .mob { width: 360px; height: 740px; border-radius: 34px; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line-strong); display: flex; flex-direction: column; overflow: hidden; position: relative; font-size: 14px; line-height: 20px; flex: none; color: var(--ink); }
 .sbar { height: 34px; padding: 10px 22px 0; display: flex; justify-content: space-between; align-items: center; font: 600 12px var(--sans); flex: none; position: relative; z-index: 3; }
 .sbar .sig { display: flex; gap: 3px; align-items: flex-end; }
@@ -201,7 +201,7 @@ body.only .sheet-head { border-top: 0; padding-top: 0; }
 .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 14px; padding: 3px; background: var(--card); align-self: flex-start; max-width: 100%; position: relative; }
 .seg span { padding: 6px 12px; border-radius: 11px; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .seg span.on { background: var(--accent); color: var(--surface); }
-/* Another app, underneath Sarthi. Drawn in neutral tones so it never looks like Sarthi. */
+/* Another app, underneath Zoya. Drawn in neutral tones so it never looks like Zoya. */
 .under { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--sunk); margin-top: -34px; padding-top: 34px; }
 .u-head { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--other); color: var(--surface); flex: none; }
 .u-head b { font-weight: 600; }
@@ -313,8 +313,8 @@ body.only .sheet-head { border-top: 0; padding-top: 0; }
 <header class="board-head">
   <div>
     <div class="kicker">stateframe · storyboard</div>
-    <h1>Sarthi: the new look</h1>
-    <p class="lede">A new theme and layout for Sarthi, the phone assistant. The first eight sheets are the controls that float over other apps: asking, working, the question before a risky step, and the result. The rest are the pages of the app itself. One sheet per state; the numbered pins on each frame match the notes beside it.</p>
+    <h1>Zoya: the new look</h1>
+    <p class="lede">A new theme and layout for Zoya, the phone assistant. The first eight sheets are the controls that float over other apps: asking, working, the question before a risky step, and the result. The rest are the pages of the app itself. One sheet per state; the numbered pins on each frame match the notes beside it.</p>
   </div>
   <div class="controls">
     <span class="tag">Example data · 25 Dec 2026, 9:41 am</span>
@@ -402,7 +402,7 @@ Object.assign(ICON, {
 const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 
 /* ── Example world ──────────────────────────────────────────────────────────
-   One person, Vishal, on Friday 25 Dec 2026 at 9:41 am. He asks Sarthi to tell
+   One person, Vishal, on Friday 25 Dec 2026 at 9:41 am. He asks Zoya to tell
    his sister Priya on WhatsApp that he is late. Counts on the dashboard are
    computed from the task list. "stress" is the same world with harsh data.
    ───────────────────────────────────────────────────────────────────────── */
@@ -435,7 +435,7 @@ const WORLDS = {
     model: 'Claude Haiku 5.5', models: ['Haiku 5.5', 'Sonnet 5.5', 'Opus 5.5'],
     voice: 'Azure', voiceName: 'en-IN-AartiNeural', region: 'centralindia', address: 'https://vishal-speech.cognitiveservices.azure.com', lang: 'Hindi and English',
     never: ['Google Pay', 'PhonePe', 'Paytm', 'BHIM', 'HDFC Bank', 'Bitwarden'],
-    agent: 'Claude Code on MacBook', agentStep: 'Opening the Sarthi test build', site: 'irctc.co.in',
+    agent: 'Claude Code on MacBook', agentStep: 'Opening the Zoya test build', site: 'irctc.co.in',
     version: '0.14', pay: { amt: 499, to: 'Zomato' },
     problems: [{ t: 'Claude did not answer', at: 'Yesterday, 9:12 pm' }, { t: 'Azure did not accept the key', at: 'Mon, 6:40 pm' }],
     tells: 'I am in a meeting until 4 pm. Ask what it is about and I will call back.',
@@ -468,7 +468,7 @@ const WORLDS = {
     model: 'Claude Opus 5.5', models: ['Haiku 5.5', 'Sonnet 5.5', 'Opus 5.5'],
     voice: 'Azure', voiceName: 'en-IN-Aarti:DragonHDLatestNeural', region: 'southeastasia', address: 'https://venkataramanan-personal-speech-resource.cognitiveservices.azure.com', lang: 'Hindi and English',
     never: ['Google Pay', 'PhonePe Business', 'Paytm for Business', 'BHIM', 'State Bank of India YONO', 'Bitwarden Password Manager'],
-    agent: 'Claude Code on the office MacBook Pro', agentStep: 'Opening the Sarthi test build and checking the settings page', site: 'bookings.uttarakhandtourism.gov.in',
+    agent: 'Claude Code on the office MacBook Pro', agentStep: 'Opening the Zoya test build and checking the settings page', site: 'bookings.uttarakhandtourism.gov.in',
     version: '0.14.3', pay: { amt: 124999, to: 'Uttarakhand Tourism Development Board' },
     problems: [{ t: 'Claude did not answer after three tries', at: 'Yesterday, 11:12 pm' }, { t: 'Azure did not accept the key for the region', at: 'Mon, 6:40 pm' }],
     tells: 'I am in a meeting until 4 pm and then driving back to Dehradun. Ask what it is about, take a number, and I will call back after 7 pm.',
@@ -513,13 +513,13 @@ const capsule = ({ now = 1, open = false, paused = false, p, p2, who = '' } = {}
 /* ── States ──────────────────────────────────────────────────────────────── */
 const STATES = [
   {
-    id: 'rest', title: 'Sarthi waits at the edge of the screen', short: 'Waiting', surface: 'Over any app', phones: true, at: [0, 0], to: ['ask:main'],
+    id: 'rest', title: 'Zoya waits at the edge of the screen', short: 'Waiting', surface: 'Over any app', phones: true, at: [0, 0], to: ['ask:main'],
     render: () => overApp({ tab: edgeTab({ p: 1 }) })
       + overApp({ tab: edgeTab({ cls: 'left' }) + `<span class="pinat" style="left:24px;top:462px">${pin(2)}</span>` })
       + overApp({ under: `<div class="under vid">${ICON.play}</div>`, tab: edgeTab({ cls: 'thin', p: 3 }) }).replace('class="sbar "', 'class="sbar lt"'),
     notes: [
       { h: 'A tab, not a button', t: 'Today a round button floats over the app and covers the Do it button, switches and the result card. The new control is a slim tab on the screen edge, 18 px wide, so nothing under it is hidden. A tap opens the ask sheet. Press and hold starts listening at once.' },
-      { h: 'It goes where you put it', t: 'Drag it up or down, or across to the left edge. Sarthi remembers the place separately for upright and sideways use.' },
+      { h: 'It goes where you put it', t: 'Drag it up or down, or across to the left edge. Zoya remembers the place separately for upright and sideways use.' },
       { h: 'Thinner in full screen', t: 'In a video, a game or the camera it shrinks to a 5 px line. A swipe in from that line opens the ask sheet.' },
     ],
   },
@@ -539,9 +539,9 @@ const STATES = [
     render: () => overApp({ dim: true, sheet: sheet(`<h3>${pin(1, true)}Which Priya?</h3><div class="choices">${choice(esc(W.c.priya), { to: 'working', v: 'Sister' })}${choice(esc(W.c.priya2), { to: 'working' })}${choice('Someone else')}</div>`) })
       + overApp({ dim: true, sheet: sheet(`<h3>${pin(2, true)}Which Priya?</h3><div class="askbar"><span class="say typed">The one from the office</span><span class="mic">${ICON.mic}</span></div>${btn('solid', 'Answer', { to: 'working' })}`) }),
     notes: [
-      { h: 'It never guesses who gets a message', t: 'When two contacts match, Sarthi stops and shows them. The word beside a name comes from Memory ("Priya Sharma is my sister"). A choice can be touched or said aloud.' },
+      { h: 'It never guesses who gets a message', t: 'When two contacts match, Zoya stops and shows them. The word beside a name comes from Memory ("Priya Sharma is my sister"). A choice can be touched or said aloud.' },
       { h: 'Your own answer', t: 'Someone else opens a field to type or say an answer in your own words.' },
-      { h: 'Remember the choice?', t: 'Should Sarthi remember that "Priya" means this person next time, or ask every time? Asking every time is safer, remembering is faster.', q: true },
+      { h: 'Remember the choice?', t: 'Should Zoya remember that "Priya" means this person next time, or ask every time? Asking every time is safer, remembering is faster.', q: true },
     ],
   },
   {
@@ -550,10 +550,10 @@ const STATES = [
       + overApp({ top: capsule({ now: 2, open: true, p2: 3 }) })
       + overApp({ top: capsule({ now: 2, open: true, paused: true, p: 4 }) }),
     notes: [
-      { h: 'A capsule at the top', t: 'While Sarthi works, a dark capsule sits under the status bar with the current step and Stop. It replaces the bar at the bottom, which covered buttons and the keyboard. Stop is always in this one place. The edge tab is hidden while the capsule shows.' },
-      { h: 'Every touch is shown', t: 'A saffron ring marks each place Sarthi taps, for half a second.' },
+      { h: 'A capsule at the top', t: 'While Zoya works, a dark capsule sits under the status bar with the current step and Stop. It replaces the bar at the bottom, which covered buttons and the keyboard. Stop is always in this one place. The edge tab is hidden while the capsule shows.' },
+      { h: 'Every touch is shown', t: 'A saffron ring marks each place Zoya taps, for half a second.' },
       { h: 'The steps', t: 'Pulling the capsule down shows the to-do list: done steps filled, the current one bold. Take control pauses the task so you can use the phone.' },
-      { h: 'Paused', t: 'After Take control, the capsule says so and offers Hand back. Sarthi then looks at the screen again before it goes on, and never repeats a step by itself.' },
+      { h: 'Paused', t: 'After Take control, the capsule says so and offers Hand back. Zoya then looks at the screen again before it goes on, and never repeats a step by itself.' },
     ],
   },
   {
@@ -562,10 +562,10 @@ const STATES = [
       + overApp({ dim: true, sheet: sheet(`<h3>${pin(3, true)}What should it say?</h3><div class="askbar"><span class="say typed">${esc(W.instead)}</span><span class="mic">${ICON.mic}</span></div>${btn('solid', 'Change it', { to: 'working' })}`) })
       + overApp({ dim: true, under: payApp(), sheet: sheet(`<h3>${pin(4, true)}This step pays ${rupees(W.pay.amt)}</h3><p>To ${esc(W.pay.to)}</p>${btn('solid', 'I will press Pay myself', { to: 'working' })}`) }),
     notes: [
-      { h: 'The exact words, the person and the app', t: 'Before sending, calling, deleting or installing, Sarthi shows what will happen in full: who gets it, the exact text, and which app.' },
+      { h: 'The exact words, the person and the app', t: 'Before sending, calling, deleting or installing, Zoya shows what will happen in full: who gets it, the exact text, and which app.' },
       { h: 'Buttons say what they do', t: 'Send and Don\u2019t send, not Allow and Deny. There is no "Always" choice, so this question cannot be switched off from here. No answer in 30 seconds counts as no.' },
       { h: 'Change it in your own words', t: 'Saying or typing a correction goes back to work with the new instruction, and the question comes again with the new text.' },
-      { h: 'Sarthi never pays', t: 'When a step would pay, Sarthi stops and gives the phone back. The person presses Pay themselves. This cannot be changed in Settings.' },
+      { h: 'Zoya never pays', t: 'When a step would pay, Zoya stops and gives the phone back. The person presses Pay themselves. This cannot be changed in Settings.' },
     ],
   },
   {
@@ -587,32 +587,32 @@ const STATES = [
     notes: [
       { h: 'After Stop', t: 'The card says how far it got and what did not happen, in one line each. Try again opens the ask sheet with the same request filled in.' },
       { h: 'When it cannot do it', t: 'The reason is said in plain words from the person\u2019s side, never as an error code. The way forward is a button.' },
-      { h: 'When the AI or the internet fails', t: 'Sarthi tries again by itself three times. After that the task waits, and Go on continues from the step it was on. It never repeats a step on the phone by itself.' },
+      { h: 'When the AI or the internet fails', t: 'Zoya tries again by itself three times. After that the task waits, and Go on continues from the step it was on. It never repeats a step on the phone by itself.' },
     ],
   },
   {
     id: 'blocked', title: 'Apps and fields it never touches', short: 'Never touches', surface: 'Over any app', phones: true, at: [3, 1], to: ['rest:back'],
-    render: () => overApp({ under: payApp(), dim: true, sheet: sheet(`<h3>${pin(1, true)}Sarthi does not work in ${esc(W.payApp)}</h3>${btn('solid', 'OK', { to: 'rest' })}`) })
+    render: () => overApp({ under: payApp(), dim: true, sheet: sheet(`<h3>${pin(1, true)}Zoya does not work in ${esc(W.payApp)}</h3>${btn('solid', 'OK', { to: 'rest' })}`) })
       + overApp({ under: `<div class="under"><div class="u-head"><b>Sign in</b></div><div class="u-body"><div class="u-pay"><span>Email</span><span>Password</span><span class="u-btn">Sign in</span></div></div></div>`, dim: true, sheet: sheet(`<h3>${pin(2, true)}You type the password</h3>${btn('solid', 'Done, go on', { to: 'working' })}`) })
       + page({ title: 'Never touches', back: 'safety', body: `<div class="card rows">${pin(3)}${W.never.map((a) => row('', esc(a), { chev: false })).join('')}</div>${btn('ghost', 'Add an app', { icon: 'plus' })}` }),
     notes: [
-      { h: 'Money, bank and password apps are off limits', t: 'In these apps Sarthi takes no screenshot, reads nothing and taps nothing. Today it works there and only asks before paying. The capsule closes and this sheet is all that shows.' },
-      { h: 'Passwords, PINs and one-time codes', t: 'Sarthi never reads or types them. It hands the phone over and waits for Done.' },
+      { h: 'Money, bank and password apps are off limits', t: 'In these apps Zoya takes no screenshot, reads nothing and taps nothing. Today it works there and only asks before paying. The capsule closes and this sheet is all that shows.' },
+      { h: 'Passwords, PINs and one-time codes', t: 'Zoya never reads or types them. It hands the phone over and waits for Done.' },
       { h: 'The list', t: 'The list ships with the common payment, banking and password apps. The person can add apps. The ones it ships with cannot be removed.' },
     ],
   },
   {
     id: 'home', title: 'Home is a dashboard', short: 'Home', surface: 'App', phones: true,
     render: () => page({ navOn: 'home', body: `<h2 class="hello">${pin(1, true)}Namaste, ${esc(W.me)}</h2>
-        <div class="askbar"${go('ask')}><span class="say">Ask Sarthi</span><span class="mic">${ICON.mic}</span></div>
+        <div class="askbar"${go('ask')}><span class="say">Ask Zoya</span><span class="mic">${ICON.mic}</span></div>
         <div class="seg">${pin(2)}<span class="on">Do it</span><span>Show me first</span><span>Guide me</span></div>
         <div class="stats">${pin(3)}<div class="stat"><b>${W.nToday}</b><span>Today</span></div><div class="stat"><b>${W.nAsked}</b><span>Asked first</span></div><div class="stat"><b>${W.nStopped}</b><span>Stopped</span></div></div>
         ${h2('Do again')}<div class="chips">${W.tasks.filter((t) => t.st === 'done').slice(0, 2).map((t) => `<span class="chip el"${go('ask')}>${esc(t.t)}</span>`).join('')}</div>
         ${h2('Recent')}${rows(...W.today.slice(0, 2).map((t) => taskRow(t, 'activity')))}` })
       + page({ navOn: 'home', body: `<h2 class="hello">Namaste, ${esc(W.me)}</h2>
-        ${h2('2 steps left')}<div class="card rows">${pin(4)}${row('touch', 'Let Sarthi use the phone', { to: 'setup' })}${row('spark', 'Choose what does the thinking', { to: 'setup' })}</div>
+        ${h2('2 steps left')}<div class="card rows">${pin(4)}${row('touch', 'Let Zoya use the phone', { to: 'setup' })}${row('spark', 'Choose what does the thinking', { to: 'setup' })}</div>
         ${h2('Works already')}<div class="chips"><span class="chip">Open Clock</span><span class="chip">Scroll down</span><span class="chip">Volume 40</span></div>` })
-      + page({ navOn: 'home', center: true, body: `<span class="mark">${ICON.wheel}</span><h2 class="hello">Sarthi is switched off</h2>${btn('solid', 'Switch it on', { to: 'setup' })}` }),
+      + page({ navOn: 'home', center: true, body: `<span class="mark">${ICON.wheel}</span><h2 class="hello">Zoya is switched off</h2>${btn('solid', 'Switch it on', { to: 'setup' })}` }),
     notes: [
       { h: 'A place to start from', t: 'Today Home is the setup list for ever. The new Home greets the person, and the first thing on it is the ask bar, which opens the same sheet as the edge tab.' },
       { h: 'The mode is on Home', t: 'Do it, Show me first (today "Dry run") and Guide me are one tap away, because people change them often. Today they are at the top of a long Settings page.' },
@@ -622,12 +622,12 @@ const STATES = [
   },
   {
     id: 'setup', title: 'First time: three screens', short: 'Setup', surface: 'App', phones: true,
-    render: () => page({ center: true, body: `<span class="mark">${ICON.wheel}</span><h2 class="hello">${pin(1, true)}Sarthi</h2><p class="plain">Say what you want. It finds the buttons.</p>`, foot: btn('solid', 'Start') })
-      + page({ title: 'Phone access', back: 'home', body: `<p class="plain">${pin(2, true)}Sarthi reads the screen and taps for you. Android asks you to allow this once.</p>${rows(row('eyeOff', 'Password fields are never read', { chev: false }), row('shield', 'Money and bank apps are off limits', { chev: false }), row('stop', 'Stop is always on screen', { chev: false }))}`, foot: btn('solid', 'Open Android settings') })
+    render: () => page({ center: true, body: `<span class="mark">${ICON.wheel}</span><h2 class="hello">${pin(1, true)}Zoya</h2><p class="plain">Say what you want. It finds the buttons.</p>`, foot: btn('solid', 'Start') })
+      + page({ title: 'Phone access', back: 'home', body: `<p class="plain">${pin(2, true)}Zoya reads the screen and taps for you. Android asks you to allow this once.</p>${rows(row('eyeOff', 'Password fields are never read', { chev: false }), row('shield', 'Money and bank apps are off limits', { chev: false }), row('stop', 'Stop is always on screen', { chev: false }))}`, foot: btn('solid', 'Open Android settings') })
       + page({ title: 'The thinking', back: 'home', body: `<div class="choices">${pin(3)}${choice('Claude', { on: true })}${choice('Gemini')}${choice('Another service')}${choice('My own AI agent')}</div>${field('Claude key', '••••••••••••••••', { dim: true })}`, foot: btn('solid', 'Save and try it', { to: 'home' }) }),
     notes: [
       { h: 'One line about what it is', t: 'The first screen is the mark, the name and one sentence. No feature tour.' },
-      { h: 'Phone access, with the three promises', t: 'The one permission Sarthi cannot work without, and the three things people worry about, said before Android\u2019s own screen opens.' },
+      { h: 'Phone access, with the three promises', t: 'The one permission Zoya cannot work without, and the three things people worry about, said before Android\u2019s own screen opens.' },
       { h: 'Choosing the AI', t: 'One choice and one key. Save and try it sends a test request, then opens Home. Microphone, contacts and the rest are asked for later, the first time a task needs them.' },
     ],
   },
@@ -637,8 +637,8 @@ const STATES = [
       + page({ title: 'Task', back: 'activity', body: `<div class="quote">${pin(2)}${esc(W.tasks[0].t)}</div><div class="tl">${W.steps.map((s, i) => `<div class="tle ${i === W.steps.length - 1 ? 'asked' : 'good'}"><i></i><span>${esc(s)}${i === W.steps.length - 1 ? '. You said Send' : ''}</span><time>9:4${i + 1}</time></div>`).join('')}</div>`, foot: `<div class="pair">${btn('quiet', 'Delete')}${btn('ghost', 'Do again', { to: 'ask' })}</div>` })
       + page({ title: 'Activity', navOn: 'activity', center: true, body: `<p class="plain">${pin(3, true)}Nothing yet.</p>` }),
     notes: [
-      { h: 'Its own tab', t: 'Today the history is a list at the bottom of Home, and deleting it is in Settings. Activity is now a tab, grouped by day, with a filter for the tasks where Sarthi asked first or stopped.' },
-      { h: 'One task, step by step', t: 'Each step with its time, and what the person answered when Sarthi asked. Do again opens the ask sheet with the request filled in. Delete removes this one task.' },
+      { h: 'Its own tab', t: 'Today the history is a list at the bottom of Home, and deleting it is in Settings. Activity is now a tab, grouped by day, with a filter for the tasks where Zoya asked first or stopped.' },
+      { h: 'One task, step by step', t: 'Each step with its time, and what the person answered when Zoya asked. Do again opens the ask sheet with the request filled in. Delete removes this one task.' },
       { h: 'Empty', t: 'Two words. The ask bar on Home is where a first task starts.' },
     ],
   },
@@ -672,8 +672,8 @@ const STATES = [
       + page({ title: 'Only in one app', back: 'safety', body: `<div class="choices">${pin(3)}${choice('Any app', { on: true })}${choice(esc(W.app))}${choice('Clock')}${choice('Gmail')}${choice('Spotify')}</div>` }),
     notes: [
       { h: 'The questions, as switches', t: 'The same six switches as today, under one heading that completes each label: "Ask me before it sends or posts".' },
-      { h: 'What cannot be switched off', t: 'Paying shows as a fixed row with no switch. Never touches opens the list of apps Sarthi stays out of.' },
-      { h: 'Only in one app', t: 'Picking an app keeps Sarthi inside it: it reads and acts nowhere else until this is set back to Any app.' },
+      { h: 'What cannot be switched off', t: 'Paying shows as a fixed row with no switch. Never touches opens the list of apps Zoya stays out of.' },
+      { h: 'Only in one app', t: 'Picking an app keeps Zoya inside it: it reads and acts nowhere else until this is set back to Any app.' },
     ],
   },
   {
@@ -705,12 +705,12 @@ const STATES = [
     render: () => page({ title: 'Calls and chats', back: 'settings', body: `<div class="card rows">${pin(1)}${row('phone', 'Answer phone calls', { tog: false })}${row('phone', 'Answer internet calls', { tog: false })}${row('chat', 'Answer chats', { tog: false })}</div>` })
       + page({ title: 'Calls and chats', back: 'settings', body: `${rows(row('phone', 'Answer phone calls', { tog: true }), row('phone', 'Answer internet calls', { tog: false }), row('chat', 'Answer chats', { tog: false }))}
         ${rows(row('', `${pin(2, true)}Whose calls`, { v: 'My contacts' }), row('', 'After how long', { v: '15 seconds' }), row('', 'Write down what is said', { tog: true }))}${field('What it tells them', esc(W.tells), { tall: true })}` })
-      + `<div class="mob">${sbar('lt')}<div class="callscr"><span class="u-av">${initials(W.c.rohit)}</span><b>${esc(W.c.rohit)}</b><div class="said">${pin(3)}<div><span>Sarthi</span>Hello, this is Sarthi, an AI assistant. I am answering for ${esc(W.me)}.</div><div><span>${esc(first(W.c.rohit))}</span>Can he call me back about tomorrow?</div></div></div><div class="mob-foot">${btn('solid', 'Take the call myself')}</div></div>`,
+      + `<div class="mob">${sbar('lt')}<div class="callscr"><span class="u-av">${initials(W.c.rohit)}</span><b>${esc(W.c.rohit)}</b><div class="said">${pin(3)}<div><span>Zoya</span>Hello, this is Zoya, an AI assistant. I am answering for ${esc(W.me)}.</div><div><span>${esc(first(W.c.rohit))}</span>Can he call me back about tomorrow?</div></div></div><div class="mob-foot">${btn('solid', 'Take the call myself')}</div></div>`,
     notes: [
       { h: 'Off', t: 'Three switches, all off. The page shows nothing else until one is on.' },
-      { h: 'On', t: 'The choices appear once a switch is on: whose calls, after how long, and what Sarthi may tell them. It always says first that it is an AI.' },
+      { h: 'On', t: 'The choices appear once a switch is on: whose calls, after how long, and what Zoya may tell them. It always says first that it is an AI.' },
       { h: 'During a call', t: 'The call screen shows what is being said, with one button to take the call yourself.' },
-      { h: 'The other person may not hear Sarthi', t: 'This is a known problem in the current build. Should calls stay out of the first release until it is fixed?', q: true },
+      { h: 'The other person may not hear Zoya', t: 'This is a known problem in the current build. Should calls stay out of the first release until it is fixed?', q: true },
     ],
   },
   {
@@ -730,7 +730,7 @@ const STATES = [
     render: () => page({ title: 'About', back: 'settings', body: `${rows(row('', `${pin(1, true)}Version`, { v: W.version, chev: false }), row('', 'What went wrong', { v: String(W.problems.length), to: 'about' }), row('', 'Licences'))}${btn('quiet', 'Delete all activity')}` })
       + page({ title: 'What went wrong', back: 'about', body: `<div class="card rows">${pin(2)}${W.problems.map((p) => `<div class="row"><div class="two"><b>${esc(p.t)}</b><span>${p.at}</span></div></div>`).join('')}</div>` }),
     notes: [
-      { h: 'About', t: 'Version, the list of problems and the licences of the projects Sarthi builds on. Delete all activity is a quiet red button here and asks once more before it deletes.' },
+      { h: 'About', t: 'Version, the list of problems and the licences of the projects Zoya builds on. Delete all activity is a quiet red button here and asks once more before it deletes.' },
       { h: 'What went wrong', t: 'What kind of problem and when, in a sentence each, with no messages and no keys. The last 200 are kept on the phone.' },
     ],
   },

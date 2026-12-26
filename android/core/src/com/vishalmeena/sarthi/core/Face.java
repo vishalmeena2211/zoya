@@ -1,7 +1,7 @@
 package com.vishalmeena.sarthi.core;
 
 /**
- * Sarthi's own face for video calls: a drop of saffron glass with eyes, a mouth and a hand. It is drawn from a few
+ * Zoya's own face for video calls: a drop of saffron glass with eyes, a mouth and a hand. It is drawn from a few
  * numbers that follow what goes on in the call. It looks like nobody, on purpose, and says below that it is an AI.
  */
 public final class Face {

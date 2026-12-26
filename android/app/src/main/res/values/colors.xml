@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Warm theme: cream paper, saffron for Sarthi's own marks, deep indigo for the main button. -->
+    <!-- Warm theme: cream paper, saffron for Zoya's own marks, deep indigo for the main button. -->
     <color name="icon_back">#E07A12</color>
     <color name="bg">#F6EDDD</color>
     <color name="surface">#FFFAF1</color>
@@ -16,7 +16,7 @@
     <color name="action_text">#FFFAF1</color>
     <!-- On saffron, in light and dark alike. -->
     <color name="tab_ink">#241A12</color>
-    <!-- The capsule that shows while Sarthi works: dark in light and dark alike, so Stop is always found. -->
+    <!-- The capsule that shows while Zoya works: dark in light and dark alike, so Stop is always found. -->
     <color name="capsule">#241A12</color>
     <color name="capsule_ink">#FFFAF1</color>
     <color name="capsule_ink2">#C9BBA8</color>

@@ -77,7 +77,7 @@ final class PhoneTools {
 
     private Tool.Result needs(String permission, String what) {
         if (app.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return null;
-        return Tool.Result.fail("Sarthi may not use " + what + " yet. Ask the person to allow it in Sarthi, under Setup.");
+        return Tool.Result.fail("Zoya may not use " + what + " yet. Ask the person to allow it in Zoya, under Setup.");
     }
 
     // ---- apps ----
@@ -138,8 +138,8 @@ final class PhoneTools {
             }
             // Some makers, such as Xiaomi, Oppo and Vivo, stop apps from opening others until the person allows it.
             if (now.equals(before) && !now.equals(f.pkg)) {
-                return Result.fail(f.name + " did not come to the front. Go to the home screen and press its icon instead. On some phones the person first has to allow Sarthi "
-                        + "to open windows while it runs in the background, on Sarthi's page in Settings.").decided(d.tag());
+                return Result.fail(f.name + " did not come to the front. Go to the home screen and press its icon instead. On some phones the person first has to allow Zoya "
+                        + "to open windows while it runs in the background, on Zoya's page in Settings.").decided(d.tag());
             }
             return Result.ok("Opened " + f.name + "." + seen(c)).decided(d.tag());
         }
@@ -425,7 +425,7 @@ final class PhoneTools {
         @Override public Result run(Map<String, Object> args, Tool.Context c) throws StoppedException {
             SafetyGate.Decision d = c.gate.check(step(SafetyGate.Kind.NONE, "", "Copy text"), c);
             if (d.answer != SafetyGate.Answer.ALLOW) return refused(d);
-            app.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Sarthi", Json.str(args, "text")));
+            app.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Zoya", Json.str(args, "text")));
             return Result.ok("Copied.").decided(d.tag());
         }
     };

@@ -32,7 +32,7 @@ final class Calls {
         String key = "", app = "", appName = "", who = "";
         boolean phone, video;
         PendingIntent answer, decline;
-        /** Set when Sarthi makes this call itself. */
+        /** Set when Zoya makes this call itself. */
         android.content.Intent start;
         final long since = SystemClock.uptimeMillis();
     }
@@ -58,13 +58,13 @@ final class Calls {
     private static volatile boolean lastPhone;
     /** The ring that is being counted down, so that "Not now" and a second notice for the same call change nothing. */
     private static volatile String counting = "", left = "";
-    /** The call that goes on now came in, or Sarthi made it when it was asked to. It talks in no others. */
+    /** The call that goes on now came in, or Zoya made it when it was asked to. It talks in no others. */
     private static volatile boolean came;
     private static volatile Direct line;
 
     private Calls() {}
 
-    /** Sarthi is in a call. Nothing else may use the microphone or speak meanwhile. */
+    /** Zoya is in a call. Nothing else may use the microphone or speak meanwhile. */
     static boolean busy() { return busy; }
 
     private static AudioManager sound() { return App.the.getSystemService(AudioManager.class); }
@@ -110,7 +110,7 @@ final class Calls {
             if (!chooses && !allowed(r.who)) {
                 // Nobody chosen yet is easily missed, and the phone would just ring on. A caller who is not on a list is left in peace.
                 if (fresh && app.store.setting("calls_who", "list").equals("list") && Text.blank(app.store.setting("calls_list", ""))) {
-                    Leaf.note("Sarthi left this call to you. Choose whose calls it takes in Settings, Calls and chats.");
+                    Leaf.note("Zoya left this call to you. Choose whose calls it takes in Settings, Calls and chats.");
                 }
                 return;
             }
@@ -149,13 +149,13 @@ final class Calls {
         return false;
     }
 
-    /** Sarthi decides for itself whether it takes this call. When it cannot, the phone just rings. */
+    /** Zoya decides for itself whether it takes this call. When it cannot, the phone just rings. */
     private static boolean chosen(Ring r) {
         App app = App.the;
         try {
             OnBehalf.Choice c = OnBehalf.decide(app.model(), app.store.setting("my_name", ""), r.who, contact(r.who), r.video,
                     new java.text.SimpleDateFormat("EEEE d MMMM, HH:mm", java.util.Locale.ENGLISH).format(new java.util.Date()), app.store.setting("about_me", ""), new Tool.Cancel());
-            if (!c.answer) Leaf.note("Sarthi leaves this call to you: " + c.why);
+            if (!c.answer) Leaf.note("Zoya leaves this call to you: " + c.why);
             return c.answer;
         } catch (Model.Problem e) {
             app.store.addProblem(e.kind, "while it rang: " + e.code);
@@ -163,12 +163,12 @@ final class Calls {
         return false;
     }
 
-    /** What is missing before Sarthi can talk in a call, or null. */
+    /** What is missing before Zoya can talk in a call, or null. */
     static String notReady() {
         App app = App.the;
-        if (Hands.on == null) return "Switch on Sarthi in Accessibility first.";
-        if (!may(Manifest.permission.RECORD_AUDIO)) return "Sarthi needs the microphone to talk in a call.";
-        if (CallEars.with().isEmpty()) return "On this Android version Sarthi needs an Azure or Gemini key to understand a caller. For Azure, fill in the resource address too.";
+        if (Hands.on == null) return "Switch on Zoya in Accessibility first.";
+        if (!may(Manifest.permission.RECORD_AUDIO)) return "Zoya needs the microphone to talk in a call.";
+        if (CallEars.with().isEmpty()) return "On this Android version Zoya needs an Azure or Gemini key to understand a caller. For Azure, fill in the resource address too.";
         try { app.model(); } catch (Model.Problem e) { return e.getMessage(); }
         return null;
     }
@@ -234,7 +234,7 @@ final class Calls {
                 if (inCall()) return; // the person took it, or is in another call
                 long rest = end - SystemClock.uptimeMillis();
                 if (rest <= 0 || now[0]) { App.WORK.execute(() -> talk(latest, "")); return; }
-                Leaf.call(name + " is calling", "Sarthi answers in " + (rest / 1000 + 1) + " s", "Leave it", () -> left = r.key, "Answer now", () -> now[0] = true);
+                Leaf.call(name + " is calling", "Zoya answers in " + (rest / 1000 + 1) + " s", "Leave it", () -> left = r.key, "Answer now", () -> now[0] = true);
                 SystemClock.sleep(200);
             }
         } finally {
@@ -296,7 +296,7 @@ final class Calls {
         }
     }
 
-    // ---- a call that Sarthi makes ----
+    // ---- a call that Zoya makes ----
 
     private static final int AN_HOUR = 5;
 
@@ -305,9 +305,9 @@ final class Calls {
         App app = App.the;
         Ring r = new Ring();
         boolean number = OnBehalf.isNumber(to), net = with.startsWith("whatsapp");
-        if (!may(Manifest.permission.CALL_PHONE)) { bad[0] = "Sarthi may not make calls yet. The person allows it in Sarthi, under Calls and chats."; return null; }
+        if (!may(Manifest.permission.CALL_PHONE)) { bad[0] = "Zoya may not make calls yet. The person allows it in Zoya, under Calls and chats."; return null; }
         if (net && number) { bad[0] = "For WhatsApp give the name as it is in the contacts."; return null; }
-        if (!number && !may(Manifest.permission.READ_CONTACTS)) { bad[0] = "Sarthi may not read the contacts, so it needs the number."; return null; }
+        if (!number && !may(Manifest.permission.READ_CONTACTS)) { bad[0] = "Zoya may not read the contacts, so it needs the number."; return null; }
         r.phone = !net;
         r.video = with.equals("whatsapp_video");
         r.who = to;
@@ -337,7 +337,7 @@ final class Calls {
             boolean help = false;
             try { help = app.getSystemService(android.telephony.TelephonyManager.class).isEmergencyNumber(call); } catch (RuntimeException e) { /* no phone line here */ }
             // Short numbers are helplines, paid services and codes that change the phone line.
-            if (help || call.replaceAll("[^0-9]", "").length() < 7 || call.matches(".*[*#].*")) { bad[0] = help ? "Sarthi makes no emergency calls. The person has to call this number themselves, now if someone is in danger." : "Sarthi does not call short numbers or codes. The person can call it themselves."; return null; }
+            if (help || call.replaceAll("[^0-9]", "").length() < 7 || call.matches(".*[*#].*")) { bad[0] = help ? "Zoya makes no emergency calls. The person has to call this number themselves, now if someone is in danger." : "Zoya does not call short numbers or codes. The person can call it themselves."; return null; }
             r.app = dialer(app);
             r.start = new android.content.Intent(android.content.Intent.ACTION_CALL, Uri.fromParts("tel", call, null));
         }
@@ -346,7 +346,7 @@ final class Calls {
         return r;
     }
 
-    /** At most a few calls an hour, whoever asks for them, so that Sarthi can never become a machine that rings people up. */
+    /** At most a few calls an hour, whoever asks for them, so that Zoya can never become a machine that rings people up. */
     private static synchronized boolean room(boolean take) {
         long now = System.currentTimeMillis();
         StringBuilder keep = new StringBuilder();
@@ -361,9 +361,9 @@ final class Calls {
         try { (Hands.on != null ? Hands.on : App.the).startActivity(r.start); } catch (RuntimeException e) { return false; }
         if (waitFor(true, 12000)) return true;
         // A phone with two SIMs and none set for calls asks which one to use, and no call starts until somebody
-        // answers. Which SIM pays for the call is the person's choice, so Sarthi waits for it and presses nothing.
+        // answers. Which SIM pays for the call is the person's choice, so Zoya waits for it and presses nothing.
         if (!r.phone || cancel.on() || !asksForSim(r.app)) return false;
-        Leaf.note("The phone asks which SIM to use. Choose one, and Sarthi talks when the call starts.");
+        Leaf.note("The phone asks which SIM to use. Choose one, and Zoya talks when the call starts.");
         for (long end = SystemClock.uptimeMillis() + 30000; SystemClock.uptimeMillis() < end && !cancel.on(); SystemClock.sleep(200)) if (inCall()) return true;
         return inCall();
     }
@@ -380,13 +380,13 @@ final class Calls {
     private static void ringing(String who) {
         answered = false;
         mood = Face.Mood.LISTEN;
-        Leaf.call("Sarthi is calling " + who, "Ringing. Touch They answered if Sarthi does not notice it.", "They answered", () -> answered = true, "Hang up", Calls::stop, pictures);
+        Leaf.call("Zoya is calling " + who, "Ringing. Touch They answered if Zoya does not notice it.", "They answered", () -> answered = true, "Hang up", Calls::stop, pictures);
     }
 
     /**
-     * Waits until the other person has picked up. Android tells only the phone app when that happens, so Sarthi
+     * Waits until the other person has picked up. Android tells only the phone app when that happens, so Zoya
      * takes what it can get: the clock that starts in the call's notice or on its screen, a hello, or the person's
-     * touch. When nobody seems to pick up, why says what Sarthi noticed.
+     * touch. When nobody seems to pick up, why says what Zoya noticed.
      */
     private static boolean pickedUp(CallEars ears, Tool.Cancel mine, String pkg, boolean phone, String[] why) {
         long from = SystemClock.uptimeMillis(), end = from + 60000;
@@ -394,7 +394,7 @@ final class Calls {
         Pattern screens = Pattern.compile(Pattern.quote(pkg) + (phone ? "|" + PHONE_UI : ""));
         int[] clock = {-1};
         long[] looked = {0};
-        // Asked many times a second while Sarthi listens, so a clock is seen even when a melody plays instead of a ringing tone.
+        // Asked many times a second while Zoya listens, so a clock is seen even when a melody plays instead of a ringing tone.
         java.util.function.BooleanSupplier rings = () -> {
             if (yes.get() || answered || mine.on() || !inCall()) return false;
             long now = SystemClock.uptimeMillis();
@@ -431,7 +431,7 @@ final class Calls {
             reads.shutdown();
             try { reads.awaitTermination(4, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             if (yes.get()) return true;
-            if (sound && !words.get()) why[0] = "Sarthi did not notice anybody picking up. It heard sound in the call and understood no words in it. If they did answer, touch They answered next time while it rings. ";
+            if (sound && !words.get()) why[0] = "Zoya did not notice anybody picking up. It heard sound in the call and understood no words in it. If they did answer, touch They answered next time while it rings. ";
             return false;
         } finally {
             reads.shutdownNow();
@@ -452,12 +452,12 @@ final class Calls {
         }
     }
 
-    /** The person takes the call over. Sarthi goes quiet and the call goes on. */
+    /** The person takes the call over. Zoya goes quiet and the call goes on. */
     static void takeOver() { if (busy) { aside = true; stop(); } }
 
     private static boolean incoming() { return came || Build.VERSION.SDK_INT < 31 && System.currentTimeMillis() - lastRing < 60 * 60000L; }
 
-    /** The person touched the Sarthi button. In a call that opens the switches for who talks and what is seen. */
+    /** The person touched the Zoya button. In a call that opens the switches for who talks and what is seen. */
     static boolean touched() {
         if (busy) return true;
         if (!inCall() || ringing != null) return false;
@@ -465,12 +465,12 @@ final class Calls {
         if (s == null) return false;
         App.WORK.execute(() -> {
             boolean net = !s.getPackageName().equals(dialer(App.the)) && !(lastPhone && s.getPackageName().equals(lastApp));
-            String bad = incoming() ? notReady() : "Sarthi talks only in calls that came in or that it made.";
+            String bad = incoming() ? notReady() : "Zoya talks only in calls that came in or that it made.";
             CharSequence who = s.getNotification().extras.getCharSequence(Notification.EXTRA_TITLE);
             if (busy || !inCall()) return;
             if (lastApp.isEmpty() || !s.getPackageName().equals(lastApp)) { lastApp = s.getPackageName(); lastPhone = !net; lastWho = who == null ? "" : Text.clip(Text.oneLine(who.toString()), 60); }
-            Leaf.call("You are talking", bad == null ? "Sarthi can take over and say that it is your AI assistant." : bad, "Close", Leaf::callOver,
-                    bad == null ? "Let Sarthi talk" : "OK", bad == null ? () -> App.WORK.execute(() -> talk(null, "")) : Leaf::callOver, net);
+            Leaf.call("You are talking", bad == null ? "Zoya can take over and say that it is your AI assistant." : bad, "Close", Leaf::callOver,
+                    bad == null ? "Let Zoya talk" : "OK", bad == null ? () -> App.WORK.execute(() -> talk(null, "")) : Leaf::callOver, net);
         });
         return true;
     }
@@ -500,14 +500,14 @@ final class Calls {
         volume(a, AudioManager.STREAM_VOICE_CALL, a.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL));
     }
 
-    private static final String FILTERED = "Your phone may keep Sarthi's voice out of this call. Direct sound, under Calls and chats, puts it straight in.",
-            UNHEARD = "The other person did not seem to hear Sarthi, because this phone filters its own loudspeaker out of calls. Set up Direct sound under Calls and chats. ";
+    private static final String FILTERED = "Your phone may keep Zoya's voice out of this call. Direct sound, under Calls and chats, puts it straight in.",
+            UNHEARD = "The other person did not seem to hear Zoya, because this phone filters its own loudspeaker out of calls. Set up Direct sound under Calls and chats. ";
 
     private static void stop() { cancel.now(); App.the.voice.quiet(); }
 
     private static void say(String s) {
         if (s.isEmpty() || cancel.on()) return;
-        write("Sarthi", s);
+        write("Zoya", s);
         java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
         App.the.voice.say(s, done::countDown);
         try {
@@ -516,11 +516,11 @@ final class Calls {
         App.the.voice.quiet();
     }
 
-    /** For the face: what Sarthi does in the call right now. */
+    /** For the face: what Zoya does in the call right now. */
     static volatile Face.Mood mood = Face.Mood.LISTEN;
 
     /**
-     * Shows Sarthi's face to the other person through the call app's own screen sharing. Sarthi presses Share screen
+     * Shows Zoya's face to the other person through the call app's own screen sharing. Zoya presses Share screen
      * there. Android then asks the person, and that answer is theirs alone.
      */
     static void face() {
@@ -530,7 +530,7 @@ final class Calls {
             boolean pressed = Hands.press(pkg, SHARE, null);
             if (!pressed) { Hands.wake(pkg); pressed = Hands.press(pkg, SHARE, null); }
             if (!pressed) { Leaf.note(Hands.showing(pkg) ? "This call has no Share screen button right now. It is there in video calls." : "Open the call's own screen first, then touch it again."); return; }
-            Leaf.note("Android asks you now. Choose one app and Sarthi if you can, so nothing else is seen. Then press Start.");
+            Leaf.note("Android asks you now. Choose one app and Zoya if you can, so nothing else is seen. Then press Start.");
             faceUntil = SystemClock.uptimeMillis() + 60000;
             boolean asked = false;
             while (busy && inCall() && SystemClock.uptimeMillis() < faceUntil && FaceActivity.shown == null) {
@@ -548,15 +548,15 @@ final class Calls {
     }
 
     private static volatile long faceUntil;
-    /** The person chose Sarthi as the one app to share, so it opens. The face has to be in that same window. */
+    /** The person chose Zoya as the one app to share, so it opens. The face has to be in that same window. */
     static boolean wantsFace() { return busy && SystemClock.uptimeMillis() < faceUntil && FaceActivity.shown == null; }
 
     private static void show(String who, String line) {
         mood = line.equals("Listening") ? Face.Mood.LISTEN : line.equals("Saying hello") ? Face.Mood.HELLO : line.equals("Thinking") || line.startsWith("\u201c") ? Face.Mood.THINK : Face.Mood.TALK;
-        Leaf.call("Sarthi is talking to " + who, line, "Stop, I'll talk", Calls::takeOver, "Hang up", Calls::stop, pictures);
+        Leaf.call("Zoya is talking to " + who, line, "Stop, I'll talk", Calls::takeOver, "Hang up", Calls::stop, pictures);
     }
 
-    /** The call that Sarthi is in goes over the internet, so it can have pictures. */
+    /** The call that Zoya is in goes over the internet, so it can have pictures. */
     private static volatile boolean pictures;
 
     /** Answers r, or joins the call that has just been answered when r is null, and talks until it is over. */
@@ -618,7 +618,7 @@ final class Calls {
                     if (++quiet == 1) say("Are you still there?");
                     else if (quiet >= 3) {
                         if (line == null && result.isEmpty()) result = UNHEARD;
-                        if (ears.blocked) { app.store.addProblem("call", "no sound from the microphone, mode " + a.getMode()); result = "Sarthi answered, but this phone gave it no sound from the call. "; }
+                        if (ears.blocked) { app.store.addProblem("call", "no sound from the microphone, mode " + a.getMode()); result = "Zoya answered, but this phone gave it no sound from the call. "; }
                         say("I can't hear you, so please send a message instead. Goodbye.");
                         break;
                     }
@@ -628,7 +628,7 @@ final class Calls {
                 String words = CallEars.words(said);
                 if (words.isEmpty()) {
                     if (++lost == 2) say("Sorry, I didn't catch that. Could you say it again?");
-                    else if (lost >= 5) { result = "Sarthi could not understand the caller. "; say("I can't understand you well on this line, so please send a message instead. Goodbye."); break; }
+                    else if (lost >= 5) { result = "Zoya could not understand the caller. "; say("I can't understand you well on this line, so please send a message instead. Goodbye."); break; }
                     continue;
                 }
                 quiet = lost = 0;
@@ -636,7 +636,7 @@ final class Calls {
                 // Hello after hello means that the phone filters the voice out. Then the person has to know, while the call lasts.
                 deaf = line == null && OnBehalf.unheard(words) ? deaf + 1 : 0;
                 if (deaf == 0 && result.equals(UNHEARD)) result = "";
-                if (deaf == 2) { result = UNHEARD; Leaf.note("The other person does not seem to hear Sarthi. Touch Stop, I'll talk."); }
+                if (deaf == 2) { result = UNHEARD; Leaf.note("The other person does not seem to hear Zoya. Touch Stop, I'll talk."); }
                 show(who, "\u201c" + Text.clip(words, 90) + "\u201d");
                 OnBehalf.Turn t = other.hear(words, mine);
                 show(who, Text.clip(t.say, 90));
@@ -654,7 +654,7 @@ final class Calls {
         } catch (RuntimeException e) {
             app.store.addProblem("call", Store.where(e));
             state = "failed";
-            result = "Something went wrong inside Sarthi. ";
+            result = "Something went wrong inside Zoya. ";
         } finally {
             app.voice.inCall = false;
             Direct d = line;
@@ -673,7 +673,7 @@ final class Calls {
             busy = false;
             FaceActivity.close();
             Leaf.callOver();
-            if (taken) Leaf.note("You are talking now. Touch the Sarthi button to let it talk again.");
+            if (taken) Leaf.note("You are talking now. Touch the Zoya button to let it talk again.");
             else {
                 String next = made ? then : "";
                 then = "";
@@ -694,7 +694,7 @@ final class Calls {
 
     // ---- when the person asks for it ----
 
-    /** What the person still wants done after the call that Sarthi makes. */
+    /** What the person still wants done after the call that Zoya makes. */
     private static volatile String then = "";
 
     static final Tool TOOL = new Tool("phone_call", Tool.Scope.ACT, false,
@@ -711,13 +711,13 @@ final class Calls {
                 if (!inCall()) return Result.fail("There is no call going on.");
                 return end(lastApp, lastPhone) ? Result.ok("The call is over.") : Result.fail("The call could not be ended from here. Use the call screen.");
             }
-            if (busy) return Result.fail("Sarthi is already talking in a call.");
+            if (busy) return Result.fail("Zoya is already talking in a call.");
             if (what.equals("decline")) return r != null && (fire(r.decline) || Hands.press(r.app, DECLINE, null)) ? Result.ok("Turned the call down.") : Result.fail("No call is ringing that can be turned down from here.");
             if (what.equals("call")) {
                 String[] no = {null};
                 if (inCall() || r != null) return Result.fail("The phone is already in a call.");
                 if (Text.blank(Json.str(args, "say"))) return Result.fail("Say what the call is for. Ask the person if they did not say.");
-                if (!room(false)) return Result.fail("Sarthi makes at most " + AN_HOUR + " calls an hour.");
+                if (!room(false)) return Result.fail("Zoya makes at most " + AN_HOUR + " calls an hour.");
                 no[0] = notReady();
                 Ring o = no[0] == null ? dialled(Json.str(args, "to").trim(), Json.str(args, "with"), no) : null;
                 if (o == null) return Result.fail(no[0]);
@@ -729,17 +729,17 @@ final class Calls {
                 s.detail = Json.str(args, "say");
                 SafetyGate.Decision d = c.gate.check(s, c);
                 if (d.answer != SafetyGate.Answer.ALLOW) return Result.fail(d.why).decided(d.tag());
-                if (!room(true)) return Result.fail("Sarthi makes at most " + AN_HOUR + " calls an hour.");
+                if (!room(true)) return Result.fail("Zoya makes at most " + AN_HOUR + " calls an hour.");
                 lastApp = o.app;
                 lastWho = o.who;
                 lastPhone = o.phone;
                 String steps = Json.str(args, "steps").trim();
                 then = c.external ? "" : Json.str(args, "then").trim(); // it runs as the person's own task, so no other agent may set it
                 App.WORK.execute(() -> talk(o, Json.str(args, "say") + (steps.isEmpty() ? "" : "\n\nStep by step:\n" + steps)));
-                return Result.ok("Sarthi is calling " + o.who + " now. Afterwards Sarthi tells the person what came of it" + (then.isEmpty() ? "" : ", and you get the result to do the rest") + ". Say no more, and end the task.").decided(d.tag());
+                return Result.ok("Zoya is calling " + o.who + " now. Afterwards Zoya tells the person what came of it" + (then.isEmpty() ? "" : ", and you get the result to do the rest") + ". Say no more, and end the task.").decided(d.tag());
             }
             if (r == null && !(what.equals("talk") && inCall() && System.currentTimeMillis() - lastRing < 60 * 60000L)) {
-                return Result.fail(Notices.on == null ? "Sarthi sees calls only with notification access. open_settings with notification_access opens the page." : "No call is ringing. Sarthi talks only in calls that came in.");
+                return Result.fail(Notices.on == null ? "Zoya sees calls only with notification access. open_settings with notification_access opens the page." : "No call is ringing. Zoya talks only in calls that came in.");
             }
             SafetyGate.Step s = new SafetyGate.Step();
             s.declared = SafetyGate.Kind.CALL;
@@ -753,7 +753,7 @@ final class Calls {
             String bad = notReady();
             if (bad != null) return Result.fail(bad).decided(d.tag());
             App.WORK.execute(() -> talk(r, Json.str(args, "say")));
-            return Result.ok("Sarthi is in the call now. Say no more, and end the task.").decided(d.tag());
+            return Result.ok("Zoya is in the call now. Say no more, and end the task.").decided(d.tag());
         }
     };
 }

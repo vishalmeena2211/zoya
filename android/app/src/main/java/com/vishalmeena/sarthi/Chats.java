@@ -42,7 +42,7 @@ final class Chats {
         try { all = messages(n); } catch (RuntimeException e) { return; }
         if (all.isEmpty()) return;
         Notification.MessagingStyle.Message last = all.get(all.size() - 1);
-        // Without a sender it is the person's own message, or the answer Sarthi just sent.
+        // Without a sender it is the person's own message, or the answer Zoya just sent.
         if (last.getSenderPerson() == null || last.getSenderPerson().isBot() || OnBehalf.machine(who) || System.currentTimeMillis() - last.getTimestamp() > 120000) return;
         String id = s.getPackageName() + "|" + who;
         long at = last.getTimestamp();
@@ -68,7 +68,7 @@ final class Chats {
             for (Notification.MessagingStyle.Message m : messages(s.getNotification())) {
                 if (m.getSenderPerson() == null || m.getTimestamp() <= t.answered || m.getText() == null) continue;
                 String words = m.getText().toString();
-                // Another Sarthi on the other side: two of them would never stop.
+                // Another Zoya on the other side: two of them would never stop.
                 if (words.startsWith(OnBehalf.MARK.trim())) return;
                 // One-time codes and keys go to nobody, not even to the AI, so such a message is left for the person.
                 if (!Text.redact(words).equals(words)) return;
@@ -91,8 +91,8 @@ final class Chats {
                 task = app.store.startTask("Chat with " + who + " in " + App.appName(app, pkg), "chat", "running");
                 boolean sent = Notices.send(from, a, OnBehalf.MARK + hello + say);
                 if (sent) { t.times.addLast(now); while (t.times.size() > 12) t.times.removeFirst(); }
-                app.store.endTask(task, sent ? "done" : "failed", sent ? "They wrote: " + Text.clip(Text.oneLine(said.toString()), 500) + "\nSarthi answered: " + say : "The app no longer took an answer.");
-                if (sent) Leaf.note("Sarthi answered " + who);
+                app.store.endTask(task, sent ? "done" : "failed", sent ? "They wrote: " + Text.clip(Text.oneLine(said.toString()), 500) + "\nZoya answered: " + say : "The app no longer took an answer.");
+                if (sent) Leaf.note("Zoya answered " + who);
             } catch (Model.Problem e) {
                 app.store.addProblem(e.kind, app.brain() + " " + e.code);
                 t.with = null;
@@ -101,7 +101,7 @@ final class Chats {
             } catch (RuntimeException e) {
                 app.store.addProblem("chat", Store.where(e));
                 t.with = null;
-                if (task != 0) app.store.endTask(task, "failed", "Something went wrong inside Sarthi.");
+                if (task != 0) app.store.endTask(task, "failed", "Something went wrong inside Zoya.");
             }
         }
     }

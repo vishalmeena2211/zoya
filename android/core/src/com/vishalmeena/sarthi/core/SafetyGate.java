@@ -63,7 +63,7 @@ public final class SafetyGate {
         public volatile boolean askPrompts = true;
         /** A touch on something the gate cannot read. */
         public volatile boolean askUnknown = true;
-        /** When set, Sarthi reads and acts in this one app only. */
+        /** When set, Zoya reads and acts in this one app only. */
         public volatile String onlyApp = "";
         /** The testing version: tasks run straight through. Only the payment question stays. */
         public volatile boolean testing = false;
@@ -98,14 +98,14 @@ public final class SafetyGate {
 
     public Rules rules() { return rules; }
 
-    // ---- places Sarthi never acts in ----
+    // ---- places Zoya never acts in ----
 
     private static final Set<String> NEVER = new HashSet<String>(Arrays.asList(
             "com.android.managedprovisioning", "com.android.credentialmanager",
             "com.google.android.gms.auth", "com.android.certinstaller", "com.android.vpndialogs",
             "com.miui.securitycenter", "com.coloros.safecenter", "com.oppo.safe"));
 
-    /** Android's own permission and install prompts. Sarthi answers them for other apps, and only after a yes, in both versions, until the person says Always. */
+    /** Android's own permission and install prompts. Zoya answers them for other apps, and only after a yes, in both versions, until the person says Always. */
     private static final Set<String> PROMPTS = new HashSet<String>(Arrays.asList(
             "com.android.permissioncontroller", "com.google.android.permissioncontroller",
             "com.android.packageinstaller", "com.google.android.packageinstaller",
@@ -116,33 +116,33 @@ public final class SafetyGate {
             "in.amazon.mShop.android.shopping.pay", "com.paypal.android.p2pmobile", "com.venmo",
             "com.squareup.cash", "com.google.android.apps.walletnfcrel", "com.revolut.revolut",
             "com.transferwise.android", "com.dreamplug.androidapp", "com.mobikwik_new", "com.freecharge.android",
-            // Banks, password managers and code generators: Sarthi stays out of these as well.
+            // Banks, password managers and code generators: Zoya stays out of these as well.
             "com.snapwork.hdfc", "com.sbi.lotusintouch", "com.csam.icici.bank.imobile", "com.axis.mobile",
             "com.x8bit.bitwarden", "com.lastpass.lpandroid", "com.agilebits.onepassword", "com.google.android.apps.authenticator2"));
 
     private static final Pattern RESET = Pattern.compile("erase all data|factory (data )?reset|delete all data|wipe (this )?(phone|device)");
 
-    /** Why Sarthi may not act here, or null. */
+    /** Why Zoya may not act here, or null. */
     public String refusal(String app, String screenText, String label) {
         if (app == null) app = "";
-        if (app.equals(ownApp)) return "Sarthi does not press its own buttons. Those are yours.";
+        if (app.equals(ownApp)) return "Zoya does not press its own buttons. Those are yours.";
         if (NEVER.contains(app)) {
             return "This is an Android security prompt. Only you can answer it.";
         }
-        if (MONEY_APPS.contains(app)) return "Sarthi does not work in payment, banking and password apps. Only you use this one.";
-        if (PROMPTS.contains(app) && fold(screenText).contains("sarthi")) {
-            return "This prompt is about Sarthi itself. Only you can answer it.";
+        if (MONEY_APPS.contains(app)) return "Zoya does not work in payment, banking and password apps. Only you use this one.";
+        if (PROMPTS.contains(app) && fold(screenText).contains("zoya")) {
+            return "This prompt is about Zoya itself. Only you can answer it.";
         }
         String only = rules.onlyApp;
         if (!Text.blank(only) && !app.isEmpty() && !only.equals(app) && !PROMPTS.contains(app)) {
-            return "Private mode is on, so Sarthi only works in the one app you picked.";
+            return "Private mode is on, so Zoya only works in the one app you picked.";
         }
         if (app.contains("settings")) {
             String all = fold(screenText);
-            if (all.contains("sarthi") && all.matches("(?s).*(accessibility|notification access|restricted setting|use sarthi|device admin).*")) {
-                return "This page controls what Sarthi may do. Only you can change it.";
+            if (all.contains("zoya") && all.matches("(?s).*(accessibility|notification access|restricted setting|use zoya|device admin).*")) {
+                return "This page controls what Zoya may do. Only you can change it.";
             }
-            if (RESET.matcher(fold(label)).find()) return "Sarthi does not erase the phone. You can do that yourself in Settings.";
+            if (RESET.matcher(fold(label)).find()) return "Zoya does not erase the phone. You can do that yourself in Settings.";
         }
         return null;
     }
@@ -274,7 +274,7 @@ public final class SafetyGate {
 
     static final String TOOK_OVER = "The person used the phone themselves for a while and has handed it back, so this step was not run.";
 
-    /** A question that is put every time, whatever the switches say. For Sarthi's own schedules, which only the person may change. */
+    /** A question that is put every time, whatever the switches say. For Zoya's own schedules, which only the person may change. */
     public boolean sure(Kind kind, String button, String action, String detail, Tool.Context context) throws Tool.StoppedException {
         context.cancel.check();
         Ask ask = new Ask(context.caller, kind, "", action, detail);
@@ -293,11 +293,11 @@ public final class SafetyGate {
         if (rules.mode != Mode.DO && !s.readOnly) {
             return new Decision(Answer.DRY_RUN, rules.mode == Mode.DRY_RUN
                     ? "Dry run is on, so nothing was pressed. It would have been: " + s.action
-                    : "Guide is on, so Sarthi shows the way and you press. Use the show tool.", false);
+                    : "Guide is on, so Zoya shows the way and you press. Use the show tool.", false);
         }
         Kind kind = judge(s);
-        // Sarthi never pays, whoever asks and whatever the settings say. The step is the person's own.
-        if (kind == Kind.PAY && !s.readOnly) return new Decision(Answer.REFUSED, "This step pays, and Sarthi never pays. Do not look for another way to pay. Tell the person that the next step is theirs to press, and finish.", false);
+        // Zoya never pays, whoever asks and whatever the settings say. The step is the person's own.
+        if (kind == Kind.PAY && !s.readOnly) return new Decision(Answer.REFUSED, "This step pays, and Zoya never pays. Do not look for another way to pay. Tell the person that the next step is theirs to press, and finish.", false);
         if (context.looking && !s.readOnly && (kind != Kind.NONE || s.unknownTarget)) return new Decision(Answer.REFUSED, LOOKING, false);
         // A schedule is the person's own, set up by them. Its steps are asked about where their switches say so, as in
         // a task they start themselves, and not at every step as for another agent.

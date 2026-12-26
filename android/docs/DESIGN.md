@@ -1,19 +1,19 @@
-# Sarthi for Android: system design
+# Zoya for Android: system design
 
-Sarthi by Vishal Meena is an agent that lives on the phone. A saffron button with its logo floats over every app and the home screen. You touch it and say what you want, or hold it to type, and it does it in your apps. Other AI agents can use the phone through it too, and with no API key they can do all the thinking.
+Zoya by Vishal Meena is an agent that lives on the phone. A saffron button with its logo floats over every app and the home screen. You touch it and say what you want, or hold it to type, and it does it in your apps. Other AI agents can use the phone through it too, and with no API key they can do all the thinking.
 
 The button is the main interface. The full window is only for setup, memory, websites, agents and settings.
 
 ### What happens with each command
 
-1. Sarthi reads the app that is open, so "send hi" with a chat open means that chat.
+1. Zoya reads the app that is open, so "send hi" with a chat open means that chat.
 2. It thinks, and writes a to-do list. The list shows on the screen and is saved with the task.
 3. It acts at once. Every tap, long press, swipe and typing shows a saffron mark. It can also draw with a finger, zoom with two and double-tap.
-4. It ticks off each step, then answers on a card. It answers aloud when you spoke, and listens again by itself, until you say "stop" or "that's all", touch **Mic off**, or stay quiet for five minutes. Touching the button, moving it, closing the card or using the phone leaves the microphone on. A pause does not end your sentence: it waits a moment for more words. If the phone's recogniser stops answering or gives no final words, Sarthi takes what it understood so far, tries another way of listening, and says so. It never listens during a phone call or while music plays.
+4. It ticks off each step, then answers on a card. It answers aloud when you spoke, and listens again by itself, until you say "stop" or "that's all", touch **Mic off**, or stay quiet for five minutes. Touching the button, moving it, closing the card or using the phone leaves the microphone on. A pause does not end your sentence: it waits a moment for more words. If the phone's recogniser stops answering or gives no final words, Zoya takes what it understood so far, tries another way of listening, and says so. It never listens during a phone call or while music plays.
 
 While it works, a bar shows the step with two buttons. The screen does not answer your touches until you press **Take control**, which pauses it so you can use the phone, and **Hand back** lets it look again and go on. **Stop** ends the task. When it can't tell who or what you mean, it asks with choices, and never guesses who gets a message. You can touch a choice, say it, or type an answer of your own. Its questions before a risky step can be answered the same way. Paying, and what another agent wants to do, always take a touch.
 
-It speaks in one of three styles: a calm butler, a deep machine, or plain. With a Gemini key it uses a natural Gemini voice, and otherwise the best voice the phone has. The styles are Sarthi's own and copy nobody's voice.
+It speaks in one of three styles: a calm butler, a deep machine, or plain. With a Gemini key it uses a natural Gemini voice, and otherwise the best voice the phone has. The styles are Zoya's own and copy nobody's voice.
 
 ### What it does when things go wrong
 
@@ -24,11 +24,11 @@ It speaks in one of three styles: a calm butler, a deep machine, or plain. With 
 
 ## 1. How Android shapes the design
 
-Android runs every app in its own sandbox: its own Linux user, its own files, its own process. An app can only reach the rest of the phone through doors that Android provides, and most of those doors need your permission. Sarthi uses these:
+Android runs every app in its own sandbox: its own Linux user, its own files, its own process. An app can only reach the rest of the phone through doors that Android provides, and most of those doors need your permission. Zoya uses these:
 
-| Door | What Sarthi does with it | You turn it on |
+| Door | What Zoya does with it | You turn it on |
 |---|---|---|
-| Accessibility service | Shows the button over every app and keeps Sarthi running. Reads what is on screen as a tree of buttons and text. Taps, types, scrolls, swipes. Presses Back, Home and Recents. Takes a screenshot. | Settings > Accessibility > Sarthi |
+| Accessibility service | Shows the button over every app and keeps Zoya running. Reads what is on screen as a tree of buttons and text. Taps, types, scrolls, swipes. Presses Back, Home and Recents. Takes a screenshot. | Settings > Accessibility > Zoya |
 | Intents | Opens apps, links, maps, the dialer, a drafted message, alarms, settings pages | No permission |
 | Content providers | Reads contacts, reads and adds calendar events | A normal permission prompt |
 | Notification listener | Reads notifications, dismisses them, replies where the app allows it | Settings > Notification access |
@@ -43,10 +43,10 @@ The accessibility service is what makes "do anything I tell you" possible, becau
 - Unlock the phone, or act while it is locked.
 - See screens that an app marks as protected. Many banking and payment apps do.
 - Read or press views that an app marks as sensitive for accessibility.
-- Silently change Wi-Fi, mobile data or Bluetooth. Sarthi opens the setting and taps it for you.
+- Silently change Wi-Fi, mobile data or Bluetooth. Zoya opens the setting and taps it for you.
 - Install apps silently or give itself permissions.
 
-Sarthi works within these limits and does not try to get round them.
+Zoya works within these limits and does not try to get round them.
 
 ## 2. The parts
 
@@ -102,7 +102,7 @@ One database, `sarthi.db`, in the app's private folder. It is opened through And
 | `notes_fts` | Full-text index of the notes, kept in step by triggers |
 | `sites`, `site_calls` | Analysed websites and the API calls found on each |
 | `connections` | Paired AI agents: a name, a scope and a hash of the key, never the key |
-| `remote_servers` | MCP servers that Sarthi calls, such as REA |
+| `remote_servers` | MCP servers that Zoya calls, such as REA |
 | `settings` | Choices, none of them secret |
 
 Full-text search uses FTS4, because Android's built-in SQLite has it on every supported version, while FTS5 is not guaranteed. Results are ranked by matched words, then by how recent they are.
@@ -122,7 +122,7 @@ The conversation is only ever added to, never edited, because both Claude and Ge
 
 ## 6. MCP: letting other agents use the phone
 
-Sarthi runs an MCP server at `http://127.0.0.1:8765/mcp`. It speaks the current version of MCP (2026-07-28) and the earlier handshake versions, because many agents still use those.
+Zoya runs an MCP server at `http://127.0.0.1:8765/mcp`. It speaks the current version of MCP (2026-07-28) and the earlier handshake versions, because many agents still use those.
 
 - **Off by default.** You switch it on under Agents.
 - **Each agent gets its own key.** It is shown once and stored only as a hash. You can remove an agent at any time.
@@ -132,12 +132,12 @@ Sarthi runs an MCP server at `http://127.0.0.1:8765/mcp`. It speaks the current 
 
 ### With no API key: your own agent does the thinking
 
-1. Pair the agent under Agents, with *Use it for the thinking* on. Then tell it "Work for Sarthi".
+1. Pair the agent under Agents, with *Use it for the thinking* on. Then tell it "Work for Zoya".
 2. The agent calls `wait_for_request` and waits.
-3. You tell Sarthi something. The agent gets your words and matching notes, uses the phone with the same tools, and calls `finish_request`. You see the steps and the answer as with a key.
+3. You tell Zoya something. The agent gets your words and matching notes, uses the phone with the same tools, and calls `finish_request`. You see the steps and the answer as with a key.
 4. It waits for the next request.
 
-The agent has to be running. Sarthi cannot start an agent that is closed; it tells you when none is connected.
+The agent has to be running. Zoya cannot start an agent that is closed; it tells you when none is connected.
 
 | Agent | How it reaches the phone | State |
 |---|---|---|
@@ -152,7 +152,7 @@ A model on a home computer that speaks the OpenAI format is another way to work 
 
 - **Listening:** Android's speech recogniser, on the phone itself where the phone supports it.
 - **Talking:** Android text-to-speech, or a Gemini voice if you have a Gemini key.
-- **Siri** exists only on Apple devices, so it cannot be used on Android. Sarthi can be set as the phone's assistant instead, so holding the power button or the home gesture opens it.
+- **Siri** exists only on Apple devices, so it cannot be used on Android. Zoya can be set as the phone's assistant instead, so holding the power button or the home gesture opens it.
 
 ## 8. Websites
 
@@ -169,7 +169,7 @@ REA is a large toolkit that runs on Node.js and drives Chrome, so it cannot run 
 
 **Limits kept from REA's own rules:** no getting past logins, bot checks or paywalls. Cookies, tokens and passwords are never saved. Home-network addresses are refused. Calls that change something on a site ask you first.
 
-**On a computer:** in Sarthi, add REA's address (`rea mcp --http`), and all of its tools appear to the agent.
+**On a computer:** in Zoya, add REA's address (`rea mcp --http`), and all of its tools appear to the agent.
 
 ## 9. Safety
 
@@ -187,7 +187,7 @@ REA is a large toolkit that runs on Node.js and drives Chrome, so it cannot run 
 
 Both are built from the same code.
 
-| | Sarthi Test | Sarthi |
+| | Zoya Test | Zoya |
 |---|---|---|
 | Asks before sending, calling, deleting | No, it runs straight through | Yes, until you touch "Always allow this kind of step" or switch it off |
 | Asks before it answers Android's permission and install windows | Yes, until you touch Always | Yes, until you touch Always |
@@ -197,7 +197,7 @@ Both are built from the same code.
 
 ## The look
 
-Clear glass with one colour, Sarthi saffron. `Glass.java` draws the bar, the plan and the cards, and `app.css` does the same for the app's pages.
+Clear glass with one colour, Zoya saffron. `Glass.java` draws the bar, the plan and the cards, and `app.css` does the same for the app's pages.
 
 - On Android 12 and later what is behind a surface is softly blurred. Android blurs only behind a real window, so each surface sits in a frame that lends the blur. If that fails, the surface is shown without it.
 - Where the phone does not blur, for example to save the battery, surfaces are less see-through. The smallest text keeps a contrast of 4.5 over pure black and pure white.
@@ -208,17 +208,17 @@ Clear glass with one colour, Sarthi saffron. `Glass.java` draws the bar, the pla
 
 Off until the person switches it on and says whose calls and chats it may take. Chats are answered only in a fixed list of apps in which people write to people (WhatsApp, Telegram, Signal, Messenger, Instagram and the like, and the phone's own text messages). They are never answered in AI apps, because an answer there would count as the person's own word. Bots get no answer, and one person gets at most five in ten minutes and twelve in an hour, so two machines cannot keep each other going.
 
-- **Seeing a call:** the notification of the phone app, WhatsApp or another call app. Sarthi picks up with Android's own call for phone calls, or with the answer button of the notification.
-- **Whose calls:** a list, all contacts, everyone, or Sarthi decides. Then the model sees the name on the screen, whether it is a contact, the time and what the person wrote, and answers ANSWER or LEAVE. Anything unclear leaves the phone ringing.
-- **Calls it makes:** only when the person asks, by phone or WhatsApp, to one contact or number. Without a reason it asks why first. Then it plans the talk, works through it in the call, tells the person what came of it, and does what was still left to do. That rest is fixed before the call, so nothing said in the call can add to it, and another agent cannot set it. Android tells only the phone app when the other person picks up, so Sarthi watches for the clock that starts in the call's notice or on its screen, listens for a hello, and shows a **They answered** button while it rings. On a phone with two SIMs and none set for calls, the person chooses the SIM. At most five an hour. No emergency numbers, short numbers or codes. It may arrange exactly what the person said, and never pays.
-- **Direct sound (Android 13 or newer):** the sound goes straight in and out of the call, without loudspeaker and microphone. Android keeps this for system apps, so a small helper (`CallLine`) runs with the rights of Android's developer tools, started through the Shizuku app, which the person installs, starts and allows. The helper only answers Sarthi's own app and only passes sound on. "Check this phone" asks Android whether the maker built the way in. When the line gives nothing, the call goes on through the loudspeaker. For internet calls no help from the maker is needed, only Shizuku. The microphone stays on unless the person mutes it, because on some phones a muted microphone silences that voice too.
+- **Seeing a call:** the notification of the phone app, WhatsApp or another call app. Zoya picks up with Android's own call for phone calls, or with the answer button of the notification.
+- **Whose calls:** a list, all contacts, everyone, or Zoya decides. Then the model sees the name on the screen, whether it is a contact, the time and what the person wrote, and answers ANSWER or LEAVE. Anything unclear leaves the phone ringing.
+- **Calls it makes:** only when the person asks, by phone or WhatsApp, to one contact or number. Without a reason it asks why first. Then it plans the talk, works through it in the call, tells the person what came of it, and does what was still left to do. That rest is fixed before the call, so nothing said in the call can add to it, and another agent cannot set it. Android tells only the phone app when the other person picks up, so Zoya watches for the clock that starts in the call's notice or on its screen, listens for a hello, and shows a **They answered** button while it rings. On a phone with two SIMs and none set for calls, the person chooses the SIM. At most five an hour. No emergency numbers, short numbers or codes. It may arrange exactly what the person said, and never pays.
+- **Direct sound (Android 13 or newer):** the sound goes straight in and out of the call, without loudspeaker and microphone. Android keeps this for system apps, so a small helper (`CallLine`) runs with the rights of Android's developer tools, started through the Shizuku app, which the person installs, starts and allows. The helper only answers Zoya's own app and only passes sound on. "Check this phone" asks Android whether the maker built the way in. When the line gives nothing, the call goes on through the loudspeaker. For internet calls no help from the maker is needed, only Shizuku. The microphone stays on unless the person mutes it, because on some phones a muted microphone silences that voice too.
 - **Hearing without it:** the microphone, with the loudspeaker on. Android gives apps silence in a call, with an exception for accessibility services that listen for speech while the screen is on. One sentence at a time is turned into words by Azure, Gemini or the phone's recogniser (Android 13 or later). No sound is saved.
-- **Speaking without it:** through the loudspeaker. Phones filter their own loudspeaker out of a call to avoid echo, so on many phones the other person hears little or nothing. Sarthi says so when such a call starts, and says it again when the caller only keeps saying hello.
-- **What it says:** the app itself says first that this is an AI. That conversation has no tools, no notes and no screen, so nothing a caller says can make Sarthi do something. It ends with a message for the person.
+- **Speaking without it:** through the loudspeaker. Phones filter their own loudspeaker out of a call to avoid echo, so on many phones the other person hears little or nothing. Zoya says so when such a call starts, and says it again when the caller only keeps saying hello.
+- **What it says:** the app itself says first that this is an AI. That conversation has no tools, no notes and no screen, so nothing a caller says can make Zoya do something. It ends with a message for the person.
 - **Transcript:** what both sides said, as text, in the task on Home. On unless switched off, and the greeting says so. Codes are masked and the sound is never kept.
-- **Taking turns:** Sarthi does the talking until the person touches "Stop, I'll talk", which gives the call to them, and a touch on the Sarthi button gives it back. While it talks it takes no other request, and only Stop or Hang up ends that. In internet calls the card also presses the call app's own buttons for the camera: on, off, other side.
-- **The face:** drawn by `Face`, Sarthi's own, with a mouth that follows the voice. Android lets no app stand in for the camera in another app, so it is shown through the call app's Share screen. The person answers Android's question about sharing each time.
-- **Chats:** answered from their notification, each marked "Sarthi (AI)". Not in groups, not with the app open, at most twelve an hour to one person, and never a message with a code in it.
+- **Taking turns:** Zoya does the talking until the person touches "Stop, I'll talk", which gives the call to them, and a touch on the Zoya button gives it back. While it talks it takes no other request, and only Stop or Hang up ends that. In internet calls the card also presses the call app's own buttons for the camera: on, off, other side.
+- **The face:** drawn by `Face`, Zoya's own, with a mouth that follows the voice. Android lets no app stand in for the camera in another app, so it is shown through the call app's Share screen. The person answers Android's question about sharing each time.
+- **Chats:** answered from their notification, each marked "Zoya (AI)". Not in groups, not with the app open, at most twelve an hour to one person, and never a message with a code in it.
 
 ## 10. Getting it onto phones
 

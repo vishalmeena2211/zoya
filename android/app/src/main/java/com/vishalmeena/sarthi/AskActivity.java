@@ -33,7 +33,7 @@ public final class AskActivity extends Activity {
     private List<String> others = Collections.emptyList();
     private float dp;
 
-    /** Only Sarthi itself sets these. The activity is also open to Android's assistant button, which sends none. */
+    /** Only Zoya itself sets these. The activity is also open to Android's assistant button, which sends none. */
     static void open(Context c, boolean listen, String words) {
         pendingListen = listen;
         pendingWords = words;
@@ -48,6 +48,8 @@ public final class AskActivity extends Activity {
 
     private static boolean pendingListen, pendingAgain;
     private boolean again;
+    /** Since when she listens on by herself. */
+    private long alone;
     private static String pendingWords = "";
 
     /** The sheet that is in front now. */
@@ -58,7 +60,7 @@ public final class AskActivity extends Activity {
     private static java.util.function.Consumer<String> pendingAnswer;
     private static String pendingQuestion = "";
 
-    /** Opens the sheet to answer a question of Sarthi's in own words. */
+    /** Opens the sheet to answer a question of Zoya's in own words. */
     static void answer(Context c, String question, boolean listen, java.util.function.Consumer<String> to) {
         pendingAnswer = to;
         pendingQuestion = question;
@@ -197,7 +199,7 @@ public final class AskActivity extends Activity {
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); if (!handedOver(i)) begin(); }
 
     /**
-     * From Android's assistant button or gesture, or a headset's button: Sarthi listens over the app that is open,
+     * From Android's assistant button or gesture, or a headset's button: Zoya listens over the app that is open,
      * with no sheet in the way. Without the microphone or the accessibility service the sheet has to do.
      */
     private boolean handedOver(Intent i) {
@@ -213,7 +215,7 @@ public final class AskActivity extends Activity {
         pendingListen = false;
         finish();
         overridePendingTransition(0, 0);
-        if (Leaf.isWorking()) Leaf.note("Sarthi is still working. Use Take control or Stop."); else Leaf.hear(false);
+        if (Leaf.isWorking()) Leaf.note("Zoya is still working. Use Take control or Stop."); else Leaf.hear(false);
         return true;
     }
 
@@ -227,6 +229,7 @@ public final class AskActivity extends Activity {
         go.setText(answer == null ? "Do it" : "Answer");
         field.setHint(answer == null ? "Send Priya the photo I just took" : "Your answer");
         again = pendingAgain;
+        alone = android.os.SystemClock.uptimeMillis();
         pendingListen = pendingAgain = false;
         pendingWords = "";
         aloud = false;
@@ -237,7 +240,7 @@ public final class AskActivity extends Activity {
         going.setText("Goes on from \"" + from + "\". Touch here to start fresh.");
         going.setVisibility(from.isEmpty() || answer != null ? View.GONE : View.VISIBLE);
         String brain = App.the.brain();
-        tell(Hands.on == null ? "First switch on Sarthi in Accessibility. Touch Open app."
+        tell(Hands.on == null ? "First switch on Zoya in Accessibility. Touch Open app."
                 : brain.isEmpty() ? "Simple commands work now. For the rest, touch Open app and choose what does the thinking."
                 : brain.equals("agent") ? "Goes to your own agent" + (App.the.requests.agentHere() ? ", which is connected." : ". It is not connected right now.")
                 : "Goes to " + (brain.equals("claude") ? "Claude" : brain.equals("other") ? App.the.store.setting("other_name", "your AI service") : "Gemini") + ".");
@@ -285,10 +288,20 @@ public final class AskActivity extends Activity {
         Leaf.wanted();
         mic(true);
         App.the.voice.listen(this, new Voice.Heard() {
-            @Override public void partly(String s) { if (listening) field.setText(s); }
+            @Override public void partly(String s) { if (listening && (!needsName() || com.vishalmeena.sarthi.core.Wake.after(s) != null)) field.setText(s); }
             @Override public void all(String s, List<String> more, float sure) {
                 if (!listening) return;
+                String rest = answer == null ? com.vishalmeena.sarthi.core.Wake.after(s, more) : null;
+                if (rest == null && needsName()) {
+                    // Somebody talks, and not to her. She waits a little for her name before she gets out of the way.
+                    stopListening();
+                    if (android.os.SystemClock.uptimeMillis() - alone < 60000) App.MAIN.postDelayed(() -> { if (!isFinishing() && !isDestroyed() && again) listen(); }, 150);
+                    else finish();
+                    return;
+                }
+                if (rest != null) { s = rest; more = java.util.Collections.emptyList(); }
                 stopListening();
+                if (rest != null && s.isEmpty()) { again = false; listen(); return; }
                 if (answer == null && com.vishalmeena.sarthi.core.Instant.over(s)) { finish(); return; }
                 field.setText(s);
                 aloud = true;
@@ -303,6 +316,9 @@ public final class AskActivity extends Activity {
         });
     }
 
+    /** She listens on by herself after an answer, so only her name counts. */
+    private boolean needsName() { return again && answer == null && Leaf.byName(); }
+
     private void stopListening() {
         listening = false;
         mic(false);
@@ -312,7 +328,7 @@ public final class AskActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         super.onRequestPermissionsResult(code, names, results);
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) listen();
-        else tell("To talk to Sarthi, allow the microphone. You can still type.");
+        else tell("To talk to Zoya, allow the microphone. You can still type.");
     }
 
     private void send() {
@@ -326,7 +342,7 @@ public final class AskActivity extends Activity {
             to.accept(s);
             return;
         }
-        if (Hands.on == null) { tell("First switch on Sarthi in Accessibility. Touch Open app."); return; }
+        if (Hands.on == null) { tell("First switch on Zoya in Accessibility. Touch Open app."); return; }
         finish();
         overridePendingTransition(0, 0);
         App.the.runner.ask(s, aloud, others);

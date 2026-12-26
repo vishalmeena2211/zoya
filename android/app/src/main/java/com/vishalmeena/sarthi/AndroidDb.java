@@ -14,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Sarthi's memory in Android's own SQLite, in the app's private folder. */
+/** Zoya's memory in Android's own SQLite, in the app's private folder. */
 final class AndroidDb extends SQLiteOpenHelper implements Db {
     AndroidDb(Context context) {
         super(context, Store.FILE, null, Store.VERSION);

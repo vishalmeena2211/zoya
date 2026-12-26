@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** Everything Sarthi remembers, in one SQLite file. Keys are in it only encrypted; see Vault in the app. */
+/** Everything Zoya remembers, in one SQLite file. Keys are in it only encrypted; see Vault in the app. */
 public final class Store {
     public static final int VERSION = 4;
     public static final String FILE = "sarthi.db";
@@ -94,7 +94,7 @@ public final class Store {
 
     /** The process may have been killed mid-task. Those tasks are not running any more. */
     public void closeLeftovers() {
-        db.run("UPDATE tasks SET state = 'stopped', result = 'Sarthi was closed before this finished.', ended = ? WHERE state IN ('running', 'queued')", clock.now());
+        db.run("UPDATE tasks SET state = 'stopped', result = 'Zoya was closed before this finished.', ended = ? WHERE state IN ('running', 'queued')", clock.now());
     }
 
     public void addStep(long task, String tool, Map<String, Object> args, Tool.Result result) {
@@ -169,7 +169,7 @@ public final class Store {
     public List<Map<String, Object>> problems() { return db.query("SELECT at, kind, detail FROM problems ORDER BY id DESC"); }
     public void deleteProblems() { db.run("DELETE FROM problems"); }
 
-    /** The kind of error and Sarthi's own places in the code. The message is left out, because it can hold anything. */
+    /** The kind of error and Zoya's own places in the code. The message is left out, because it can hold anything. */
     public static String where(Throwable e) {
         StringBuilder sb = new StringBuilder(e.getClass().getSimpleName());
         int n = 0;
@@ -198,6 +198,47 @@ public final class Store {
             for (Map<String, Object> s : db.query("SELECT DISTINCT args FROM steps WHERE task = ? AND tool = 'open_app' AND ok = 1 LIMIT 3", String.valueOf(Json.num(t, "id", 0)))) {
                 try { sb.append(" App used: ").append(Text.clip(Json.str(Json.parseObject(Json.str(s, "args")), "app"), 40)).append('.'); } catch (Json.ParseException e) { /* an old one */ }
             }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * What the person often asks for, worked out from their own requests of the last month, such as
+     * "open spotify (6 times, mostly around 8 am)". At least three times on two different days, the most frequent first.
+     */
+    public String habits(java.time.ZoneId zone) {
+        Map<String, List<Long>> asked = new java.util.LinkedHashMap<String, List<Long>>();
+        for (Map<String, Object> t : db.query("SELECT request, started FROM tasks WHERE caller = 'you' AND started >= CAST(? AS INTEGER) ORDER BY id DESC LIMIT 500", String.valueOf(clock.now() - 30 * 86400000L))) {
+            String r = Json.str(t, "request"), rest = Wake.after(r);
+            r = Text.oneLine(rest == null ? r : rest).toLowerCase(java.util.Locale.ROOT).replaceAll("[.,!?\u0964]+", "").trim();
+            if (r.length() < 4 || r.length() > 120) continue;
+            List<Long> at = asked.get(r);
+            if (at == null) asked.put(r, at = new ArrayList<Long>());
+            at.add(Json.num(t, "started", 0));
+        }
+        List<Map.Entry<String, List<Long>>> often = new ArrayList<Map.Entry<String, List<Long>>>(asked.entrySet());
+        Collections.sort(often, (a, b) -> b.getValue().size() - a.getValue().size());
+        StringBuilder sb = new StringBuilder();
+        int lines = 0;
+        for (Map.Entry<String, List<Long>> e : often) {
+            int n = e.getValue().size();
+            if (n < 3 || lines == 5) break;
+            java.util.Set<java.time.LocalDate> days = new java.util.HashSet<java.time.LocalDate>();
+            int[] hours = new int[24];
+            for (long at : e.getValue()) {
+                java.time.ZonedDateTime z = java.time.Instant.ofEpochMilli(at).atZone(zone);
+                days.add(z.toLocalDate());
+                hours[z.getHour()]++;
+            }
+            if (days.size() < 2) continue;
+            int best = 0, most = 0;
+            for (int h = 0; h < 24; h++) {
+                int near = hours[(h + 23) % 24] + hours[h] + hours[(h + 1) % 24];
+                if (near > most || near == most && hours[h] > hours[best]) { most = near; best = h; }
+            }
+            sb.append(lines++ == 0 ? "" : "\n").append("- ").append(e.getKey()).append(" (").append(n).append(" times");
+            if (most * 10 >= n * 7) sb.append(", mostly around ").append(best % 12 == 0 ? 12 : best % 12).append(best < 12 ? " am" : " pm");
+            sb.append(')');
         }
         return sb.toString();
     }
@@ -234,6 +275,11 @@ public final class Store {
 
     public List<Map<String, Object>> notes(int limit) {
         return db.query("SELECT * FROM notes ORDER BY updated DESC, id DESC LIMIT " + bounded(limit));
+    }
+
+    /** What is known about the person, the latest first. Only what they said or a task of theirs saved, not what another agent did. */
+    public List<Map<String, Object>> profile(int limit) {
+        return db.query("SELECT * FROM notes WHERE kind IN ('preference', 'person', 'fact') AND source IN ('you', 'a task') ORDER BY updated DESC, id DESC LIMIT " + bounded(limit));
     }
 
     public String appNotes(String app) {
@@ -431,7 +477,7 @@ public final class Store {
     /** Everything a person may want to take along, without keys. */
     public Map<String, Object> export() {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
-        out.put("app", "Sarthi");
+        out.put("app", "Zoya");
         out.put("version", VERSION);
         out.put("notes", db.query("SELECT kind, app, title, body, source, created, updated FROM notes ORDER BY id"));
         out.put("tasks", db.query("SELECT id, request, caller, state, result, started, ended FROM tasks ORDER BY id"));

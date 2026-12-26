@@ -2,7 +2,7 @@ package com.vishalmeena.sarthi.core;
 
 /** The hands and eyes. The app does this with Android's accessibility service; the tests use a pretend phone. */
 public interface ScreenDriver {
-    /** False when the person has not switched on accessibility for Sarthi. */
+    /** False when the person has not switched on accessibility for Zoya. */
     boolean ready();
 
     Screen read();

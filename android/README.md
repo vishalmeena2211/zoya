@@ -1,8 +1,8 @@
-# Sarthi for Android
+# Zoya for Android
 
 The Android app. The other platforms are in the [main README](../README.md).
 
-It needs Android 11 or newer. Test version 0.13 builds and runs.
+It needs Android 11 or newer. Test version 0.14 builds and runs.
 
 ## What it does on Android
 
@@ -13,11 +13,11 @@ It needs Android 11 or newer. Test version 0.13 builds and runs.
 - **Calls and chats:** can answer calls and messages for you and always says that it is an AI. Off until you switch it on.
 - **Websites:** studies a page and keeps the site's calls as tools it can use again.
 
-Two apps come from the same code. **Sarthi Test** runs tasks straight through. Neither version ever pays. **Sarthi** also asks before it sends, calls, deletes or installs.
+Two apps come from the same code. **Zoya Test** runs tasks straight through. Neither version ever pays. **Zoya** also asks before it sends, calls, deletes or installs.
 
 ## Known problems
 
-- **In calls the other person may not hear Sarthi.** Seen on a real phone with version 0.13: the loudspeaker is on and Sarthi talks, but nothing reaches the other side. To be fixed later.
+- **In calls the other person may not hear Zoya.** Seen on a real phone with version 0.13: the loudspeaker is on and Zoya talks, but nothing reaches the other side. To be fixed later.
 - On Android 13 and newer the touch lock works in a newer way that has not been tested on a phone yet.
 
 ## What is where
@@ -42,7 +42,7 @@ ANDROID_HOME=$PWD/sdk bash tools/build.sh testing
 The app is then in `build/sarthi-testing.apk`. With Android Studio or Gradle 8.14, use `gradle assembleTrialRelease`. It needs a test key first:
 
 ```sh
-keytool -genkeypair -keystore app/test-only.keystore -storepass sarthi-test -keypass sarthi-test -alias test -dname "CN=Sarthi test only" -keyalg RSA -keysize 2048 -validity 10000 -storetype PKCS12
+keytool -genkeypair -keystore app/test-only.keystore -storepass sarthi-test -keypass sarthi-test -alias test -dname "CN=Zoya test only" -keyalg RSA -keysize 2048 -validity 10000 -storetype PKCS12
 ```
 
 **Signing.** No key is in this repository. The test build looks for `app/test-only.keystore`, or the file named in `SARTHI_TEST_KEYSTORE`. Set `SARTHI_NEW_TEST_KEY=1` to make a new one. Android installs an update only when it has the same key as the app on the phone. For the production app set `SARTHI_KEYSTORE`, `SARTHI_KEY_ALIAS` and `SARTHI_KEY_PASSWORD`.
@@ -52,16 +52,16 @@ keytool -genkeypair -keystore app/test-only.keystore -storepass sarthi-test -key
 There is no app file to download yet. Build it as described above, then copy the file to the phone or install it with `adb install -r`.
 
 1. Open the file on the phone and allow installs from that app when Android asks.
-2. Open **Sarthi** and follow the steps on its first page.
+2. Open **Zoya** and follow the steps on its first page.
 3. If Android says the setting is restricted: App info, three dots, **Allow restricted settings**, then switch on accessibility again.
 
-**Sarthi Test** installs the same way, from your own build. It is a separate app, so both can be on one phone.
+**Zoya Test** installs the same way, from your own build. It is a separate app, so both can be on one phone.
 
-If Google Play Protect says **App blocked to protect your device**: in some countries it blocks every app from a browser, chat or file manager that can use accessibility or read notifications. Sarthi needs both. Installing from a computer with `adb install -r` may work. That has not been tried on a phone with that block.
+If Google Play Protect says **App blocked to protect your device**: in some countries it blocks every app from a browser, chat or file manager that can use accessibility or read notifications. Zoya needs both. Installing from a computer with `adb install -r` may work. That has not been tried on a phone with that block.
 
 ## Privacy
 
-There is no Sarthi server and no tracking. What a task needs from the screen goes to the AI service you chose, and what is spoken goes to the speech service in use. Password fields are never read.
+There is no Zoya server and no tracking. What a task needs from the screen goes to the AI service you chose, and what is spoken goes to the speech service in use. Password fields are never read.
 
 ## Licences
 

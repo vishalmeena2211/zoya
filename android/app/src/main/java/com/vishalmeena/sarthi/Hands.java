@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-/** Sarthi's eyes and hands: Android's accessibility service. It also carries the leaf that floats over every app. */
+/** Zoya's eyes and hands: Android's accessibility service. It also carries the leaf that floats over every app. */
 public final class Hands extends AccessibilityService {
     static volatile Hands on;
     private volatile long lastChange;
@@ -70,7 +70,7 @@ public final class Hands extends AccessibilityService {
     }
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
-        // Sarthi's own bar and marks change all the time while it works. Waiting for them to be still would only cost time.
+        // Zoya's own bar and marks change all the time while it works. Waiting for them to be still would only cost time.
         if (getPackageName().contentEquals(String.valueOf(e.getPackageName()))) return;
         int real = AccessibilityEvent.WINDOWS_CHANGE_ACTIVE | AccessibilityEvent.WINDOWS_CHANGE_FOCUSED | AccessibilityEvent.WINDOWS_CHANGE_PIP;
         if (e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED && (e.getWindowChanges() & real) == 0) return;
@@ -90,7 +90,7 @@ public final class Hands extends AccessibilityService {
         return false;
     }
 
-    /** The sheet has to be gone before Sarthi looks at the app behind it. */
+    /** The sheet has to be gone before Zoya looks at the app behind it. */
     static void waitForOwnSheet() {
         Hands h = on;
         if (h == null) return;
@@ -359,7 +359,7 @@ public final class Hands extends AccessibilityService {
     static final class Driver implements ScreenDriver {
         private volatile Reading last;
         private static final String GONE = "That is not on the screen any more.";
-        private static final String OFF = "Sarthi's accessibility service is off.";
+        private static final String OFF = "Zoya's accessibility service is off.";
 
         @Override public boolean ready() { return on != null; }
 
@@ -446,7 +446,7 @@ public final class Hands extends AccessibilityService {
             Bundle args = new Bundle();
             args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, replace ? text : before + text);
             if (n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return null;
-            return "This field does not let Sarthi type in it.";
+            return "This field does not let Zoya type in it.";
         }
 
         @Override public String enter(Screen.Element e) {
@@ -456,7 +456,7 @@ public final class Hands extends AccessibilityService {
             AccessibilityNodeInfo n = root == null ? null : root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
             if (n == null || n.isPassword()) return "No field is ready for Enter.";
             return n.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId()) ? null
-                    : "This field has no Enter key that Sarthi can press. Look for a button instead.";
+                    : "This field has no Enter key that Zoya can press. Look for a button instead.";
         }
 
         @Override public String scroll(Screen.Element e, String direction) {

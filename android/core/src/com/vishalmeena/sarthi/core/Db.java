@@ -3,7 +3,7 @@ package com.vishalmeena.sarthi.core;
 import java.util.List;
 import java.util.Map;
 
-/** The little of SQLite that Sarthi needs. On the phone this is Android's own SQLiteDatabase. */
+/** The little of SQLite that Zoya needs. On the phone this is Android's own SQLiteDatabase. */
 public interface Db {
     void run(String sql, Object... args);
 

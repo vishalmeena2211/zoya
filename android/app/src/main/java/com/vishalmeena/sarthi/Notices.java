@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * Reads notifications, once the person has switched it on: when a task asks for them, and to see calls and chats that
- * Sarthi may answer. For those it first looks who it is from, and leaves everybody else's alone.
+ * Zoya may answer. For those it first looks who it is from, and leaves everybody else's alone.
  */
 public final class Notices extends NotificationListenerService {
     static volatile Notices on;
@@ -101,7 +101,7 @@ public final class Notices extends NotificationListenerService {
     }
 
     static final class Tools {
-        private static final String OFF = "Sarthi may not read notifications yet. Ask the person to switch it on: open_settings with notification_access opens the page.";
+        private static final String OFF = "Zoya may not read notifications yet. Ask the person to switch it on: open_settings with notification_access opens the page.";
 
         List<Tool> list() { return Arrays.asList(read, answer, dismiss); }
 

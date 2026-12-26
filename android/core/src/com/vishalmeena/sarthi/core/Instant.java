@@ -61,7 +61,7 @@ public final class Instant {
     /** Null when the request needs thinking. When in doubt it does. */
     public static Instant of(String request) {
         String raw = request.trim();
-        String s = raw.toLowerCase(Locale.ROOT).replaceAll("^(please|hey sarthi,?|sarthi,?) ", "").replaceAll("[.!]+$", "").replaceAll(" please$", "").trim();
+        String s = raw.toLowerCase(Locale.ROOT).replaceAll("^(please|hey zoya,?|zoya,?) ", "").replaceAll("[.!]+$", "").replaceAll(" please$", "").trim();
         Matcher m;
         if (s.matches("(scroll|page|go) (down|up)( a (bit|little))?|scroll")) return new Instant("scroll", Json.obj("direction", s.contains("up") ? "up" : "down"), "Scrolled.");
         if (s.matches("(go |press )?back")) return new Instant("press_key", Json.obj("key", "back"), "Went back.");

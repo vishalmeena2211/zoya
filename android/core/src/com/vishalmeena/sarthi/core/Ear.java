@@ -79,7 +79,7 @@ public final class Ear {
         return words ? all : null;
     }
 
-    /** Forgets what was heard, for example Sarthi's own voice. */
+    /** Forgets what was heard, for example Zoya's own voice. */
     public void reset() {
         speaking = false;
         least = Double.MAX_VALUE;

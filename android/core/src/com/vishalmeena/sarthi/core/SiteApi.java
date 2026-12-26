@@ -361,7 +361,7 @@ public final class SiteApi {
             }
             Map<String, Object> answers = Json.obj();
             for (Map.Entry<String, Map<String, Object>> a : o.answers.entrySet()) {
-                Map<String, Object> r = Json.obj("description", o.how.equals("published") ? "As described by the site" : "Seen by Sarthi");
+                Map<String, Object> r = Json.obj("description", o.how.equals("published") ? "As described by the site" : "Seen by Zoya");
                 if (!a.getValue().isEmpty()) r.put("content", Json.obj("application/json", Json.obj("schema", Shape.toSchema(a.getValue()))));
                 answers.put(a.getKey(), r);
             }
@@ -378,7 +378,7 @@ public final class SiteApi {
         }
         return Json.obj("openapi", "3.1.0",
                 "info", Json.obj("title", title.isEmpty() ? host : title, "version", "observed",
-                        "description", "Put together by Sarthi from what " + host + " does in a browser. It is not the site's official documentation. " + summary()),
+                        "description", "Put together by Zoya from what " + host + " does in a browser. It is not the site's official documentation. " + summary()),
                 "servers", new ArrayList<Object>(servers), "paths", paths);
     }
 

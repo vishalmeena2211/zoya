@@ -83,7 +83,7 @@ public final class SiteActivity extends Activity {
         int p = Math.round(12 * dp);
         bar.setPadding(p, p / 2, p, p / 2);
         TextView t = new TextView(this);
-        t.setText("Sarthi is learning how this site works. You can use the page to show it more.");
+        t.setText("Zoya is learning how this site works. You can use the page to show it more.");
         t.setTextColor(getColor(R.color.ink));
         t.setTextSize(14);
         bar.addView(t, new LinearLayout.LayoutParams(0, -2, 1));

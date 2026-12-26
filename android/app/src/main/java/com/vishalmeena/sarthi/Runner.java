@@ -25,7 +25,7 @@ final class Runner {
             + "You may not type, send, call, delete, buy or change anything. Finish with a short answer that tells them what they asked for.";
     private static final String ACTING = "\nThis is a scheduled run. The person set it up earlier and may not be watching. Do exactly this task and nothing more. "
             + "Where the person's safety settings say so, they are asked before a step. When a step is not allowed, do not try it another way. Finish with a short answer that says what was done.";
-    private static final String NOBODY = "Nobody answered within five minutes, so Sarthi stopped. Nothing was sent or changed.";
+    private static final String NOBODY = "Nobody answered within five minutes, so Zoya stopped. Nothing was sent or changed.";
     /** A scheduled run asked something and got no answer. */
     static volatile boolean unanswered;
     /** The scheduled run in hand may type and act, asking first. */
@@ -52,7 +52,7 @@ final class Runner {
     }
 
     /** While it talks in a call it takes no other request, and only the buttons on the call card end the talk. */
-    static final String IN_CALL = "Sarthi is talking in a call. Touch Stop first.";
+    static final String IN_CALL = "Zoya is talking in a call. Touch Stop first.";
 
     void ask(String text, boolean aloud) { ask(text, aloud, java.util.Collections.emptyList()); }
 
@@ -69,12 +69,12 @@ final class Runner {
             // Stop was just pressed and the last step is winding down. Wait for it instead of turning the person away.
             App.WORK.execute(() -> {
                 for (int i = 0; i < 60 && busy(); i++) android.os.SystemClock.sleep(100);
-                if (busy()) Leaf.note("Sarthi is still stopping the last thing. Try again in a moment.");
+                if (busy()) Leaf.note("Zoya is still stopping the last thing. Try again in a moment.");
                 else run(request, aloud, others, "you", 0);
             });
             return;
         }
-        if (busy()) { Leaf.note("Sarthi is still working on the last thing. Press Stop first."); return; }
+        if (busy()) { Leaf.note("Zoya is still working on the last thing. Press Stop first."); return; }
         App.WORK.execute(() -> run(request, aloud, others, "you", 0));
     }
 
@@ -99,7 +99,7 @@ final class Runner {
 
     /** For an agent that hands over a whole task. */
     long startFor(String text, String caller) throws Exception {
-        if (busy() || Calls.busy()) throw new Exception("Sarthi is busy with another task");
+        if (busy() || Calls.busy()) throw new Exception("Zoya is busy with another task");
         app.model();
         long id = app.store.startTask(text, caller, "queued");
         App.WORK.execute(() -> run(text, false, java.util.Collections.emptyList(), caller, id));
@@ -121,7 +121,7 @@ final class Runner {
         Leaf.idle();
     }
 
-    /** For a schedule that is due. False when Sarthi cannot take it now; it is then tried again later. */
+    /** For a schedule that is due. False when Zoya cannot take it now; it is then tried again later. */
     boolean startScheduled(long id, long at, String text, boolean acts) {
         synchronized (this) {
             if (scheduled != 0 || busy() || Calls.busy()) return false;
@@ -152,7 +152,7 @@ final class Runner {
             if (!taken) running = -1;
         }
         if (taken) {
-            if (existing != 0) app.store.endTask(existing, "failed", "Sarthi was busy with another task.");
+            if (existing != 0) app.store.endTask(existing, "failed", "Zoya was busy with another task.");
             return;
         }
         try {
@@ -180,7 +180,7 @@ final class Runner {
                     return;
                 }
             }
-            if (sched && app.brain().equals("agent")) { end(task, "failed", "A scheduled run needs an AI key in Sarthi.", false, true, false); return; }
+            if (sched && app.brain().equals("agent")) { end(task, "failed", "A scheduled run needs an AI key in Zoya.", false, true, false); return; }
             if (app.brain().equals("agent")) { throughAgent(task, request, aloud, others, mine); return; }
 
             AgentLoop loop;
@@ -225,7 +225,7 @@ final class Runner {
             end(task, "stopped", "Stopped.", false, true, false);
         } catch (RuntimeException e) {
             app.store.addProblem("inside", Store.where(e));
-            end(task, "failed", "Something went wrong inside Sarthi (" + e.getClass().getSimpleName() + ").", aloud, true, false);
+            end(task, "failed", "Something went wrong inside Zoya (" + e.getClass().getSimpleName() + ").", aloud, true, false);
         } finally {
             if (caller.equals("you")) talkEnded = System.currentTimeMillis();
             running = 0;
@@ -246,7 +246,7 @@ final class Runner {
             if (s.equals("stopped") || mine.on()) { end(task, "stopped", "Stopped.", false, true, false); return; }
             if (s.equals("queued") && System.currentTimeMillis() - started > 60000 && !app.requests.agentHere()) {
                 app.requests.stop();
-                end(task, "failed", "Your agent is not connected. Open it, and tell it: \"Work for Sarthi\".", aloud, true, false);
+                end(task, "failed", "Your agent is not connected. Open it, and tell it: \"Work for Zoya\".", aloud, true, false);
                 return;
             }
             Thread.sleep(200);
@@ -290,9 +290,19 @@ final class Runner {
     private String background(String request, boolean own) {
         StringBuilder sb = new StringBuilder("Now: ").append(new java.text.SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", java.util.Locale.ENGLISH).format(new java.util.Date()));
         List<Map<String, Object>> notes = app.store.search(request, 6);
-        for (Map<String, Object> n : notes) {
-            if (Json.str(n, "kind").equals("app")) continue;
+        java.util.Set<Long> told = new java.util.HashSet<>();
+        // She knows the person without being reminded: what fits the request first, then the latest of the rest.
+        List<Map<String, Object>> all = new java.util.ArrayList<>(notes);
+        if (own) all.addAll(app.store.profile(20));
+        String owner = app.store.setting("my_name", "");
+        if (own && !Text.blank(owner)) sb.append("\nThe person's name is ").append(Text.oneLine(owner)).append('.');
+        for (Map<String, Object> n : all) {
+            if (Json.str(n, "kind").equals("app") || !told.add(Json.num(n, "id", 0)) || told.size() > 20) continue;
             sb.append("\nNote: ").append(Json.str(n, "title")).append(": ").append(Text.clip(Text.oneLine(Json.str(n, "body")), 300));
+        }
+        if (own && app.flag("learn", true)) {
+            String habits = app.store.habits(java.time.ZoneId.systemDefault());
+            if (!habits.isEmpty()) sb.append("\nWhat they often ask for:\n").append(habits);
         }
         if (own) {
             long since = Math.max(System.currentTimeMillis() - 24 * 3600000L, Long.parseLong(app.store.setting("fresh_since", "0")));

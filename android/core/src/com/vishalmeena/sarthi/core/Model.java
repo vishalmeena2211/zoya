@@ -118,7 +118,7 @@ public abstract class Model {
                 try {
                     return read(Json.parseObject(r.text()));
                 } catch (Json.ParseException e) {
-                    throw new Problem(service() + " sent an answer Sarthi could not read.", true);
+                    throw new Problem(service() + " sent an answer Zoya could not read.", true);
                 }
             }
             boolean busy = r.status == 429 || r.status == 408 || r.status >= 500;

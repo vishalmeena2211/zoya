@@ -24,7 +24,7 @@ public final class Screen {
     public String appName = "";
     public String title = "";
     public int width, height;
-    /** Set when Android hid the screen from Sarthi. */
+    /** Set when Android hid the screen from Zoya. */
     public boolean hidden;
     public boolean locked;
     public boolean keyboard;

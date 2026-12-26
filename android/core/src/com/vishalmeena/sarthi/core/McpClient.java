@@ -160,7 +160,7 @@ public final class McpClient {
                 if (d.answer != SafetyGate.Answer.ALLOW) return Result.fail(d.why).decided(d.tag());
             }
             Map<String, Object> r = rpc("tools/call", Json.obj("name", own, "arguments", args), 280000);
-            if (Json.str(r, "resultType").equals("input_required")) return Result.fail(McpClient.this.name + " needs an answer that Sarthi cannot give. Use it from a computer for this.");
+            if (Json.str(r, "resultType").equals("input_required")) return Result.fail(McpClient.this.name + " needs an answer that Zoya cannot give. Use it from a computer for this.");
             StringBuilder sb = new StringBuilder();
             Image img = null;
             for (Object o : Json.list(r.get("content"))) {

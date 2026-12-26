@@ -10,14 +10,14 @@ import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * What a paired agent may do. One connection can be the person's main agent: it then does the thinking for
- * Sarthi with no API key, under the same questions the person set for themselves. Every other agent is
+ * Zoya with no API key, under the same questions the person set for themselves. Every other agent is
  * always asked about.
  */
 public final class AgentAccess implements McpServer.Phone {
     /** Tells the app what an agent is doing, for the floating status and the Stop button. */
     public interface Watcher { void agentStep(String agent, String step, boolean working); }
 
-    /** Starts a task with Sarthi's own model. Returns the task number, or throws with the reason. */
+    /** Starts a task with Zoya's own model. Returns the task number, or throws with the reason. */
     public interface Runner { long start(String text, String caller) throws Exception; }
 
     private final Store store;
@@ -158,11 +158,11 @@ public final class AgentAccess implements McpServer.Phone {
 
     @Override public List<Map<String, Object>> resources() {
         List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
-        out.add(Json.obj("uri", "sarthi://notes", "name", "Notes", "description", "Everything Sarthi remembers", "mimeType", "application/json"));
+        out.add(Json.obj("uri", "sarthi://notes", "name", "Notes", "description", "Everything Zoya remembers", "mimeType", "application/json"));
         out.add(Json.obj("uri", "sarthi://tasks", "name", "Recent tasks", "description", "The last 50 tasks", "mimeType", "application/json"));
         for (Map<String, Object> s : store.sites()) {
             String host = Json.str(s, "host");
-            out.add(Json.obj("uri", "sarthi://sites/" + host, "name", host + " API", "description", "OpenAPI 3.1, put together by Sarthi", "mimeType", "application/json"));
+            out.add(Json.obj("uri", "sarthi://sites/" + host, "name", host + " API", "description", "OpenAPI 3.1, put together by Zoya", "mimeType", "application/json"));
         }
         return out;
     }
@@ -180,7 +180,7 @@ public final class AgentAccess implements McpServer.Phone {
     // ---- tools only paired agents have ----
 
     private final Tool waitForRequest = new Tool("wait_for_request", Tool.Scope.ACT, true,
-            "Wait up to 45 seconds for something the person asks in the Sarthi app on their phone, by voice or typing. "
+            "Wait up to 45 seconds for something the person asks in the Zoya app on their phone, by voice or typing. "
                     + "Do what it returns, then call finish_request. If it returns none, call it again.",
             Tool.object(Tool.need())) {
         @Override public Result run(Map<String, Object> args, Context c) throws Exception {
@@ -211,7 +211,7 @@ public final class AgentAccess implements McpServer.Phone {
     };
 
     private final Tool runTask = new Tool("run_task", Tool.Scope.ACT, false,
-            "Hand a whole task to Sarthi's own AI model, in plain words, and get a task number back. Only works when the person has set up a model with a key.",
+            "Hand a whole task to Zoya's own AI model, in plain words, and get a task number back. Only works when the person has set up a model with a key.",
             Tool.object(Tool.need("task"), "task", Tool.text("What to do, with every detail it needs"))) {
         @Override public Result run(Map<String, Object> args, Context c) throws Exception {
             long id = runner.start(Json.str(args, "task"), c.external ? c.caller : "you");

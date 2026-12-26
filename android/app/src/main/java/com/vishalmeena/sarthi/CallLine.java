@@ -23,8 +23,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * The helper that Shizuku starts, in a process of its own with the rights of Android's developer tools. It does one
- * thing: it passes the sound of a call to Sarthi and Sarthi's voice into the call, the way the phone's own call
- * assistants do since Android 13. It keeps nothing, writes nothing down, and listens to nobody but Sarthi.
+ * thing: it passes the sound of a call to Zoya and Zoya's voice into the call, the way the phone's own call
+ * assistants do since Android 13. It keeps nothing, writes nothing down, and listens to nobody but Zoya.
  */
 @SuppressLint({"PrivateApi", "SoonBlockedPrivateApi", "BlockedPrivateApi", "MissingPermission", "NewApi"})
 public final class CallLine extends Binder {

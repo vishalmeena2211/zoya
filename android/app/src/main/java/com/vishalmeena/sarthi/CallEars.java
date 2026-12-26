@@ -58,7 +58,7 @@ final class CallEars {
             while (goOn.getAsBoolean()) {
                 int n = mic.read(part, 0, part.length);
                 if (n < 0) { blocked = true; return QUIET; }
-                // The very end of Sarthi's own voice is still in the room.
+                // The very end of Zoya's own voice is still in the room.
                 if (SystemClock.uptimeMillis() - started < 250) continue;
                 byte[] all = ear.add(part, n);
                 if (all != null) { blocked = false; return all; }

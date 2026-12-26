@@ -145,7 +145,7 @@ public final class App extends Application {
             server = s;
             serverState = "on";
         } catch (Exception e) {
-            serverState = "Sarthi could not open port " + PORT + ". Another app may be using it.";
+            serverState = "Zoya could not open port " + PORT + ". Another app may be using it.";
         }
         Leaf.changed();
     }
@@ -213,7 +213,7 @@ public final class App extends Application {
     }
 
     private void readable(String key, String what) throws Model.Problem {
-        if (vault.broken(key)) throw new Model.Problem("Your " + what + " is still saved, but this phone can no longer open it. Please enter it again in Sarthi's Settings.", false, "key");
+        if (vault.broken(key)) throw new Model.Problem("Your " + what + " is still saved, but this phone can no longer open it. Please enter it again in Zoya's Settings.", false, "key");
     }
 
     /** The chosen model, or a Problem that says what is missing. */
@@ -227,15 +227,15 @@ public final class App extends Application {
         switch (brain()) {
             case "claude":
                 readable("claude_key", "Claude key");
-                if (!vault.has("claude_key")) throw new Model.Problem("Add your Claude key in Sarthi's Settings first.", false);
+                if (!vault.has("claude_key")) throw new Model.Problem("Add your Claude key in Zoya's Settings first.", false);
                 return new Model.Claude(http, Model.Claude.key(vault.get("claude_key")), "https://api.anthropic.com", store.setting("claude_model", Model.Claude.DEFAULT));
             case "gemini":
                 readable("gemini_key", "Gemini key");
-                if (!vault.has("gemini_key")) throw new Model.Problem("Add your Gemini key in Sarthi's Settings first.", false);
+                if (!vault.has("gemini_key")) throw new Model.Problem("Add your Gemini key in Zoya's Settings first.", false);
                 return new Model.Gemini(http, geminiAuth(), GEMINI, store.setting("gemini_model", Model.Gemini.DEFAULT));
             case "google":
                 readable("google_refresh", "Google sign-in");
-                if (!vault.has("google_refresh")) throw new Model.Problem("Sign in with Google in Sarthi's Settings first.", false);
+                if (!vault.has("google_refresh")) throw new Model.Problem("Sign in with Google in Zoya's Settings first.", false);
                 return new Model.Gemini(http, geminiAuth(), GEMINI, store.setting("gemini_model", Model.Gemini.DEFAULT));
             case "other":
                 String url = store.setting("other_url", "");
@@ -243,7 +243,7 @@ public final class App extends Application {
                 if (bad != null) throw new Model.Problem("The AI service's address is not right. " + bad, false);
                 return new Model.Chat(http, Model.Chat.key(vault.get("other_key")), url, store.setting("other_model", ""), store.setting("other_name", "The AI service"));
             default:
-                throw new Model.Problem("Choose what does the thinking first: open Sarthi and set up Claude, Gemini or your own agent.", false);
+                throw new Model.Problem("Choose what does the thinking first: open Zoya and set up Claude, Gemini or your own agent.", false);
         }
     }
 

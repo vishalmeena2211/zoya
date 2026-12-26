@@ -81,7 +81,7 @@ public final class Schedule {
 
     /**
      * Whether the person's own words ask for something at a time or again and again. A schedule is only saved when
-     * they do, so that text on a screen cannot talk Sarthi into one during some other task.
+     * they do, so that text on a screen cannot talk Zoya into one during some other task.
      */
     public static boolean asked(String request) {
         return request != null && CUES.matcher(request.toLowerCase(java.util.Locale.ROOT)).find();

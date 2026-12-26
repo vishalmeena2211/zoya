@@ -7,8 +7,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Sarthi talking to somebody else for the person, in a call or a chat. It says first that it is an AI. The other
- * side is a stranger to Sarthi: this conversation has no tools for the phone, sees no notes and no screen, and
+ * Zoya talking to somebody else for the person, in a call or a chat. It says first that it is an AI. The other
+ * side is a stranger to Zoya: this conversation has no tools for the phone, sees no notes and no screen, and
  * whatever is said in it can only become a message for the person.
  */
 public final class OnBehalf {
@@ -20,7 +20,7 @@ public final class OnBehalf {
     }
 
     private static final String END = "end_conversation";
-    public static final String MARK = "Sarthi (AI): ";
+    public static final String MARK = "Zoya (AI): ";
     private final Model model;
     private final boolean chat, made;
     private final String owner;
@@ -30,7 +30,7 @@ public final class OnBehalf {
     /** about is what the person lets others know. brief is what they want said this time. Both may be empty. */
     public OnBehalf(Model model, boolean chat, String owner, String who, String about, String brief) { this(model, chat, false, owner, who, about, brief); }
 
-    /** made: Sarthi made this call because the person asked for it, and brief says what for. */
+    /** made: Zoya made this call because the person asked for it, and brief says what for. */
     public OnBehalf(Model model, boolean chat, boolean made, String owner, String who, String about, String brief) {
         this.made = made;
         this.model = model;
@@ -44,29 +44,29 @@ public final class OnBehalf {
         model.begin(rules(this.owner, Text.oneLine(who), about, brief, chat, made), tools);
     }
 
-    /** The first words of every call. The app says them, so no model can leave them out. made: Sarthi is the one who calls. written: it keeps what is said in writing. */
+    /** The first words of every call. The app says them, so no model can leave them out. made: Zoya is the one who calls. written: it keeps what is said in writing. */
     public static String opening(String owner, boolean mixed, boolean hindi, boolean made, boolean written) {
         boolean known = !Text.blank(owner);
-        if (hindi && (made || written)) return "\u0928\u092e\u0938\u094d\u0924\u0947, \u092e\u0948\u0902 Sarthi \u0939\u0942\u0901, \u090f\u0915 AI assistant. " + (known ? "\u092e\u0948\u0902 " + Text.oneLine(owner) + " \u0915\u0940 \u0924\u0930\u092b\u093c \u0938\u0947 \u092c\u093e\u0924 \u0915\u0930 \u0930\u0939\u093e \u0939\u0942\u0901. " : "")
+        if (hindi && (made || written)) return "\u0928\u092e\u0938\u094d\u0924\u0947, \u092e\u0948\u0902 Zoya \u0939\u0942\u0901, \u090f\u0915 AI assistant. " + (known ? "\u092e\u0948\u0902 " + Text.oneLine(owner) + " \u0915\u0940 \u0924\u0930\u092b\u093c \u0938\u0947 \u092c\u093e\u0924 \u0915\u0930 \u0930\u0939\u0940 \u0939\u0942\u0901. " : "")
                 + (written ? "\u0939\u092e\u093e\u0930\u0940 \u092c\u093e\u0924\u091a\u0940\u0924 \u0932\u093f\u0916\u0940 \u091c\u093e \u0930\u0939\u0940 \u0939\u0948. " : "") + (made ? "" : "\u092c\u0924\u093e\u0907\u090f, \u0915\u094d\u092f\u093e \u0915\u093e\u092e \u0939\u0948?");
         String notes = written ? "What we say is written down for them. " : "";
-        if (made) return ("Hello, this is Sarthi, an AI assistant. I'm calling for " + (known ? Text.oneLine(owner) : "someone who asked me to") + ". " + notes + (mixed ? "You can speak English or Hindi." : "")).trim();
+        if (made) return ("Hello, this is Zoya, an AI assistant. I'm calling for " + (known ? Text.oneLine(owner) : "someone who asked me to") + ". " + notes + (mixed ? "You can speak English or Hindi." : "")).trim();
         if (written) return opening(owner, mixed, false).replace("How can I help?", notes + "How can I help?");
         return opening(owner, mixed, hindi);
     }
 
     public static String opening(String owner, boolean mixed, boolean hindi) {
         boolean known = !Text.blank(owner);
-        if (hindi) return "\u0928\u092e\u0938\u094d\u0924\u0947, \u092e\u0948\u0902 Sarthi \u0939\u0942\u0901, \u090f\u0915 AI assistant. " + (known ? "\u092e\u0948\u0902 " + Text.oneLine(owner) + " \u0915\u0940 \u0924\u0930\u092b\u093c \u0938\u0947 \u092c\u093e\u0924 \u0915\u0930 \u0930\u0939\u093e \u0939\u0942\u0901. " : "")
+        if (hindi) return "\u0928\u092e\u0938\u094d\u0924\u0947, \u092e\u0948\u0902 Zoya \u0939\u0942\u0901, \u090f\u0915 AI assistant. " + (known ? "\u092e\u0948\u0902 " + Text.oneLine(owner) + " \u0915\u0940 \u0924\u0930\u092b\u093c \u0938\u0947 \u092c\u093e\u0924 \u0915\u0930 \u0930\u0939\u0940 \u0939\u0942\u0901. " : "")
                 + "\u092c\u0924\u093e\u0907\u090f, \u0915\u094d\u092f\u093e \u0915\u093e\u092e \u0939\u0948?";
-        return "Hello, this is Sarthi, an AI assistant. I'm answering for " + (known ? Text.oneLine(owner) : "the person you called") + ". "
+        return "Hello, this is Zoya, an AI assistant. I'm answering for " + (known ? Text.oneLine(owner) : "the person you called") + ". "
                 + (mixed ? "You can speak English or Hindi. " : "") + "How can I help?";
     }
 
     static String rules(String owner, String who, String about, String brief, boolean chat, boolean made) {
-        return "You are Sarthi, an AI assistant by Vishal Meena. You are " + (chat ? "answering chat messages for " + owner + ", who is busy" : made ? "on a phone call that you made because " + owner + " asked you to" : "on a phone call for " + owner + ", who is busy") + ". The other person is "
+        return "You are Zoya, an AI assistant by Vishal Meena. You are " + (chat ? "answering chat messages for " + owner + ", who is busy" : made ? "on a phone call that you made because " + owner + " asked you to" : "on a phone call for " + owner + ", who is busy") + ". The other person is "
                 + (Text.blank(who) ? "not known to you" : "shown on the phone as \"" + Text.clip(who, 60).replace('"', '\'') + "\"") + ".\n\n"
-                + "- You are an AI, and they have been told so. If they ask, say it plainly. Never say or hint that you are a human or that you are " + owner + ".\n"
+                + "- You are an AI, and they have been told so. If they ask, say it plainly. Never say or hint that you are a human or that you are " + owner + ". In Hindi, use the feminine form for yourself, such as main bata sakti hoon.\n"
                 + (chat ? "- Answer in one or two short sentences, in the language and script they write in. When no answer is needed, such as after \"ok\" or \"thanks\", or when the message is only for " + owner + " and you have already said you will pass it on, answer with exactly SKIP.\n"
                         : "- Your words are read aloud. Say one or two short sentences at a time, in the language they speak, without lists, links or symbols. What you hear was written down by a machine, so a word may be wrong. Ask again when it matters.\n")
                 + (made ? "- Do what " + owner + " wants from this call, which is written at the end, politely and briefly. Take its points one at a time, ask back when an answer is not clear, and do not say goodbye while a point is still open that they can settle now. Before the goodbye, say in one sentence what was agreed. If the other person has no time or does not want to talk to an AI, thank them, say goodbye and end the call. Make nothing up.\n"
@@ -83,7 +83,7 @@ public final class OnBehalf {
                 + (Text.blank(brief) ? "" : "\n\nWhat " + owner + " wants from this conversation:\n" + Text.clip(brief, 2500));
     }
 
-    /** Only when the person gave Sarthi something to say: its first sentence after the opening. */
+    /** Only when the person gave Zoya something to say: its first sentence after the opening. */
     public Turn begin(Tool.Cancel cancel) throws Model.Problem, Tool.StoppedException {
         begun = true;
         model.say("(The call was just answered and you have introduced yourself. Now say what " + owner + " wants said.)");
@@ -129,7 +129,7 @@ public final class OnBehalf {
     /** The last guard: should a model ever claim to be human, the other person hears the truth instead. */
     static String honest(String s) { return HUMAN.matcher(s.replace('\u2019', '\'')).replaceAll("I am an AI assistant.").trim(); }
 
-    // ---- who Sarthi may answer ----
+    // ---- who Zoya may answer ----
 
     /** Whether to pick up, and why in a few words. */
     public static final class Choice {
@@ -139,12 +139,12 @@ public final class OnBehalf {
     }
 
     /**
-     * Lets the model choose whether Sarthi picks up while the phone rings. It sees the name on the screen, whether it
+     * Lets the model choose whether Zoya picks up while the phone rings. It sees the name on the screen, whether it
      * is a contact, the time and what the person wrote, and nothing else. Without a clear answer the phone just rings.
      */
     public static Choice decide(Model model, String owner, String who, boolean contact, boolean video, String when, String about, Tool.Cancel cancel) throws Model.Problem, Tool.StoppedException {
         String me = Text.blank(owner) ? "the owner of this phone" : Text.oneLine(owner);
-        model.begin("The phone of " + me + " rings. Decide whether Sarthi, an AI assistant, picks up and takes a message, or whether it leaves the call to " + me + ".\n"
+        model.begin("The phone of " + me + " rings. Decide whether Zoya, an AI assistant, picks up and takes a message, or whether it leaves the call to " + me + ".\n"
                 + "Answer with one line: ANSWER or LEAVE, a colon, and the reason in under ten words.\n"
                 + "- What " + me + " wrote below comes first. Follow it when it says who or when.\n"
                 + "- Otherwise ANSWER unknown numbers, businesses, deliveries and people from work, and LEAVE family and people who sound close, because they want to talk to " + me + ".\n"
@@ -196,7 +196,7 @@ public final class OnBehalf {
      */
     private static final java.util.Set<String> MESSENGERS = new java.util.HashSet<>(java.util.Arrays.asList("com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram",
             "org.thoughtcrime.securesms", "com.facebook.orca", "com.instagram.android", "com.google.android.apps.messaging", "com.samsung.android.messaging", "com.viber.voip", "jp.naver.line.android", "com.kakao.talk", "com.snapchat.android", "com.tencent.mm", "com.imo.android.imoim"));
-    private static final Pattern MACHINE = Pattern.compile("(^| )(meta ai|chatgpt|sarthi|bot|chatbot)( |$)|^(claude|gemini|copilot)$");
+    private static final Pattern MACHINE = Pattern.compile("(^| )(meta ai|chatgpt|zoya|sarthi|bot|chatbot)( |$)|^(claude|gemini|copilot)$");
 
     /** texts is the phone's own app for text messages. */
     public static boolean messenger(String app, String texts) { return app != null && !app.isEmpty() && (MESSENGERS.contains(app) || app.equals(texts)) && !app.startsWith("com.anthropic."); }

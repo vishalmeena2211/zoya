@@ -5,9 +5,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!-- Only for calls the person lets Sarthi answer. -->
+    <!-- Only for calls the person lets Zoya answer. -->
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
-    <!-- Only for calls the person asks Sarthi to make. -->
+    <!-- Only for calls the person asks Zoya to make. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Only when the person has the Shizuku app and wants the sound of a call without the loudspeaker. -->
@@ -57,7 +57,7 @@
             </intent-filter>
         </activity>
 
-        <!-- The sheet that opens from the leaf, and when Sarthi is the phone's assistant. -->
+        <!-- The sheet that opens from the leaf, and when Zoya is the phone's assistant. -->
         <activity android:name=".AskActivity" android:exported="true" android:theme="@style/Sheet" android:taskAffinity=""
             android:excludeFromRecents="true" android:launchMode="singleInstance" android:noHistory="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
@@ -73,7 +73,7 @@
             </intent-filter>
         </activity>
 
-        <!-- No task of its own: when only Sarthi is shared in a call, the face has to be in Sarthi's window. -->
+        <!-- No task of its own: when only Zoya is shared in a call, the face has to be in Zoya's window. -->
         <activity android:name=".FaceActivity" android:exported="false" android:theme="@style/App" android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
 

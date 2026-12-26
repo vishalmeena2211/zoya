@@ -8,7 +8,7 @@ import android.os.Parcel;
 import android.os.RemoteException;
 
 /**
- * The few things Sarthi says to the Shizuku app, which lets an app start a helper with the rights of Android's
+ * The few things Zoya says to the Shizuku app, which lets an app start a helper with the rights of Android's
  * developer tools, after the person has started Shizuku and said yes there. The numbers and names are those of
  * Shizuku-API, Copyright (c) 2021 RikkaW, MIT License. See THIRD_PARTY_NOTICES.txt.
  */
@@ -23,7 +23,7 @@ final class Shizuku {
 
     private Shizuku() {}
 
-    /** Shizuku tells this one whether the person said yes. Sarthi asks for itself when it needs to know. */
+    /** Shizuku tells this one whether the person said yes. Zoya asks for itself when it needs to know. */
     private static final Binder we = new Binder() {
         @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
             if (code < 1 || code > 0xffffff) return super.onTransact(code, data, reply, flags);
@@ -86,7 +86,7 @@ final class Shizuku {
 
     interface Started { void with(IBinder helper); }
 
-    /** Starts the class what as a process of its own, which ends with Sarthi. */
+    /** Starts the class what as a process of its own, which ends with Zoya. */
     static void start(ComponentName what, int version, Started then) throws RemoteException {
         Binder link = new Binder() {
             @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {

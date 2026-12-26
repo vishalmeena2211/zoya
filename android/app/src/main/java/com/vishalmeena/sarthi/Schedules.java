@@ -19,8 +19,8 @@ import java.time.ZoneId;
 import java.util.Map;
 
 /**
- * Starts what the person scheduled. Android wakes Sarthi near the time, and the run starts once the phone is unlocked
- * and Sarthi is free. Until then a notification says that it is ready.
+ * Starts what the person scheduled. Android wakes Zoya near the time, and the run starts once the phone is unlocked
+ * and Zoya is free. Until then a notification says that it is ready.
  */
 final class Schedules {
     private static final String CHANNEL = "schedules";
@@ -69,7 +69,7 @@ final class Schedules {
         wake(app, next);
     }
 
-    /** The phone is on and unlocked, Sarthi can use it, and nothing else is going on. */
+    /** The phone is on and unlocked, Zoya can use it, and nothing else is going on. */
     private static boolean ready(App app) {
         return Hands.on != null && app.getSystemService(PowerManager.class).isInteractive()
                 && !app.getSystemService(KeyguardManager.class).isKeyguardLocked() && !Calls.busy() && !app.runner.busy();
@@ -93,11 +93,11 @@ final class Schedules {
     /** A scheduled run asks the person something, or with empty text no longer does. */
     static void asks(String question) {
         App app = App.the;
-        if (app != null) post(app, QUESTION, "Sarthi asks", question);
+        if (app != null) post(app, QUESTION, "Zoya asks", question);
     }
 
     /** Says that a run waits for the phone, or takes that back. */
-    private static void tell(App app, String request) { post(app, NOTE, "Sarthi is ready", request); }
+    private static void tell(App app, String request) { post(app, NOTE, "Zoya is ready", request); }
 
     /** Empty text takes the notification back. Without the permission nothing is shown. */
     private static void post(App app, int id, String title, String request) {

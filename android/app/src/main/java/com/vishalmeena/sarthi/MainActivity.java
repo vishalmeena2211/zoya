@@ -184,7 +184,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private static final Set<String> SETTINGS = new HashSet<>(Arrays.asList("schedules_paused", "brain", "mode", "ask_send", "ask_call", "ask_delete", "ask_accept", "ask_prompts", "ask_unknown", "ask_every", "touch_lock", "only_app", "always_talk", "talk_with", "voice_style",
+    private static final Set<String> SETTINGS = new HashSet<>(Arrays.asList("schedules_paused", "by_name", "brain", "mode", "ask_send", "ask_call", "ask_delete", "ask_accept", "ask_prompts", "ask_unknown", "ask_every", "touch_lock", "only_app", "always_talk", "talk_with", "voice_style",
             "gemini_voice", "azure_voice", "azure_region", "azure_address", "calls_phone", "calls_net", "calls_video", "chats_on", "calls_who", "calls_list", "calls_after", "calls_direct", "calls_direct_net", "calls_mute", "calls_written", "learn", "my_name", "about_me", "voice_language", "voice_here", "keep_listening", "hands_free", "careful", "claude_model", "gemini_model", "other_name", "other_url", "other_model", "google_client", "google_project", "relay_url", "agreed", "leaf_off", "glass"));
     private static final Set<String> KEYS = new HashSet<>(Arrays.asList("claude_key", "gemini_key", "azure_key", "other_key", "google_secret", "relay_key"));
 
@@ -224,7 +224,7 @@ public final class MainActivity extends Activity {
                 return null;
             }
             case "ask": {
-                if (Hands.on == null) throw new Wrong("Switch on Sarthi in Accessibility first.");
+                if (Hands.on == null) throw new Wrong("Switch on Zoya in Accessibility first.");
                 App.MAIN.post(() -> { moveTaskToBack(true); app.runner.ask(Json.str(a, "text"), false); });
                 return null;
             }
@@ -234,7 +234,7 @@ public final class MainActivity extends Activity {
             case "tasks": return store.history(Json.num(a, "before", 0), 20);
             case "task": return store.task(Json.num(a, "id", 0), Json.num(a, "after", 0), 40);
             case "task_again": {
-                if (Hands.on == null) throw new Wrong("Switch on Sarthi in Accessibility first.");
+                if (Hands.on == null) throw new Wrong("Switch on Zoya in Accessibility first.");
                 Map<String, Object> t = store.task(Json.num(a, "id", 0), 0, 1);
                 if (t == null) throw new Wrong("That task is no longer saved.");
                 String plan = store.plan(Json.num(a, "id", 0));
@@ -244,10 +244,10 @@ public final class MainActivity extends Activity {
             }
             case "problems": return store.problems();
             case "problems_copy": {
-                StringBuilder sb = new StringBuilder("Sarthi " + BuildConfig.VERSION_NAME + ", Android " + Build.VERSION.RELEASE + ", " + Build.MANUFACTURER + " " + Build.MODEL + "\n");
+                StringBuilder sb = new StringBuilder("Zoya " + BuildConfig.VERSION_NAME + ", Android " + Build.VERSION.RELEASE + ", " + Build.MANUFACTURER + " " + Build.MODEL + "\n");
                 java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH);
                 for (Map<String, Object> p : store.problems()) sb.append(f.format(new java.util.Date(Json.num(p, "at", 0)))).append("  ").append(Json.str(p, "kind")).append("  ").append(Json.str(p, "detail")).append('\n');
-                App.MAIN.post(() -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Sarthi", sb.toString())));
+                App.MAIN.post(() -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Zoya", sb.toString())));
                 return null;
             }
             case "problems_delete": store.deleteProblems(); return null;
@@ -266,7 +266,7 @@ public final class MainActivity extends Activity {
             }
             case "note_edit": store.editNote(Json.num(a, "id", 0), Json.str(a, "title"), Json.str(a, "body")); return null;
             case "note_delete": store.deleteNote(Json.num(a, "id", 0)); return null;
-            case "export": save("sarthi-memory.json", "application/json", Json.pretty(store.export())); return null;
+            case "export": save("zoya-memory.json", "application/json", Json.pretty(store.export())); return null;
 
             case "sites": return store.sites();
             case "site": {
@@ -306,7 +306,7 @@ public final class MainActivity extends Activity {
             }
             case "schedule_add": {
                 String r = Json.str(a, "request").trim();
-                if (r.isEmpty()) throw new Wrong("Write what Sarthi should do.");
+                if (r.isEmpty()) throw new Wrong("Write what Zoya should do.");
                 long once = Json.num(a, "once", 0);
                 int days = (int) Json.num(a, "days", 0);
                 if (days == 0 && once <= System.currentTimeMillis()) throw new Wrong("That time has already passed.");
@@ -410,7 +410,7 @@ public final class MainActivity extends Activity {
                 return s;
             }
             case "copy": {
-                ClipData c = ClipData.newPlainText("Sarthi", Json.str(a, "text"));
+                ClipData c = ClipData.newPlainText("Zoya", Json.str(a, "text"));
                 if (Json.bool(a, "secret", false)) {
                     PersistableBundle hidden = new PersistableBundle();
                     hidden.putBoolean(Build.VERSION.SDK_INT >= 33 ? ClipDescription.EXTRA_IS_SENSITIVE : "android.content.extra.IS_SENSITIVE", true);
@@ -421,8 +421,8 @@ public final class MainActivity extends Activity {
             }
             case "licences":
                 try (InputStream in = getAssets().open("licences.txt")) { return new String(Text.readAll(in, 200000), Text.UTF8); }
-            case "say": app.voice.fresh(); app.voice.say(Voice.manner().equals("machine") ? "Sarthi is online. State your command." : "Good evening. Sarthi is ready. What would you like me to do?", null); return null;
-            default: throw new Wrong("Sarthi does not know that.");
+            case "say": app.voice.fresh(); app.voice.say(Voice.manner().equals("machine") ? "Zoya is online. State your command." : "Namaste, I'm Zoya. What can I do for you?", null); return null;
+            default: throw new Wrong("Zoya does not know that.");
         }
     }
 
@@ -489,7 +489,7 @@ public final class MainActivity extends Activity {
     private Map<String, Object> state() {
         App app = App.the;
         Map<String, Object> settings = new LinkedHashMap<>();
-        for (String s : SETTINGS) settings.put(s, app.store.setting(s, s.startsWith("ask_") && !s.equals("ask_every") || s.equals("touch_lock") || s.equals("keep_listening") || s.equals("hands_free") || s.equals("glass") || s.equals("calls_direct") || s.equals("calls_direct_net") || s.equals("calls_written") || s.equals("learn") ? "1" : s.equals("mode") ? "DO" : s.equals("voice_style") ? "butler" : s.equals("calls_who") ? "list" : s.equals("calls_after") ? "15" : ""));
+        for (String s : SETTINGS) settings.put(s, app.store.setting(s, s.startsWith("ask_") && !s.equals("ask_every") || s.equals("touch_lock") || s.equals("keep_listening") || s.equals("by_name") || s.equals("hands_free") || s.equals("glass") || s.equals("calls_direct") || s.equals("calls_direct_net") || s.equals("calls_written") || s.equals("learn") ? "1" : s.equals("mode") ? "DO" : s.equals("voice_style") ? "butler" : s.equals("calls_who") ? "list" : s.equals("calls_after") ? "15" : ""));
         List<Object> keys = new ArrayList<>();
         for (String k : KEYS) if (app.vault.has(k)) keys.add(k);
         if (app.vault.has("google_refresh")) keys.add("google_refresh");
@@ -501,7 +501,7 @@ public final class MainActivity extends Activity {
         Collections.sort(apps, (x, y) -> Json.str(x, "name").compareToIgnoreCase(Json.str(y, "name")));
         String listeners = String.valueOf(Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners"));
         return Json.obj("testing", BuildConfig.TESTING, "glass", Glass.level(MainActivity.this) != Glass.SOLID, "switched_on", secure(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).contains(getPackageName() + "/"),
-                // Android's own floating accessibility button for Sarthi. Touching that one switches Sarthi off.
+                // Android's own floating accessibility button for Zoya. Touching that one switches Zoya off.
                 "shortcut", (secure("accessibility_button_targets") + secure("accessibility_shortcut_target_service")).contains(getPackageName() + "/"),
                 "assistant", assistant(), "battery", getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()), "maker", Build.MANUFACTURER,
                 "mixed", Voice.mixedByDefault(), "broken", new ArrayList<Object>(app.vault.broken()), "going_on", app.runner.goingOnFrom(), "version", BuildConfig.VERSION_NAME, "android", Build.VERSION.SDK_INT, "hands", Hands.on != null,
