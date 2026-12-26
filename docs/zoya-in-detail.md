@@ -43,7 +43,7 @@ Several of these are further along than Zoya. Their names belong to their owners
 
 **Does it understand Hindi?** Yes. You can speak Hindi and English, also mixed.
 
-**Is it always listening?** No. The microphone goes on when you touch the button. While it is on, Zoya acts only on sentences that start with her name, unless you switch that off.
+**Is it always listening?** While the screen is on, yes, unless you switch it off. The wake word is on from the start on phones that support it, once Zoya has accessibility and the microphone. The microphone then stays on, and a small model on the phone listens only for "Zoya". When it hears her name, that sentence goes to the speech service in use (Azure, Gemini or the phone's own) to be turned into words, and Zoya acts on it only if it begins with her name. After her name alone, a touch on the button or a question from her, the next sentence needs no name for about ten seconds. The rest is not kept or sent. With the screen off the microphone is off, except in a call that Zoya is talking in. To stop it, switch off **Wake her by saying "Zoya"** in the app. The microphone then goes on when you touch the button, and for a moment after a spoken answer.
 
 **Why is it not on Google Play?** Google Play does not allow apps that use the accessibility service to plan and carry out actions on their own.
 

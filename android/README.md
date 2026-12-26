@@ -61,7 +61,7 @@ If Google Play Protect says **App blocked to protect your device**: in some coun
 
 ## Privacy
 
-There is no Zoya server and no tracking. What a task needs from the screen goes to the AI service you chose, and what is spoken goes to the speech service in use. Password fields are never read.
+There is no Zoya server and no tracking. What a task needs from the screen goes to the AI service you chose, and what is spoken to Zoya goes to the speech service in use. With the wake word on, the microphone is on while the screen is on. A small model on the phone listens for "Zoya", and only a sentence with her name in it, or one she is waiting for, goes to that service. Password fields are never read.
 
 ## Licences
 

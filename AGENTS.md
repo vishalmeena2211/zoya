@@ -4,7 +4,7 @@ The Android app is in `android/`. Read its guide first. Paths and commands in th
 
 | Folder | What it is | Language | Guide |
 |---|---|---|---|
-| `android/` | The Android app | Java, no libraries | [android/AGENTS.md](android/AGENTS.md) |
+| `android/` | The Android app | Java, one library for the wake word | [android/AGENTS.md](android/AGENTS.md) |
 
 ## Always true
 

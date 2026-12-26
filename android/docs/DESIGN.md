@@ -9,7 +9,7 @@ The button is the main interface. The full window is only for setup, memory, web
 1. Zoya reads the app that is open, so "send hi" with a chat open means that chat.
 2. It thinks, and writes a to-do list. The list shows on the screen and is saved with the task.
 3. It acts at once. Every tap, long press, swipe and typing shows a coral mark. It can also draw with a finger, zoom with two and double-tap.
-4. It ticks off each step, then answers on a card. It answers aloud when you spoke, and listens again by itself, until you say "stop" or "that's all", touch **Mic off**, or stay quiet for five minutes. Touching the button, moving it, closing the card or using the phone leaves the microphone on. A pause does not end your sentence: it waits a moment for more words. If the phone's recogniser stops answering or gives no final words, Zoya takes what it understood so far, tries another way of listening, and says so. It never listens during a phone call or while music plays.
+4. It ticks off each step, then answers on a card. It answers aloud when you spoke. With the wake word on, which is the default, it then waits for "Zoya" whenever the screen is on (see [The wake word](#the-wake-word)). With it off, it listens once more after an answer, and the microphone goes off when nobody speaks to it. A pause does not end your sentence: it waits a moment for more words. If the phone's recogniser stops answering or gives no final words, Zoya takes what it understood so far, tries another way of listening, and says so. Apart from a call that it is talking in itself, it does not listen during calls. Android's recogniser is not started again by itself while music plays, but the wake word still works then.
 
 While it works, a bar shows the step with two buttons. The screen does not answer your touches until you press **Take control**, which pauses it so you can use the phone, and **Hand back** lets it look again and go on. **Stop** ends the task. When it can't tell who or what you mean, it asks with choices, and never guesses who gets a message. You can touch a choice, say it, or type an answer of your own. Its questions before a risky step can be answered the same way. Paying, and what another agent wants to do, always take a touch.
 
@@ -74,7 +74,7 @@ The code is in two layers.
 
 The accessibility service also draws the button, the bar and the marks, so no "draw over other apps" permission is needed, and Android keeps the app alive while the service is on. That is why there is no separate foreground service.
 
-There are no third-party libraries, so there is less to trust and update.
+There is one third-party library, sherpa-onnx, which hears the wake word on the phone. Its Java classes, its native library and its model are in `app/`. `core/` has none. Keeping it to one means less to trust and update.
 
 ## 3. How one task runs
 
@@ -86,7 +86,7 @@ There are no third-party libraries, so there is less to trust and update.
 6. At the Send button the gate stops and shows you the step. You press Allow or Don't.
 7. When it is done, it tells you in one line, aloud if you asked aloud.
 
-These end a task: you press Stop, 60 steps are used, the model fails three times in a row, or the same step repeats without changing the screen.
+These end a task: you press Stop, 100 steps are used, the model fails three times in a row, or the same step repeats without changing the screen.
 
 ## 4. Memory in SQLite
 
@@ -150,7 +150,7 @@ A model on a home computer that speaks the OpenAI format is another way to work 
 
 ## 7. Voice
 
-- **Listening:** Android's speech recogniser, on the phone itself where the phone supports it.
+- **Listening:** with the wake word on, Zoya records the sentence herself, and Azure, Gemini or the phone's recogniser turns it into words. Otherwise Android's speech recogniser listens, on the phone itself where you choose that and the phone supports it.
 - **Talking:** Android text-to-speech, or a Gemini voice if you have a Gemini key.
 - **Siri** exists only on Apple devices, so it cannot be used on Android. Zoya can be set as the phone's assistant instead, so holding the power button or the home gesture opens it.
 

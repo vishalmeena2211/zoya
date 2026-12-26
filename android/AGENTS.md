@@ -41,7 +41,7 @@ Zoya for Android, by Vishal Meena. Read `README.md` for what it is and `docs/DES
 
 ## Rules of the code
 
-- No third-party libraries. `core/` has to compile with `--release 8` and without Android.
+- No third-party libraries beyond sherpa-onnx, which hears the wake word and is only in `app/`. `core/` has none, and has to compile with `--release 8` and without Android.
 - Windows and views are touched on the main thread only (`Leaf.ui`), and slow work runs on `App.WORK`.
 - A new setting goes in the `SETTINGS` list in `MainActivity`, with its default there and in the code that reads it.
 - A new version changes three places: `versionCode` and `versionName` in `app/build.gradle`, and the first lines of `tools/build.sh`.
