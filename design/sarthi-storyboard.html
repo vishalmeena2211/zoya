@@ -681,10 +681,10 @@ const STATES = [
     render: () => page({ title: 'Voice', back: 'settings', body: `${rows(row('volume', `${pin(1, true)}Spoken by`, { v: W.voice, to: 'voice' }), row('globe', 'Language', { v: W.lang }))}
         ${h2('Manner')}<div class="chips"><span class="chip on">Calm</span><span class="chip">Deep</span><span class="chip">Plain</span></div>
         ${rows(row('', 'Say every answer', { tog: false }), row('', 'Listen again after each task', { tog: true }), row('', 'Listen on this phone only', { tog: false }))}`, foot: btn('ghost', 'Hear it', { icon: 'volume' }) })
-      + page({ title: 'Voice', back: 'settings', body: '', over: `<div class="scrimm"></div>` + sheet(`<h3>${pin(2, true)}Spoken by</h3><div class="choices">${choice('This phone')}${choice('Azure', { on: true, v: 'Key saved' })}${choice('Gemini', { v: 'Add a key' })}${choice('Fish Audio', { v: 'Add a key' })}</div>`) })
+      + page({ title: 'Voice', back: 'settings', body: '', over: `<div class="scrimm"></div>` + sheet(`<h3>${pin(2, true)}Spoken by</h3><div class="choices">${choice('This phone')}${choice('Azure', { on: true, v: 'Key saved' })}${choice('Gemini', { v: 'Add a key' })}</div>`) })
       + page({ title: 'Azure', back: 'voice', body: `${field('Azure Speech key', '••••••••••••••••', { dim: true })}${field('Region', esc(W.region))}${field('Voice', esc(W.voiceName))}${field(`${pin(3, true)}Resource address, for listening in calls`, esc(W.address))}`, foot: btn('solid', 'Save and hear it', { to: 'voice' }) }),
     notes: [
-      { h: 'One page for the voice', t: 'Today the voice is spread over five sections of Settings: Its voice, Fish Audio, Azure, a Gemini key, and Listening and speaking. They become one page, with the service behind one row.' },
+      { h: 'One page for the voice', t: 'Today the voice is spread over several sections of Settings: Its voice, Azure, a Gemini key, and Listening and speaking. They become one page, with the service behind one row.' },
       { h: 'Choosing the service', t: 'A sheet lists the four services. One with a saved key can be picked at once. One without opens its own page to add the key.' },
       { h: 'A page for each service', t: 'Azure has four fields. The resource address is only needed for listening in calls. If Azure refuses the key, the phone\u2019s own voice speaks and says why.' },
     ],

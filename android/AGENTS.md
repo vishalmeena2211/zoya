@@ -10,7 +10,7 @@ Sarthi for Android, by Vishal Meena. Read `README.md` for what it is and `docs/D
 |---|---|
 | How a task runs, and what the AI is told | `AgentLoop`, `Tool`, `ToolBox`, `PlanTool`, `AskTool` |
 | When it asks first | `SafetyGate` |
-| Claude, Gemini and other services | `Model`, `GoogleSignIn`, `GeminiVoice`, `FishAudio` |
+| Claude, Gemini and other services | `Model`, `GoogleSignIn`, `GeminiVoice`, `AzureVoice` |
 | Commands that need no AI, in English and Hindi | `Instant` |
 | MCP, both ways | `McpServer`, `McpClient`, `AgentAccess`, `Relay` |
 | Memory and the database | `Store`, `MemoryTools`, `Db` |

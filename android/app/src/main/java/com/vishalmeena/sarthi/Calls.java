@@ -93,18 +93,27 @@ final class Calls {
         try { r = ring(c, s); } catch (RuntimeException e) { return; } // another app's notification can hold anything
         if (r == null) { gone(s); return; }
         boolean fresh = ringing == null || !ringing.key.equals(r.key);
+        // Many phones announce a call by its number and put in the contact's name a moment later. Then it is looked at again.
+        boolean named = !fresh && !r.who.equals(ringing.who);
         ringing = r;
         lastRing = System.currentTimeMillis();
         lastApp = r.app;
         lastWho = r.who;
         lastPhone = r.phone;
-        if (busy || !fresh || r.key.equals(left)) return;
+        if (busy || !fresh && !named || r.key.equals(left)) return;
         App app = App.the;
         if (!app.flag(r.video ? "calls_video" : r.phone ? "calls_phone" : "calls_net", false) || Hands.on == null) return;
         if (!app.rules.onlyApp.isEmpty() && !app.rules.onlyApp.equals(r.app)) return;
         App.WORK.execute(() -> {
             boolean chooses = app.store.setting("calls_who", "list").equals("ai");
-            if (!chooses && !allowed(r.who)) return;
+            if (chooses && !fresh) return; // it has been asked about this call already
+            if (!chooses && !allowed(r.who)) {
+                // Nobody chosen yet is easily missed, and the phone would just ring on. A caller who is not on a list is left in peace.
+                if (fresh && app.store.setting("calls_who", "list").equals("list") && Text.blank(app.store.setting("calls_list", ""))) {
+                    Leaf.note("Sarthi left this call to you. Choose whose calls it takes in Settings, Calls and chats.");
+                }
+                return;
+            }
             String bad = notReady();
             if (bad != null) { Leaf.note(bad); return; }
             if (chooses && !chosen(r)) return;
@@ -123,7 +132,21 @@ final class Calls {
     }
 
     static boolean allowed(String who) {
-        return OnBehalf.allowed(App.the.store.setting("calls_who", "list"), App.the.store.setting("calls_list", ""), who, contact(who));
+        String mode = App.the.store.setting("calls_who", "list"), list = App.the.store.setting("calls_list", "");
+        return OnBehalf.allowed(mode, list, who, contact(who)) || mode.equals("list") && listedByNumber(list, who);
+    }
+
+    /** The phone shows a saved caller by name, also when the person put the number on the list. */
+    private static boolean listedByNumber(String list, String who) {
+        if (Text.blank(who) || OnBehalf.isNumber(who) || !may(Manifest.permission.READ_CONTACTS)) return false;
+        for (String s : list.split("[,;\\n]")) {
+            if (!OnBehalf.isNumber(s.trim())) continue;
+            Uri where = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(s.trim()));
+            try (Cursor q = App.the.getContentResolver().query(where, new String[] {ContactsContract.PhoneLookup.DISPLAY_NAME}, null, null, null)) {
+                while (q != null && q.moveToNext()) if (who.trim().equalsIgnoreCase(String.valueOf(q.getString(0)).trim())) return true;
+            } catch (RuntimeException e) { /* a number that cannot be looked up is not on the list */ }
+        }
+        return false;
     }
 
     /** Sarthi decides for itself whether it takes this call. When it cannot, the phone just rings. */
@@ -145,7 +168,7 @@ final class Calls {
         App app = App.the;
         if (Hands.on == null) return "Switch on Sarthi in Accessibility first.";
         if (!may(Manifest.permission.RECORD_AUDIO)) return "Sarthi needs the microphone to talk in a call.";
-        if (CallEars.with().isEmpty()) return "On this Android version Sarthi needs a Fish Audio or Gemini key to understand a caller.";
+        if (CallEars.with().isEmpty()) return "On this Android version Sarthi needs an Azure or Gemini key to understand a caller. For Azure, fill in the resource address too.";
         try { app.model(); } catch (Model.Problem e) { return e.getMessage(); }
         return null;
     }
@@ -204,11 +227,13 @@ final class Calls {
         try {
             long end = r.since + 1000L * Math.max(3, Math.min(40, number("calls_after", 15)));
             boolean[] now = {false};
-            String name = r.who.isEmpty() ? "Someone" : r.who;
-            while (ringing != null && r.key.equals(ringing.key) && !busy && !r.key.equals(left)) {
+            while (!busy && !r.key.equals(left)) {
+                Ring latest = ringing; // the same call, by now perhaps with the caller's name
+                if (latest == null || !r.key.equals(latest.key)) return;
+                String name = latest.who.isEmpty() ? "Someone" : latest.who;
                 if (inCall()) return; // the person took it, or is in another call
                 long rest = end - SystemClock.uptimeMillis();
-                if (rest <= 0 || now[0]) { App.WORK.execute(() -> talk(r, "")); return; }
+                if (rest <= 0 || now[0]) { App.WORK.execute(() -> talk(latest, "")); return; }
                 Leaf.call(name + " is calling", "Sarthi answers in " + (rest / 1000 + 1) + " s", "Leave it", () -> left = r.key, "Answer now", () -> now[0] = true);
                 SystemClock.sleep(200);
             }

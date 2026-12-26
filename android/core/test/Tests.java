@@ -643,17 +643,6 @@ public class Tests {
         ph.app = "shop"; ph.chat = ""; use(b, acting, "look"); x = use(b, acting, "tap", "element", 3, "effect", "none");
         ok("it never pays, even with a yes", x.error && ph.bought.isEmpty());
     }
-    static void fish() throws Exception {
-        Script http = new Script(); byte[] wav = Ear.wav(tone(4800, 9000), 24000);
-        http.answers.add(new Http.Response(402, new HashMap<>(), new byte[0])); http.answers.add(new Http.Response(200, new HashMap<>(), wav)); http.answers.add(new Http.Response(200, new HashMap<>(), wav)); http.answers.add(new Http.Response(401, new HashMap<>(), new byte[0]));
-        GeminiVoice.Sound s = FishAudio.speak(http, "K", FishAudio.BASE, "", "plain", true, "Done."); ok("Fish Audio's sound loses its WAV head", s.pcm.length == 9600 && s.rate == 24000);
-        ok("without credit it takes the free model", http.asked.get(0).headers.get("model").equals("s3-pro") && http.asked.get(1).headers.get("model").equals("s3-pro-free")); ok("the key goes in the header only", http.asked.get(0).headers.get("Authorization").equals("Bearer K") && !http.asked.get(0).url.contains("K") && http.body(0).get("reference_id") == null);
-        GeminiVoice.Sound m = FishAudio.speak(http, "K", FishAudio.BASE, " abc ", "machine", true, "Done [x]"); ok("a voice ID and the machine style", "abc".equals(http.body(2).get("reference_id")) && Json.str(http.body(2), "text").startsWith("[deep") && Json.str(http.body(2), "text").endsWith("Done (x)") && m.rate < s.rate);
-        String why = ""; try { FishAudio.speak(http, "K", FishAudio.BASE, "", "butler", false, "x"); } catch (FishAudio.Refused e) { why = e.plain(); } has("a wrong key is said plainly", why, "did not accept the key");
-        http.then(200, Json.obj("text", " Kal  milte hain ")); is("Fish Audio writes down speech", "Kal milte hain", FishAudio.hear(http, "K", FishAudio.BASE, wav));
-        String form = new String(http.asked.get(4).body, java.nio.charset.StandardCharsets.ISO_8859_1); ok("the form holds the sound", form.contains("name=\"audio\"; filename=\"said.wav\"") && form.contains("RIFF") && form.trim().endsWith("--") && http.asked.get(4).headers.get("Content-Type").startsWith("multipart/form-data; boundary="));
-        http.then(200, says("gemini", "Hello there")).then(200, says("gemini", "-")); is("Gemini writes down speech", "Hello there", GeminiVoice.hear(http, Model.Gemini.key("K"), "https://g", "gemini-3.8-flash", wav)); is("no speech is nothing", "", GeminiVoice.hear(http, Model.Gemini.key("K"), "https://g", "gemini-3.8-flash", wav));
-    }
     static byte[] tone(int samples, int loud) { byte[] b = new byte[samples * 2]; for (int i = 0; i < samples; i++) { int v = (int) (loud * Math.sin(i / 7.0)); b[i * 2] = (byte) v; b[i * 2 + 1] = (byte) (v >> 8); } return b; }
     static byte[] feed(Ear e, byte[] b) { byte[] out = null; for (int i = 0; i < b.length; i += 700) { byte[] p = Arrays.copyOfRange(b, i, Math.min(b.length, i + 700)); byte[] d = e.add(p, p.length); if (d != null) out = d; } return out; }
 
@@ -952,7 +941,7 @@ public class Tests {
     public static void main(String[] a) throws Exception {
         Model.firstWait = 5;
         LinkedHashMap<String, Group> all = new LinkedHashMap<>();
-        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("fish", Tests::fish); all.put("schedule", Tests::schedule); all.put("scheduleTools", Tests::scheduleTools); all.put("azure", Tests::azure); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
+        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("schedule", Tests::schedule); all.put("scheduleTools", Tests::scheduleTools); all.put("azure", Tests::azure); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
         for (Map.Entry<String, Group> g : all.entrySet()) {
             if (a.length > 0 && !Arrays.asList(a).contains(g.getKey())) continue;
             int before = passed, bad = failed.size();

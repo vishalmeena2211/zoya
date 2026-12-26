@@ -185,8 +185,8 @@ public final class MainActivity extends Activity {
     }
 
     private static final Set<String> SETTINGS = new HashSet<>(Arrays.asList("schedules_paused", "brain", "mode", "ask_send", "ask_call", "ask_delete", "ask_accept", "ask_prompts", "ask_unknown", "ask_every", "touch_lock", "only_app", "always_talk", "talk_with", "voice_style",
-            "gemini_voice", "fish_voice", "azure_voice", "azure_region", "azure_address", "calls_phone", "calls_net", "calls_video", "chats_on", "calls_who", "calls_list", "calls_after", "calls_direct", "calls_direct_net", "calls_mute", "calls_written", "learn", "my_name", "about_me", "voice_language", "voice_here", "keep_listening", "hands_free", "careful", "claude_model", "gemini_model", "other_name", "other_url", "other_model", "google_client", "google_project", "relay_url", "agreed", "leaf_off", "glass"));
-    private static final Set<String> KEYS = new HashSet<>(Arrays.asList("claude_key", "gemini_key", "fish_key", "azure_key", "other_key", "google_secret", "relay_key"));
+            "gemini_voice", "azure_voice", "azure_region", "azure_address", "calls_phone", "calls_net", "calls_video", "chats_on", "calls_who", "calls_list", "calls_after", "calls_direct", "calls_direct_net", "calls_mute", "calls_written", "learn", "my_name", "about_me", "voice_language", "voice_here", "keep_listening", "hands_free", "careful", "claude_model", "gemini_model", "other_name", "other_url", "other_model", "google_client", "google_project", "relay_url", "agreed", "leaf_off", "glass"));
+    private static final Set<String> KEYS = new HashSet<>(Arrays.asList("claude_key", "gemini_key", "azure_key", "other_key", "google_secret", "relay_key"));
 
     private boolean may(String permission) { return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED; }
 
@@ -388,7 +388,6 @@ public final class MainActivity extends Activity {
                         case "appinfo": appInfo(); break;
                         case "autostart": autostart(); break;
                         case "claude": go(web("https://platform.claude.com/settings/keys")); break;
-                        case "fish": go(web("https://fish.audio/")); break;
                         case "azure": go(web("https://portal.azure.com/")); break;
                         case "shizuku": {
                             Intent open = getPackageManager().getLaunchIntentForPackage(Shizuku.APP);

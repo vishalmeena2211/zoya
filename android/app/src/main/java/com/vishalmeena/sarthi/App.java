@@ -64,6 +64,7 @@ public final class App extends Application {
         Calls.watch(this);
         WORK.execute(() -> {
             store.closeLeftovers();
+            if (vault.has("fish_key")) vault.put("fish_key", ""); // an earlier version could keep a key that nothing uses now
             Schedules.check();
             connectRemotes();
             if (flag("mcp_on", false)) startServer();
