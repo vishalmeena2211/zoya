@@ -504,6 +504,7 @@ public class Tests {
         ok("a chosen voice wins", new String(http.asked.get(2).body, Text.UTF8).contains("name='en-IN-NeerjaNeural'"));
         is("Hindi in English letters gets the Hindi voice", AzureVoice.HINDI, AzureVoice.voiceFor("not a voice", "Maine Priya ko message bhej diya hai."));
         String why = ""; try { AzureVoice.speak(http, "K", "centralindia", "", "butler", "x"); } catch (AzureVoice.Refused e) { why = e.plain(); } has("a wrong key is said plainly", why, "did not accept the key");
+        Script none = new Script(); none.answers.add(new Http.Response(503, new HashMap<>(), new byte[0])); why = ""; try { AzureVoice.speak(none, "K", "southindia", "", "butler", "x"); } catch (AzureVoice.Refused e) { why = e.plain(); } has("a region without speech is named", why, "centralindia");
         int before = http.asked.size(); boolean stopped = false;
         for (String bad : new String[] {"", "evil.example/x", "central india", "a.b", "Centralindia"}) try { AzureVoice.speak(http, "K", bad, "", "plain", "x"); stopped = false; break; } catch (IOException e) { stopped = true; }
         ok("a region that is not a region sends nothing", stopped && http.asked.size() == before);

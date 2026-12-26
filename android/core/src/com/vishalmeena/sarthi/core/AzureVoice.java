@@ -20,6 +20,8 @@ public final class AzureVoice {
         public String plain() {
             return status == 401 || status == 403 ? "Azure did not accept the key. Check the key and the region."
                     : status == 429 ? "Your Azure account has reached its limit for now."
+                    // Azure answers this way for a region that has no speech service at all, such as southindia.
+                    : status == 503 ? "Azure has no speech service in that region right now. In India, use a Speech resource in centralindia."
                     : status == 400 || status == 404 ? "Azure does not know that voice." : "Azure did not answer.";
         }
     }
