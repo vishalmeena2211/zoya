@@ -15,4 +15,4 @@ The Android app is in `android/`. Read its guide first. Paths and commands in th
 5. **One colour:** Zoya coral `#FF9E7A` with plum `#4A1B3D`, with neutrals.
 6. **Say what you ran.** Name the systems you built and tested on, and what you did not try.
 
-Update the platform table in `README.md` when the state of a platform changes.
+Update the version badge and the known problems in `README.md` when they change.
