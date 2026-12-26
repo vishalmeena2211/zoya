@@ -385,6 +385,8 @@ public final class MainActivity extends Activity {
                         case "assistant": go(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); break;
                         case "defaults": go(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); break;
                         case "battery": battery(); break;
+                        case "appinfo": appInfo(); break;
+                        case "autostart": autostart(); break;
                         case "claude": go(web("https://platform.claude.com/settings/keys")); break;
                         case "fish": go(web("https://fish.audio/")); break;
                         case "azure": go(web("https://portal.azure.com/")); break;
@@ -428,6 +430,41 @@ public final class MainActivity extends Activity {
     private static Intent web(String url) { return new Intent(Intent.ACTION_VIEW, Uri.parse(url)); }
 
     @SuppressLint("BatteryLife") // It has to answer its button at any time, so this is what the exception is for.
+    private void appInfo() { go(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))); }
+
+    /**
+     * Each maker keeps its own list of apps that may start by themselves, on a screen that Android has no name for.
+     * These are the names their phones have used. A phone that has none of them shows this app's own page instead.
+     */
+    private static final String[][] AUTOSTART = {
+        {"xiaomi|redmi|poco", "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+        {"oppo|realme", "com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+        {"oppo|realme", "com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+        {"oppo|realme", "com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+        {"oneplus", "com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"},
+        {"vivo|iqoo", "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+        {"vivo|iqoo", "com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+        {"samsung", "com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"},
+        {"samsung", "com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"},
+        {"huawei", "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+        {"huawei", "com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+        {"honor", "com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+    };
+
+    private void autostart() {
+        String maker = String.valueOf(Build.MANUFACTURER).toLowerCase(java.util.Locale.ROOT);
+        for (String[] a : AUTOSTART) {
+            if (!maker.matches(".*(" + a[0] + ").*")) continue;
+            try {
+                startActivity(new Intent().setClassName(a[1], a[2]));
+                return;
+            } catch (ActivityNotFoundException | SecurityException e) {
+                // This phone names it differently or keeps it to itself. Try the next.
+            }
+        }
+        appInfo();
+    }
+
     private void battery() {
         boolean already = getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
         go(already ? new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) : new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.fromParts("package", getPackageName(), null)));
