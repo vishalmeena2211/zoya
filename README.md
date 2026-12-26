@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/sarthi-logo-dark.svg">
-    <img src="docs/brand/sarthi-logo-light.svg" alt="Zoya, AI voice assistant and phone agent for Android, by Vishal Meena" width="380">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/zoya-logo-dark.svg">
+    <img src="docs/brand/zoya-logo-light.svg" alt="Zoya, AI voice assistant and phone agent for Android, by Vishal Meena" width="380">
   </picture>
 </p>
 

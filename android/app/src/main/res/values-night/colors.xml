@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#17110C</color>
-    <color name="surface">#221912</color>
-    <color name="sunken">#1B140E</color>
-    <color name="ink">#FBF3E6</color>
-    <color name="ink2">#CDBBA6</color>
+    <color name="bg">#180A14</color>
+    <color name="surface">#25121F</color>
+    <color name="sunken">#1D0D18</color>
+    <color name="ink">#FFF0EA</color>
+    <color name="ink2">#D3B6C4</color>
     <!-- Small text on see-through surfaces, where more contrast is needed. -->
-    <color name="glass_ink2">#DCCBB7</color>
-    <color name="line">#3A2C1F</color>
-    <color name="brand">#F2932E</color>
-    <color name="brand_soft">#3B2A17</color>
-    <color name="action">#BDB8F6</color>
-    <color name="action_text">#17143F</color>
+    <color name="glass_ink2">#DEC4D0</color>
+    <color name="line">#3E2334</color>
+    <color name="brand">#FF9E7A</color>
+    <color name="brand_soft">#43203A</color>
+    <color name="action">#FF9E7A</color>
+    <color name="action_text">#2B0F23</color>
 </resources>

@@ -17,7 +17,7 @@ public final class Face {
         void oval(int color, double x, double y, double rx, double ry);
     }
 
-    private static final int GREEN = 0xffe07a12, DEEP = 0xff9c4f00, SHINE = 0x40ffffff, WHITE = 0xffffffff, INK = 0xff0a2922, SOFT = 0x33019961;
+    private static final int CORAL = 0xffff9e7a, DEEP = 0xffd9663f, SHINE = 0x40ffffff, WHITE = 0xffffffff, INK = 0xff2b0f23, SOFT = 0x33ff9e7a;
 
     // Where everything is now. Each number runs after its goal, so nothing jumps.
     private double open = 1, lookX, lookY, brow, mouth, smile = 0.6, tilt, nod, hand, wave, swell;
@@ -80,7 +80,7 @@ public final class Face {
         p.push(0, 100, tilt, 1);
         p.push(0, -100 + nod * 9, 0, 1 + swell);
         // The drop, with its tip leaning like the leaf of the logo.
-        p.fill(GREEN, 14, -122, 26, -104, 92, -62, 92, 6, 92, 62, 52, 98, 0, 98, -52, 98, -92, 62, -92, 6, -92, -46, -44, -70, -20, -92, -8, -103, 2, -116, 14, -122);
+        p.fill(CORAL, 14, -122, 26, -104, 92, -62, 92, 6, 92, 62, 52, 98, 0, 98, -52, 98, -92, 62, -92, 6, -92, -46, -44, -70, -20, -92, -8, -103, 2, -116, 14, -122);
         p.fill(SHINE, -70, -14, -62, -44, -38, -58, -24, -70, -34, -48, -54, -36, -58, -10, -59, 2, -72, 2, -70, -14);
         double down = nod * 5;
         for (int side = -1; side <= 1; side += 2) {

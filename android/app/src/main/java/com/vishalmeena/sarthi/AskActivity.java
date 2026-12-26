@@ -83,7 +83,7 @@ public final class AskActivity extends Activity {
         return true;
     }
 
-    @Override protected void onResume() { super.onResume(); front = this; }
+    @Override protected void onResume() { super.onResume(); front = this; Leaf.aside(true); }
 
     /** Closed without an answer: the question comes back. */
     private void unanswered() {
@@ -179,6 +179,7 @@ public final class AskActivity extends Activity {
         LinearLayout.LayoutParams m = new LinearLayout.LayoutParams(px(52), px(52));
         m.leftMargin = px(8);
         row.addView(talk, m);
+        if (!App.the.voice.canHear()) talk.setVisibility(View.GONE);
         sheet.addView(row);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, px(52));
         p.topMargin = px(12);
@@ -187,6 +188,11 @@ public final class AskActivity extends Activity {
         FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         back.addView(sheet, at);
         setContentView(back);
+        if (Glass.moves()) {
+            sheet.setTranslationY(px(90));
+            sheet.setAlpha(0);
+            sheet.animate().translationY(0).alpha(1).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator(2));
+        }
         getWindow().setDecorFitsSystemWindows(false);
         back.setOnApplyWindowInsetsListener((v, in) -> {
             android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
@@ -350,6 +356,7 @@ public final class AskActivity extends Activity {
 
     @Override protected void onPause() {
         super.onPause();
+        Leaf.aside(false);
         if (listening) stopListening();
         if (front == this) front = null;
         if (isFinishing()) unanswered();

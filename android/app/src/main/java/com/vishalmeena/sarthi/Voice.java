@@ -76,6 +76,9 @@ final class Voice {
      */
     private int way = -1, wordless;
 
+    /** Whether this phone can turn speech into words at all. */
+    boolean canHear() { return SpeechRecognizer.isRecognitionAvailable(context) || mayHere(); }
+
     private boolean mayHere() { return Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context); }
 
     private void round(boolean got) {
@@ -91,8 +94,8 @@ final class Voice {
     private void start(Context from, Heard heard, boolean firstTry) {
         stopListening();
         if (way < 0) try { way = Integer.parseInt(App.the.store.setting("hear_way", "0")); } catch (NumberFormatException e) { way = 0; }
-        boolean here = mayHere() && (way == 2 || App.the.flag("voice_here", false));
-        if (!here && !SpeechRecognizer.isRecognitionAvailable(context)) { heard.failed("This phone has no speech recognition. You can type instead.", Heard.TROUBLE); return; }
+        boolean here = mayHere() && (way == 2 || App.the.flag("voice_here", false) || !SpeechRecognizer.isRecognitionAvailable(context));
+        if (!here && !SpeechRecognizer.isRecognitionAvailable(context)) { heard.failed("This phone can\u2019t turn speech into words. Type to me instead.", Heard.TROUBLE); return; }
         final SpeechRecognizer mine = here ? SpeechRecognizer.createOnDeviceSpeechRecognizer(from) : SpeechRecognizer.createSpeechRecognizer(from);
         ears = mine;
         mine.setRecognitionListener(new RecognitionListener() {
@@ -297,6 +300,7 @@ final class Voice {
         loudness = null;
         after = then;
         talking = true;
+        Leaf.talks();
         String with = with();
         if (with.equals("phone") || System.currentTimeMillis() < again) { App.MAIN.post(() -> phoneVoice(text, mine)); return; }
         App.WORK.execute(() -> {

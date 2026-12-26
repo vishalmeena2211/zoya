@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first moment of the app: her Z draws itself on plum. -->
+    <style name="Start" parent="App">
+        <item name="android:windowSplashScreenBackground">@color/icon_back</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/start</item>
+        <item name="android:windowSplashScreenAnimationDuration">700</item>
+    </style>
+</resources>

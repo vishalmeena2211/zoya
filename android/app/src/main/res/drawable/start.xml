@@ -1,0 +1,4 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/start_z">
+    <target android:name="z" android:animation="@animator/start_draw" />
+    <target android:name="all" android:animation="@animator/start_settle" />
+</animated-vector>

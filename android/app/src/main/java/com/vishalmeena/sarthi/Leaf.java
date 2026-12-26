@@ -9,6 +9,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.Rect;
@@ -107,7 +108,8 @@ final class Leaf {
     }
 
     private static int px(float v) { return Math.round(v * dp); }
-    private static int color(int id) { return context.getColor(id); }
+    /** From the app and not the service, which can keep the old colours when the phone goes from light to dark. */
+    private static int color(int id) { return App.the.getColor(id); }
 
     /** The tab on the screen edge. The window is a little wider than what is drawn, so a finger finds it. */
     private static int tabW() { return px(26); }
@@ -143,8 +145,27 @@ final class Leaf {
         if (!Glass.moves()) return;
         View f = frame(v);
         f.setAlpha(0);
-        if (!still) { v.setScaleX(0.94f); v.setScaleY(0.94f); v.animate().scaleX(1).scaleY(1).setDuration(320).setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)); }
+        if (!still) {
+            v.setScaleX(0.96f);
+            v.setScaleY(0.96f);
+            v.setTranslationY(px(18));
+            v.animate().scaleX(1).scaleY(1).translationY(0).setDuration(340).setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.9f, 0.25f, 1.08f));
+        }
         f.animate().alpha(1).setDuration(still ? 120 : 160);
+    }
+
+    /** Fades out and is gone. Until then no touch lands on it. */
+    private static void leave(View v) {
+        if (v == null) return;
+        View f = frame(v);
+        if (!Glass.moves() || !f.isAttachedToWindow() || !(f.getLayoutParams() instanceof WindowManager.LayoutParams)) { drop(v); return; }
+        WindowManager.LayoutParams p = (WindowManager.LayoutParams) f.getLayoutParams();
+        p.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        move(v, p);
+        v.animate().translationY(px(14)).setDuration(150);
+        f.animate().alpha(0).setDuration(150).withEndAction(() -> drop(v));
+        // The animation ends early when the window is hidden, and the card must be gone all the same.
+        App.MAIN.postDelayed(() -> drop(v), 260);
     }
 
     private static void move(View v, WindowManager.LayoutParams p) {
@@ -222,6 +243,9 @@ final class Leaf {
         questionHear = null;
         questionLine = null;
     }
+
+    /** While the ask sheet is in front, the tab would only lie over its buttons. */
+    static void aside(boolean yes) { ui(() -> { if (leaf != null) leaf.setVisibility(yes ? View.GONE : View.VISIBLE); }); }
 
     static void visible(boolean on) { ui(() -> { if (on) addButton(); else { drop(leaf); leaf = null; } }); }
 
@@ -458,7 +482,7 @@ final class Leaf {
                         }
                         else if (working) App.the.runner.hold(!held);
                         else if (Calls.touched()) { /* the card of the call is there now */ }
-                        else if (listening) { hidden = small = false; quietSince = SystemClock.uptimeMillis(); drawCard(0); }
+                        else if (listening) { hidden = small = false; quietSince = SystemClock.uptimeMillis(); awakeUntil = quietSince + AWAKE; drawCard(0); }
                         else if (App.the.voice.talking() && talking) { App.the.voice.quiet(); hidden = false; hear(true); }
                         else if (handsFree()) hear(false);
                         else type();
@@ -584,9 +608,17 @@ final class Leaf {
         String count = steps.isEmpty() ? "" : done >= steps.size() ? "Finishing" : "Step " + (done + 1) + " of " + steps.size();
         boolean fix = !spoken.isEmpty() && done == 0 && !held;
         caption.setText(fix ? "Heard: " + spoken + ". Touch to fix" : count.isEmpty() ? by : agent.isEmpty() ? count : by + ", " + count.toLowerCase(java.util.Locale.ENGLISH));
-        stepNow.setText(veiled ? "Unlock the phone to go on" : held ? "You have the phone" : nudged + 2000 > SystemClock.uptimeMillis() ? "Touch Take control first" : now.isEmpty() ? "Starting" : now);
-        stepNow.setAlpha(thinking && !held ? 0.65f : 1f);
+        String step = veiled ? "Unlock the phone to go on" : held ? "You have the phone" : nudged + 2000 > SystemClock.uptimeMillis() ? "Touch Take control first" : now.isEmpty() ? "Starting" : now;
+        float shown1 = thinking && !held ? 0.65f : 1f;
+        if (!step.contentEquals(stepNow.getText()) && !fresh && Glass.moves()) {
+            stepNow.animate().cancel();
+            stepNow.setAlpha(0);
+            stepNow.setTranslationY(px(5));
+            stepNow.animate().alpha(shown1).translationY(0).setDuration(200);
+        } else stepNow.setAlpha(shown1);
+        stepNow.setText(step);
         control.setText(held ? "Hand back" : "Take control");
+        talks();
 
         List<String> shown = held || veiled ? Collections.emptyList() : steps;
         if (shown.isEmpty()) { drop(plan); plan = null; } else fillPlan(shown);
@@ -601,10 +633,7 @@ final class Leaf {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackground(shape(color(R.color.capsule), 22, 0));
         bar.setPadding(px(10), px(6), px(6), px(6));
-        android.widget.ImageView wheel = new android.widget.ImageView(context);
-        wheel.setImageDrawable(context.getDrawable(R.drawable.mark));
-        wheel.setBackground(shape(color(R.color.brand), 14, 0));
-        wheel.setPadding(px(6), px(6), px(6), px(6));
+        View wheel = barMark = new Mark.Badge(context, color(R.color.brand), color(R.color.tab_ink));
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(px(28), px(28));
         wp.rightMargin = px(10);
         bar.addView(wheel, wp);
@@ -771,14 +800,92 @@ final class Leaf {
         b.setMinHeight(px(46));
         b.setMinimumHeight(px(46));
         b.setPadding(px(12), 0, px(12), 0);
+        springy(b);
         return b;
+    }
+
+    /** Gives way a little under the finger. */
+    private static void springy(View b) {
+        if (!Glass.moves()) return;
+        android.animation.StateListAnimator a = new android.animation.StateListAnimator();
+        a.addState(new int[] {android.R.attr.state_pressed}, scale(0.95f, 90));
+        a.addState(new int[0], scale(1f, 220));
+        b.setStateListAnimator(a);
+    }
+
+    private static android.animation.Animator scale(float to, int ms) {
+        android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofPropertyValuesHolder((Object) null,
+                android.animation.PropertyValuesHolder.ofFloat("scaleX", to), android.animation.PropertyValuesHolder.ofFloat("scaleY", to));
+        a.setDuration(ms);
+        a.setInterpolator(new android.view.animation.DecelerateInterpolator(2));
+        return a;
     }
 
     private static LinearLayout panel() {
         LinearLayout l = new LinearLayout(context);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackground(new Glass(context, px(26), false));
+        l.setBackground(new Glass(App.the, px(26), false));
         l.setPadding(px(16), px(14), px(16), px(14));
+        return l;
+    }
+
+    /** Her mark, what she is doing, and a cross. close null leaves the cross out. */
+    private static View head(String state, Runnable close) {
+        LinearLayout h = new LinearLayout(context);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        View badge = cardMark = new Mark.Badge(context, color(R.color.brand), color(R.color.tab_ink));
+        h.addView(badge, new LinearLayout.LayoutParams(px(24), px(24)));
+        TextView t = text(state, 14, color(R.color.glass_ink2), true);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+        p.leftMargin = px(10);
+        h.addView(t, p);
+        if (close != null) {
+            h.addView(round(R.drawable.ic_close, 0, false, color(R.color.glass_ink2), "Close", close), new LinearLayout.LayoutParams(px(40), px(40)));
+            h.setPadding(0, 0, 0, 0);
+            h.setMinimumHeight(px(40));
+        }
+        return h;
+    }
+
+    /** A round button with a picture. back 0 leaves it without a surface. */
+    private static View round(int picture, int back, boolean on, int ink, String says, Runnable act) {
+        android.widget.ImageView b = on ? new Mark.Mic(context, back) : new android.widget.ImageView(context);
+        Drawable d = context.getDrawable(picture).mutate();
+        d.setTint(ink);
+        b.setImageDrawable(d);
+        b.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        if (back != 0 && !on) b.setBackground(shape(back, 24, 0));
+        springy(b);
+        b.setContentDescription(says);
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setDefaultFocusHighlightEnabled(false);
+        b.setOnClickListener(v -> act.run());
+        return b;
+    }
+
+    /** One line to go on with: touch it to type, or the microphone beside it to talk. While she listens it shows the words. */
+    private static View askLine() {
+        LinearLayout l = new LinearLayout(context);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        l.setPadding(0, px(8), 0, 0);
+        heard = text(listening ? !awake() ? "Say \u201cZoya\u201d, then what you want" : cardText.isEmpty() ? "Say what you want done" : "Say the next thing" : cardText.isEmpty() ? "Type to Zoya" : "Ask something else", 15, color(R.color.glass_ink2), false);
+        heard.setBackground(shape(color(R.color.sunken), 24, 0));
+        heard.setGravity(Gravity.CENTER_VERTICAL);
+        heard.setMinHeight(px(48));
+        heard.setPadding(px(18), px(8), px(18), px(8));
+        heard.setMaxLines(4);
+        heard.setClickable(true);
+        heard.setFocusable(true);
+        heard.setDefaultFocusHighlightEnabled(false);
+        heard.setOnClickListener(v -> { dropCard(); type(); });
+        l.addView(heard, new LinearLayout.LayoutParams(0, -2, 1));
+        if (App.the.voice.canHear()) {
+            View mic = round(R.drawable.ic_mic, color(listening ? R.color.action : R.color.brand), listening, color(listening ? R.color.action_text : R.color.tab_ink), listening ? "The microphone is on. Touch to turn it off" : "Talk", () -> { if (listening) micOff(); else hear(false); });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(48), px(48));
+            p.leftMargin = px(8);
+            l.addView(mic, p);
+        }
         return l;
     }
 
@@ -810,8 +917,10 @@ final class Leaf {
 
     private static void dropCard() {
         App.MAIN.removeCallbacks(HIDE_CARD);
-        drop(card);
+        // Before a step the card has to be gone at once, or she would read her own words on the screen.
+        if (working) drop(card); else leave(card);
         card = null;
+        cardMark = null;
         heard = null;
         small = false;
         unsure = "";
@@ -820,18 +929,28 @@ final class Leaf {
 
     private static void dropMarks() { drop(marks); marks = null; }
 
+    private static String drawnText = "";
+
     private static void drawCard(int hideAfter) {
         App.MAIN.removeCallbacks(HIDE_CARD);
         hidden = false;
         boolean fresh = card == null;
         drop(card);
         LinearLayout c = panel();
-        boolean free = handsFree();
-        c.addView(text(listening && !unsure.isEmpty() ? cardHead + " Say yes or no" : listening ? small ? byName() ? "Say \u201cZoya\u201d when you need me" : "Listening. Say what you want done" : "Listening" : cardHead, 12, color(R.color.glass_ink2), listening));
+Runnable away = () -> {
+            boolean on = talking || listening && handsFree();
+            if (!on) endTalk(); else if (!listening) App.the.voice.quiet();
+            dropCard();
+            hidden = on;
+            if (on && !listening) hear(true);
+        };
+        c.addView(head(listening && !unsure.isEmpty() ? cardHead + " Say yes or no" : listening ? small ? byName() ? "Say \u201cZoya\u201d when you need me" : "Listening. Say what you want done" : "Listening" : cardHead, small ? null : away));
         if (!cardText.isEmpty()) {
             // A short result reads as a headline. A long answer stays plain, so it is easy to read.
             TextView t = text(cardText, 17, color(R.color.ink), cardText.length() < 90);
-            t.setPadding(0, px(2), 0, px(10));
+            t.setPadding(0, px(8), 0, px(4));
+            t.setLineSpacing(0, 1.15f);
+            if (!fresh && !cardText.equals(drawnText) && Glass.moves()) { t.setAlpha(0); t.setTranslationY(px(6)); t.animate().alpha(1).translationY(0).setDuration(220); }
             ScrollView scroll = new ScrollView(context);
             // Android greys a scrolling area that has the focus. The card should stay one plain surface.
             scroll.setDefaultFocusHighlightEnabled(false);
@@ -840,38 +959,16 @@ final class Leaf {
             c.addView(scroll, new LinearLayout.LayoutParams(-1, cardText.length() > 420 ? px(220) : -2));
         }
         heard = null;
-        if (listening && !small && unsure.isEmpty()) {
-            heard = text(!awake() ? "Say \u201cZoya\u201d, then what you want" : cardText.isEmpty() ? "Say what you want done" : "Say the next thing", 14, color(R.color.glass_ink2), false);
-            heard.setPadding(0, 0, 0, px(10));
-            c.addView(heard);
-        }
-        Button talk = button("Talk", true), type = button("Type", listening), close = button("Close", false);
-        talk.setOnClickListener(v -> hear(false));
-        type.setOnClickListener(v -> type());
-        close.setOnClickListener(v -> {
-            boolean on = talking || listening && handsFree();
-            if (!on) endTalk(); else if (!listening) App.the.voice.quiet();
-            dropCard();
-            hidden = on;
-            if (on && !listening) hear(true);
-        });
-        Button mic = button("Mic off", false);
-        mic.setOnClickListener(v -> micOff());
         if (!unsure.isEmpty()) {
             String words = unsure;
-            Button yes = button("Do it", true);
+            Button yes = button("Do it", true), fix = button("Fix it", false), again = button("Again", false);
             yes.setOnClickListener(v -> { dropCard(); App.the.runner.ask(words, true); });
-            type.setText("Fix it");
-            talk.setText("Again");
-            talk.setBackground(shape(color(R.color.brand_soft), 24, 0));
-            talk.setTextColor(color(R.color.action));
-            c.addView(row(yes, type, talk));
-        } else if (!free) c.addView(listening ? row(type, close) : row(talk, type, close));
-        else if (!small) {
-            Button more = button("Ask something else", false);
-            more.setOnClickListener(v -> { dropCard(); type(); });
-            c.addView(talking || listening ? row(mic, close) : row(more, close));
-        }
+            fix.setOnClickListener(v -> type());
+            again.setOnClickListener(v -> hear(false));
+            LinearLayout row = row(yes, fix, again);
+            row.setPadding(0, px(8), 0, 0);
+            c.addView(row);
+        } else if (!small) c.addView(askLine());
         if (small) c.setPadding(px(16), px(8), px(16), px(8));
         c.setOnTouchListener((v, e) -> {
             if (e.getActionMasked() != MotionEvent.ACTION_OUTSIDE ) return false;
@@ -882,6 +979,7 @@ final class Leaf {
             hidden = talking;
             return true;
         });
+        drawnText = cardText;
         card = c;
         WindowManager.LayoutParams at = params(width(), WindowManager.LayoutParams.WRAP_CONTENT, true);
         at.flags |= WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
@@ -905,6 +1003,12 @@ final class Leaf {
             // Whoever touches the button starts a spoken conversation, and Close must not end it.
             if (!again && handsFree()) talking = App.the.flag("keep_listening", true);
             if (again && (!talking || context.getSystemService(AudioManager.class).isMusicActive())) { talking = false; return; }
+            if (!App.the.voice.canHear()) {
+                // Nothing here turns speech into words. Her answer stays as it is, and a touch opens the line to type in.
+                talking = false;
+                if (!again) type();
+                return;
+            }
             boolean may = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
             if (!may || App.the.flag("talk_in_sheet", false)) {
                 // The sheet is a window of its own, so there it can ask for the microphone and listen on every phone.
@@ -944,6 +1048,18 @@ final class Leaf {
     private static long awakeUntil;
     private static final long AWAKE = 10000;
 
+    /** Her mark in the card and in the capsule, which start to move when she does. */
+    private static View cardMark, barMark;
+    private static volatile float loud;
+
+    static Mark.Mood mood() { return App.the.voice.talking() ? Mark.Mood.TALK : listening ? Mark.Mood.LISTEN : working && !held ? Mark.Mood.WORK : Mark.Mood.REST; }
+
+    /** How loud it is just now, from 0 to 1: she herself while she talks, else what the microphone hears. */
+    static float loudness() { return App.the.voice.talking() ? App.the.voice.level() : listening ? loud : 0; }
+
+    /** She begins or stops something, so her marks move. */
+    static void talks() { for (View v : new View[] {leaf, cardMark, barMark}) if (v != null) v.postInvalidate(); }
+
     static boolean byName() { return App.the.flag("by_name", true); }
     private static boolean awake() { return !byName() || SystemClock.uptimeMillis() < awakeUntil; }
 
@@ -965,7 +1081,7 @@ final class Leaf {
                 App.MAIN.removeCallbacks(SAID);
                 show((saying + " " + s).trim());
             }
-            @Override public void loud(float level) { if (leaf != null) leaf.loud(level); }
+            @Override public void loud(float level) { loud = loud * 0.5f + level * 0.5f; }
             @Override public void all(String s, List<String> others, float sure) {
                 if (over()) return;
                 App.MAIN.removeCallbacks(SAID);
@@ -1037,7 +1153,7 @@ final class Leaf {
                 }
                 if (troubles >= TROUBLES) {
                     endTalk();
-                    cardHead = "I stopped listening";
+                    cardHead = "I can\u2019t hear you right now";
                     cardText = why;
                     drawCard(0);
                     return;
@@ -1060,7 +1176,7 @@ final class Leaf {
     /** Puts the words on the card while they are spoken, and brings the full card back when it was small. */
     private static void show(String words) {
         if (small || heard == null) { small = false; drawCard(0); }
-        if (heard != null) heard.setText(words);
+        if (heard != null) { heard.setText(words); heard.setTextColor(color(R.color.ink)); }
     }
 
     /** One line at the top, so it is out of the way and it is still plain to see that it listens. */
@@ -1135,7 +1251,7 @@ final class Leaf {
         App.the.voice.listen(context, new Voice.Heard() {
             private boolean over() { return question != c || round != mine || !listening; }
             @Override public void partly(String s) { if (!over()) line("\u201c" + s + "\u201d"); }
-            @Override public void loud(float level) { if (leaf != null) leaf.loud(level); }
+            @Override public void loud(float level) { loud = loud * 0.5f + level * 0.5f; }
             @Override public void all(String s, List<String> others, float sure) { if (!over() && !take.test(s, sure)) again(150); }
             @Override public void failed(String why, int kind) {
                 if (over()) return;
@@ -1205,6 +1321,7 @@ final class Leaf {
         at.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
         at.y = px(8) + edges().bottom;
         put(c, at);
+        appear(c, false);
         // The card may ask the person to touch the button, so it must not lie over it.
         View f = frame(c);
         f.post(() -> {
@@ -1212,6 +1329,7 @@ final class Leaf {
             if (question == c && leaf != null && !leaf.isPressed() && homeY + tabH() > top) flow(leaf, leafAt, homeX, Math.max(edges().top, top - px(68)));
         });
         if (spoken == null) return;
+        if (!App.the.voice.canHear()) { if (questionLine != null) questionLine.setVisibility(View.GONE); return; }
         // Some phones hear nothing here, and without the permission Android has to ask first. Both work in the sheet.
         boolean here = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED && !App.the.flag("talk_in_sheet", false);
         questionHear = () -> { if (here) hearAnswer(c, spoken); else typeAnswer(c, ask, true, written); };
@@ -1571,14 +1689,14 @@ final class Leaf {
      */
     private static final class LeafView extends View {
         private final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG), halo = new Paint(Paint.ANTI_ALIAS_FLAG), ink = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Drawable mark;
         private final boolean moves;
         private boolean busy, listen;
+        private final Mark z;
         private float level;
 
         LeafView(Context c) {
             super(c);
-            mark = c.getDrawable(R.drawable.mark);
+            z = new Mark(color(R.color.tab_ink));
             moves = Glass.moves();
             body.setColor(color(R.color.brand));
             halo.setColor(color(R.color.brand));
@@ -1591,7 +1709,6 @@ final class Leaf {
         private void say() { setContentDescription(busy ? "Zoya is working. Touch to take control." : listen ? "The microphone is on. Touch to turn it off." : handsFree() ? "Zoya. Touch to talk, hold to type." : "Zoya. Touch to type, hold to talk."); }
         void busy(boolean b) { if (busy != b) { busy = b; say(); invalidate(); } }
         void listen(boolean b) { listen = b; level = 0; say(); invalidate(); }
-        void loud(float v) { level = level * 0.6f + v * 0.4f; }
 
         /** Dims a little under the finger. It does not change size, so it never leaves the edge. */
         void press(boolean down) {
@@ -1605,16 +1722,15 @@ final class Leaf {
             // While Zoya works the capsule at the top says so. Here only a thin line stays, and a touch on it still pauses.
             float wide = busy ? px(5) : px(18);
             if (listen) {
-                float more = px(3) + px(5) * level;
+                level += (loudness() - level) * 0.25f;
+                float more = px(3) + px(5) * level + (moves ? px(1.5f) * (0.5f + 0.5f * (float) Math.sin(SystemClock.uptimeMillis() / 520.0)) : 0);
                 c.drawRoundRect(left ? new RectF(-r, 0, wide + more, h) : new RectF(w - wide - more, 0, w + r, h), r, r, halo);
             }
             c.drawRoundRect(left ? new RectF(-r, gap, wide, h - gap) : new RectF(w - wide, gap, w + r, h - gap), r, r, body);
             if (busy) return;
             float x = left ? wide / 2 : w - wide / 2, y = h / 2;
-            if (listen) { mic(c, x, y); postInvalidateDelayed(moves ? 24 : 120); return; }
-            int half = px(6);
-            mark.setBounds(Math.round(x) - half, Math.round(y) - half, Math.round(x) + half, Math.round(y) + half);
-            mark.draw(c);
+            if (listen) { mic(c, x, y); if (moves) postInvalidateOnAnimation(); else postInvalidateDelayed(120); return; }
+            if (z.draw(c, x, y, px(6), mood(), loudness())) postInvalidateOnAnimation();
         }
 
         /** A small microphone in place of the mark, so it is plain to see that it is on. */

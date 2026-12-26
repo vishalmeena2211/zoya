@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <group android:name="all" android:pivotX="60" android:pivotY="60" android:scaleX="0.72" android:scaleY="0.72">
+        <path android:name="z" android:pathData="M32 42C44 30 52 30 60 38S76 46 88 34L34 86C46 74 52 74 60 82S76 90 88 78" android:strokeColor="#FF9E7A" android:strokeWidth="10.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+    </group>
+</vector>

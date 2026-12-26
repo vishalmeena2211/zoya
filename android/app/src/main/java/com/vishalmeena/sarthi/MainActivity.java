@@ -95,8 +95,24 @@ public final class MainActivity extends Activity {
         return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", headers, new ByteArrayInputStream(new byte[0]));
     }
 
+    /** Dark clock and icons on the light page, light ones on the dark page. */
+    private void bars() {
+        boolean night = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        int light = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        android.view.WindowInsetsController c = getWindow().getInsetsController();
+        if (c != null) c.setSystemBarsAppearance(night ? 0 : light, light);
+        web.setBackgroundColor(getColor(R.color.bg));
+        ((android.view.View) web.getParent()).setBackgroundColor(getColor(R.color.bg));
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration now) {
+        super.onConfigurationChanged(now);
+        bars();
+    }
+
     @Override protected void onResume() {
         super.onResume();
+        bars();
         App.the.runner.listener = this::refresh;
         refresh();
         if (Calls.wantsFace()) startActivity(new Intent(this, FaceActivity.class));
