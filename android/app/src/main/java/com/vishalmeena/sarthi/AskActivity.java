@@ -48,8 +48,6 @@ public final class AskActivity extends Activity {
 
     private static boolean pendingListen, pendingAgain;
     private boolean again;
-    /** Since when she listens on by herself. */
-    private long alone;
     private static String pendingWords = "";
 
     /** The sheet that is in front now. */
@@ -235,7 +233,6 @@ public final class AskActivity extends Activity {
         go.setText(answer == null ? "Do it" : "Answer");
         field.setHint(answer == null ? "Send Priya the photo I just took" : "Your answer");
         again = pendingAgain;
-        alone = android.os.SystemClock.uptimeMillis();
         pendingListen = pendingAgain = false;
         pendingWords = "";
         aloud = false;
@@ -299,10 +296,8 @@ public final class AskActivity extends Activity {
                 if (!listening) return;
                 String rest = answer == null ? com.vishalmeena.sarthi.core.Wake.after(s, more) : null;
                 if (rest == null && needsName()) {
-                    // Somebody talks, and not to her. She waits a little for her name before she gets out of the way.
-                    stopListening();
-                    if (android.os.SystemClock.uptimeMillis() - alone < 60000) App.MAIN.postDelayed(() -> { if (!isFinishing() && !isDestroyed() && again) listen(); }, 150);
-                    else finish();
+                    stopListening(); // somebody talks, and not to her
+                    finish();
                     return;
                 }
                 if (rest != null) { s = rest; more = java.util.Collections.emptyList(); }

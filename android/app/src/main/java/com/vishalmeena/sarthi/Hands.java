@@ -79,10 +79,11 @@ public final class Hands extends AccessibilityService {
     @Override public void onInterrupt() { }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); Leaf.turned(); }
 
-    /** Volume down twice within a second stops everything, like Esc twice in Freefall. */
+    /** Volume down twice within a second stops everything, like Esc twice in Freefall: her work and her voice. */
     @Override protected boolean onKeyEvent(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             long now = SystemClock.uptimeMillis();
+            if (!Calls.busy() && now - lastVolumeDown < 1000 && App.the.voice.talking()) Leaf.hush();
             // Not in a call: whoever makes it quieter does not want to end the talk. There the Stop button does it.
             if (!Calls.busy() && now - lastVolumeDown < 1000 && Leaf.isWorking()) App.the.runner.stop();
             lastVolumeDown = now;

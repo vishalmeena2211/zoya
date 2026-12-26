@@ -483,7 +483,7 @@ final class Leaf {
                         else if (working) App.the.runner.hold(!held);
                         else if (Calls.touched()) { /* the card of the call is there now */ }
                         else if (listening) { hidden = small = false; quietSince = SystemClock.uptimeMillis(); awakeUntil = quietSince + AWAKE; drawCard(0); }
-                        else if (App.the.voice.talking() && talking) { App.the.voice.quiet(); hidden = false; hear(true); }
+                        else if (App.the.voice.talking()) hush();
                         else if (handsFree()) hear(false);
                         else type();
                     }
@@ -880,7 +880,11 @@ final class Leaf {
         heard.setDefaultFocusHighlightEnabled(false);
         heard.setOnClickListener(v -> { dropCard(); type(); });
         l.addView(heard, new LinearLayout.LayoutParams(0, -2, 1));
-        if (App.the.voice.canHear()) {
+        if (App.the.voice.talking() && !listening) {
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(48), px(48));
+            p.leftMargin = px(8);
+            l.addView(round(R.drawable.ic_stop, color(R.color.action), false, color(R.color.action_text), "Stop talking", Leaf::hush), p);
+        } else if (App.the.voice.canHear()) {
             View mic = round(R.drawable.ic_mic, color(listening ? R.color.action : R.color.brand), listening, color(listening ? R.color.action_text : R.color.tab_ink), listening ? "The microphone is on. Touch to turn it off" : "Talk", () -> { if (listening) micOff(); else hear(false); });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(48), px(48));
             p.leftMargin = px(8);
@@ -944,7 +948,7 @@ Runnable away = () -> {
             hidden = on;
             if (on && !listening) hear(true);
         };
-        c.addView(head(listening && !unsure.isEmpty() ? cardHead + " Say yes or no" : listening ? small ? byName() ? "Say \u201cZoya\u201d when you need me" : "Listening. Say what you want done" : "Listening" : cardHead, small ? null : away));
+        c.addView(head(listening && !unsure.isEmpty() ? cardHead + " Say yes or no" : listening ? small ? byName() ? "Say \u201cZoya\u201d when you need me" : "Listening. Say what you want done" : "Listening" : App.the.voice.talking() ? "Talking" : cardHead, small ? null : away));
         if (!cardText.isEmpty()) {
             // A short result reads as a headline. A long answer stays plain, so it is easy to read.
             TextView t = text(cardText, 17, color(R.color.ink), cardText.length() < 90);
@@ -1055,7 +1059,26 @@ Runnable away = () -> {
     static Mark.Mood mood() { return App.the.voice.talking() ? Mark.Mood.TALK : listening ? Mark.Mood.LISTEN : working && !held ? Mark.Mood.WORK : Mark.Mood.REST; }
 
     /** How loud it is just now, from 0 to 1: she herself while she talks, else what the microphone hears. */
-    static float loudness() { return App.the.voice.talking() ? App.the.voice.level() : listening ? loud : 0; }
+    static float loudness() { float v = App.the.voice.talking() ? App.the.voice.level() : listening ? loud : 0; return v < 0 ? 0.45f : v; }
+
+    /** She begins to talk or is done: the card offers Stop meanwhile, and the tab does when there is no card. */
+    static void speaks() {
+        ui(() -> {
+            if (leaf != null) leaf.say();
+            talks();
+            if (card == null || listening || working || Calls.busy() || !unsure.isEmpty()) return;
+            drawCard(cardBrief && !App.the.voice.talking() ? 4500 : 0);
+        });
+    }
+
+    /** Be quiet, and nothing else. In a spoken conversation she goes on waiting for her name. */
+    static void hush() {
+        ui(() -> {
+            App.the.voice.quiet();
+            speaks();
+            if (talking) hear(true);
+        });
+    }
 
     /** She begins or stops something, so her marks move. */
     static void talks() { for (View v : new View[] {leaf, cardMark, barMark}) if (v != null) v.postInvalidate(); }
@@ -1097,10 +1120,7 @@ Runnable away = () -> {
                 boolean more = !saying.isEmpty();
                 if (!more) {
                     String rest = Wake.after(s, others);
-                    if (rest == null && !awake()) {
-                        App.MAIN.postDelayed(() -> { if (!over() && !working) listenNow(); }, 150);
-                        return;
-                    }
+                    if (rest == null && !awake()) { rest(); return; } // somebody talks, and not to her
                     if (rest != null) { s = rest; others = Collections.emptyList(); }
                     awakeUntil = SystemClock.uptimeMillis() + AWAKE;
                     if (s.isEmpty()) {
@@ -1134,6 +1154,7 @@ Runnable away = () -> {
             @Override public void failed(String why, int kind) {
                 if (over()) return;
                 if (!saying.isEmpty()) { act(); return; }
+                if (unsure.isEmpty() && !awake()) { rest(); return; }
                 // Some phones give a service no sound at all. The sheet is a normal window, and there it works.
                 silent = kind == NO_SOUND ? silent + 1 : 0;
                 if (kind == BLOCKED || silent >= BLOCKED_ROUNDS && (!App.the.flag("heard_here", false) || !listeningAlone && silent == wordless + 1)) {
@@ -1171,6 +1192,17 @@ Runnable away = () -> {
                 App.MAIN.postDelayed(() -> { if (!over() && !working) listenNow(); }, 150 + 900L * troubles);
             }
         });
+    }
+
+    /**
+     * Nobody spoke to her, so the microphone goes off and her answer stays. Android's recogniser hears a few seconds at
+     * a time and many phones play a sound at every start, so it is never started again and again to wait for her name.
+     */
+    private static void rest() {
+        stopHearing();
+        talking = false;
+        if (small || hidden) dropCard();
+        else if (card != null) { if (cardText.isEmpty()) dropCard(); else drawCard(cardBrief ? 4500 : 0); }
     }
 
     /** Puts the words on the card while they are spoken, and brings the full card back when it was small. */
@@ -1706,7 +1738,7 @@ Runnable away = () -> {
             say();
         }
 
-        private void say() { setContentDescription(busy ? "Zoya is working. Touch to take control." : listen ? "The microphone is on. Touch to turn it off." : handsFree() ? "Zoya. Touch to talk, hold to type." : "Zoya. Touch to type, hold to talk."); }
+        void say() { setContentDescription(busy ? "Zoya is working. Touch to take control." : App.the.voice.talking() ? "Zoya is talking. Touch to stop." : listen ? "The microphone is on. Touch to turn it off." : handsFree() ? "Zoya. Touch to talk, hold to type." : "Zoya. Touch to type, hold to talk."); }
         void busy(boolean b) { if (busy != b) { busy = b; say(); invalidate(); } }
         void listen(boolean b) { listen = b; level = 0; say(); invalidate(); }
 
@@ -1730,6 +1762,14 @@ Runnable away = () -> {
             if (busy) return;
             float x = left ? wide / 2 : w - wide / 2, y = h / 2;
             if (listen) { mic(c, x, y); if (moves) postInvalidateOnAnimation(); else postInvalidateDelayed(120); return; }
+            if (App.the.voice.talking() && card == null && !Calls.busy()) {
+                // Nothing else on the screen can stop her now, so the tab shows that a touch does.
+                ink.setStyle(Paint.Style.FILL);
+                float half = px(5);
+                c.drawRoundRect(new RectF(x - half, y - half, x + half, y + half), px(2), px(2), ink);
+                postInvalidateDelayed(200);
+                return;
+            }
             if (z.draw(c, x, y, px(6), mood(), loudness())) postInvalidateOnAnimation();
         }
 

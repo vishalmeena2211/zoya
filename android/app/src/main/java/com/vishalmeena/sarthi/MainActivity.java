@@ -437,6 +437,8 @@ public final class MainActivity extends Activity {
             }
             case "licences":
                 try (InputStream in = getAssets().open("licences.txt")) { return new String(Text.readAll(in, 200000), Text.UTF8); }
+            case "hush": Leaf.hush(); app.voice.quiet(); return null;
+            case "talking": return app.voice.talking();
             case "say": app.voice.fresh(); app.voice.say(Voice.manner().equals("machine") ? "Zoya is online. State your command." : "Namaste, I'm Zoya. What can I do for you?", null); return null;
             default: throw new Wrong("Zoya does not know that.");
         }

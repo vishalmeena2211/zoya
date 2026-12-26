@@ -300,7 +300,7 @@ final class Voice {
         loudness = null;
         after = then;
         talking = true;
-        Leaf.talks();
+        Leaf.speaks();
         String with = with();
         if (with.equals("phone") || System.currentTimeMillis() < again) { App.MAIN.post(() -> phoneVoice(text, mine)); return; }
         App.WORK.execute(() -> {
@@ -374,7 +374,7 @@ final class Voice {
             talking = false;
             Runnable r = after;
             after = null;
-            if (r != null) r.run();
+            if (r != null) r.run(); else Leaf.speaks();
         });
     }
 
