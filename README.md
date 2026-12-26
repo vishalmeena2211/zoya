@@ -66,8 +66,8 @@ There is nothing to download yet. Build the app from the source code, as describ
 **1. Get the code**
 
 ```sh
-git clone https://github.com/vishalmeena2211/sarthi.git
-cd sarthi
+git clone https://github.com/vishalmeena2211/zoya.git
+cd zoya
 ```
 
 **2. Build the Android app**
