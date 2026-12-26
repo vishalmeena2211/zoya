@@ -79,7 +79,9 @@ final class Calls {
     /** Notices when a call is over, whoever ended it. */
     static void watch(Context c) {
         if (Build.VERSION.SDK_INT >= 31) sound().addOnModeChangedListener(c.getMainExecutor(), m -> {
-            if (inCall() || m == AudioManager.MODE_RINGTONE) return;
+            if (m == AudioManager.MODE_RINGTONE) { rings(); return; }
+            if (plain != null && !inCall()) { plain = null; ringing = null; }
+            if (inCall()) return;
             came = false;
             if (!busy && counting.isEmpty()) Leaf.callOver();
         });
@@ -87,14 +89,44 @@ final class Calls {
 
     // ---- a call comes in ----
 
+    /** A call that rings without a notification that Zoya can see. */
+    private static volatile Ring plain;
+
+    /**
+     * The phone rings. Usually the call's notification has arrived as well. When it has not, because Android has cut
+     * Zoya off from the notifications or the phone app shows none, the call is taken all the same, without a name.
+     */
+    private static void rings() {
+        App.MAIN.postDelayed(() -> {
+            if (ringing != null || busy || inCall() || sound().getMode() != AudioManager.MODE_RINGTONE) return;
+            Notices.again();
+            Ring r = new Ring();
+            r.key = "ring:" + r.since;
+            r.app = dialer(App.the);
+            r.phone = true;
+            plain = r;
+            incoming(r, true);
+        }, 1500);
+    }
+
+    /** What became of the last call that came in, for the Calls page. A person who set this up must be able to see why nothing happened. */
+    private static void note(Ring r, String why) {
+        App.the.store.set("calls_last", System.currentTimeMillis() + "|" + (r.who.isEmpty() ? "A caller" : r.who) + "|" + why);
+    }
+
     /** Android tells about a call with a notification that has an answer button. */
     static void posted(Context c, StatusBarNotification s) {
         Ring r;
         try { r = ring(c, s); } catch (RuntimeException e) { return; } // another app's notification can hold anything
         if (r == null) { gone(s); return; }
         boolean fresh = ringing == null || !ringing.key.equals(r.key);
+        incoming(r, fresh);
+    }
+
+    private static void incoming(Ring r, boolean fresh) {
+        Ring before = ringing;
         // Many phones announce a call by its number and put in the contact's name a moment later. Then it is looked at again.
-        boolean named = !fresh && !r.who.equals(ringing.who);
+        boolean named = !fresh && before != null && !r.who.equals(before.who);
         ringing = r;
         lastRing = System.currentTimeMillis();
         lastApp = r.app;
@@ -102,8 +134,9 @@ final class Calls {
         lastPhone = r.phone;
         if (busy || !fresh && !named || r.key.equals(left)) return;
         App app = App.the;
-        if (!app.flag(r.video ? "calls_video" : r.phone ? "calls_phone" : "calls_net", false) || Hands.on == null) return;
-        if (!app.rules.onlyApp.isEmpty() && !app.rules.onlyApp.equals(r.app)) return;
+        if (!app.flag(r.video ? "calls_video" : r.phone ? "calls_phone" : "calls_net", false)) { note(r, (r.video ? "Video calls are" : r.phone ? "Phone calls are" : "Internet calls are") + " switched off below"); return; }
+        if (Hands.on == null) { note(r, "Phone access is off or Android has stopped it"); return; }
+        if (!app.rules.onlyApp.isEmpty() && !app.rules.onlyApp.equals(r.app)) { note(r, "Private mode keeps her in one app"); return; }
         App.WORK.execute(() -> {
             boolean chooses = app.store.setting("calls_who", "list").equals("ai");
             if (chooses && !fresh) return; // it has been asked about this call already
@@ -112,11 +145,13 @@ final class Calls {
                 if (fresh && app.store.setting("calls_who", "list").equals("list") && Text.blank(app.store.setting("calls_list", ""))) {
                     Leaf.note("Zoya left this call to you. Choose whose calls it takes in Settings, Calls and chats.");
                 }
+                note(r, r.who.isEmpty() ? "Zoya could not see who was calling" : app.store.setting("calls_who", "list").equals("contacts") ? "Not in your contacts" : "Not on your list");
                 return;
             }
             String bad = notReady();
-            if (bad != null) { Leaf.note(bad); return; }
-            if (chooses && !chosen(r)) return;
+            if (bad != null) { note(r, bad); Leaf.note(bad); return; }
+            if (chooses && !chosen(r)) { note(r, "Zoya left it to you"); return; }
+            note(r, "It stopped ringing before Zoya answered");
             countdown(r);
         });
     }
@@ -231,7 +266,7 @@ final class Calls {
                 Ring latest = ringing; // the same call, by now perhaps with the caller's name
                 if (latest == null || !r.key.equals(latest.key)) return;
                 String name = latest.who.isEmpty() ? "Someone" : latest.who;
-                if (inCall()) return; // the person took it, or is in another call
+                if (inCall()) { note(latest, "You took it"); return; } // the person took it, or is in another call
                 long rest = end - SystemClock.uptimeMillis();
                 if (rest <= 0 || now[0]) { App.WORK.execute(() -> talk(latest, "")); return; }
                 Leaf.call(name + " is calling", "Zoya answers in " + (rest / 1000 + 1) + " s", "Leave it", () -> left = r.key, "Answer now", () -> now[0] = true);
@@ -578,7 +613,8 @@ final class Calls {
         try {
             Model model = app.model();
             show(who, r == null ? "Joining" : made ? "Calling" : "Answering");
-            if (r != null && !(made ? dial(r) : accept(r)) || !inCall()) return;
+            if (r != null && !(made ? dial(r) : accept(r)) || !inCall()) { if (r != null && !made) note(r, "This phone did not let Zoya pick up"); return; }
+            if (r != null && !made) note(r, "Zoya answered");
             result = "";
             state = "done";
             SystemClock.sleep(600);

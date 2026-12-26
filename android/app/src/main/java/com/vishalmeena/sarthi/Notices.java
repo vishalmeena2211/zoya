@@ -22,6 +22,13 @@ public final class Notices extends NotificationListenerService {
     static volatile Notices on;
 
     @Override public void onListenerConnected() { on = this; }
+
+    /** Android sometimes forgets to connect this again after an update of the app, while its settings still say on. This asks for it. */
+    static void again() {
+        App app = App.the;
+        if (on != null || app == null) return;
+        try { requestRebind(new android.content.ComponentName(app, Notices.class)); } catch (RuntimeException e) { /* it is not switched on */ }
+    }
     @Override public void onListenerDisconnected() { on = null; }
 
     @Override public void onNotificationPosted(StatusBarNotification s) {

@@ -112,6 +112,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        Notices.again();
         bars();
         App.the.runner.listener = this::refresh;
         refresh();
@@ -523,6 +524,7 @@ public final class MainActivity extends Activity {
                 "shortcut", (secure("accessibility_button_targets") + secure("accessibility_shortcut_target_service")).contains(getPackageName() + "/"),
                 "assistant", assistant(), "battery", getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()), "maker", Build.MANUFACTURER,
                 "mixed", Voice.mixedByDefault(), "broken", new ArrayList<Object>(app.vault.broken()), "going_on", app.runner.goingOnFrom(), "version", BuildConfig.VERSION_NAME, "android", Build.VERSION.SDK_INT, "hands", Hands.on != null,
+                "calls_last", app.store.setting("calls_last", ""), "notices_live", Notices.on != null,
                 "notices", Notices.on != null || listeners.contains(getPackageName() + "/"), "mic", may(Manifest.permission.RECORD_AUDIO), "contacts", may(Manifest.permission.READ_CONTACTS),
                 "calendar", may(Manifest.permission.READ_CALENDAR), "answer", may(Manifest.permission.ANSWER_PHONE_CALLS) && may(Manifest.permission.CALL_PHONE), "calls_with", CallEars.with(), "direct", Direct.state(), "direct_last", app.store.setting("direct_last", ""), "speaks", Voice.with(), "settings", settings, "keys", keys, "busy", app.runner.busy(), "server", app.serverState,
                 "server_on", app.flag("mcp_on", false), "wifi", app.flag("mcp_wifi", false), "addresses", new ArrayList<Object>(App.ownAddresses()), "port", App.PORT,
