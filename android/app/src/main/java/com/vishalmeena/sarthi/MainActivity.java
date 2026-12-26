@@ -113,6 +113,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         Notices.again();
+        Wakeful.refresh();
         bars();
         App.the.runner.listener = this::refresh;
         refresh();
@@ -201,7 +202,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private static final Set<String> SETTINGS = new HashSet<>(Arrays.asList("schedules_paused", "by_name", "brain", "mode", "ask_send", "ask_call", "ask_delete", "ask_accept", "ask_prompts", "ask_unknown", "ask_every", "touch_lock", "only_app", "always_talk", "talk_with", "voice_style",
+    private static final Set<String> SETTINGS = new HashSet<>(Arrays.asList("schedules_paused", "by_name", "wake_word", "brain", "mode", "ask_send", "ask_call", "ask_delete", "ask_accept", "ask_prompts", "ask_unknown", "ask_every", "touch_lock", "only_app", "always_talk", "talk_with", "voice_style",
             "gemini_voice", "azure_voice", "azure_region", "azure_address", "calls_phone", "calls_net", "calls_video", "chats_on", "calls_who", "calls_list", "calls_after", "calls_direct", "calls_direct_net", "calls_mute", "calls_written", "learn", "my_name", "about_me", "voice_language", "voice_here", "keep_listening", "hands_free", "careful", "claude_model", "gemini_model", "other_name", "other_url", "other_model", "google_client", "google_project", "relay_url", "agreed", "leaf_off", "glass"));
     private static final Set<String> KEYS = new HashSet<>(Arrays.asList("claude_key", "gemini_key", "azure_key", "other_key", "google_secret", "relay_key"));
 
@@ -222,6 +223,7 @@ public final class MainActivity extends Activity {
                 store.set(k, v);
                 app.loadRules();
                 app.forgetSignIn();
+                Wakeful.refresh();
                 if (k.equals("schedules_paused")) App.WORK.execute(Schedules::check);
                 if (k.equals("glass")) Leaf.turned();
                 if (k.equals("leaf_off")) Leaf.visible(!v.equals("1"));
@@ -508,7 +510,7 @@ public final class MainActivity extends Activity {
     private Map<String, Object> state() {
         App app = App.the;
         Map<String, Object> settings = new LinkedHashMap<>();
-        for (String s : SETTINGS) settings.put(s, app.store.setting(s, s.startsWith("ask_") && !s.equals("ask_every") || s.equals("touch_lock") || s.equals("keep_listening") || s.equals("by_name") || s.equals("hands_free") || s.equals("glass") || s.equals("calls_direct") || s.equals("calls_direct_net") || s.equals("calls_written") || s.equals("learn") ? "1" : s.equals("mode") ? "DO" : s.equals("voice_style") ? "butler" : s.equals("calls_who") ? "list" : s.equals("calls_after") ? "15" : ""));
+        for (String s : SETTINGS) settings.put(s, app.store.setting(s, s.startsWith("ask_") && !s.equals("ask_every") || s.equals("touch_lock") || s.equals("keep_listening") || s.equals("by_name") || s.equals("wake_word") || s.equals("hands_free") || s.equals("glass") || s.equals("calls_direct") || s.equals("calls_direct_net") || s.equals("calls_written") || s.equals("learn") ? "1" : s.equals("mode") ? "DO" : s.equals("voice_style") ? "butler" : s.equals("calls_who") ? "list" : s.equals("calls_after") ? "15" : ""));
         List<Object> keys = new ArrayList<>();
         for (String k : KEYS) if (app.vault.has(k)) keys.add(k);
         if (app.vault.has("google_refresh")) keys.add("google_refresh");
@@ -524,7 +526,7 @@ public final class MainActivity extends Activity {
                 "shortcut", (secure("accessibility_button_targets") + secure("accessibility_shortcut_target_service")).contains(getPackageName() + "/"),
                 "assistant", assistant(), "battery", getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()), "maker", Build.MANUFACTURER,
                 "mixed", Voice.mixedByDefault(), "broken", new ArrayList<Object>(app.vault.broken()), "going_on", app.runner.goingOnFrom(), "version", BuildConfig.VERSION_NAME, "android", Build.VERSION.SDK_INT, "hands", Hands.on != null,
-                "calls_last", app.store.setting("calls_last", ""), "notices_live", Notices.on != null,
+                "wake", Wakeful.possible(), "calls_last", app.store.setting("calls_last", ""), "notices_live", Notices.on != null,
                 "notices", Notices.on != null || listeners.contains(getPackageName() + "/"), "mic", may(Manifest.permission.RECORD_AUDIO), "contacts", may(Manifest.permission.READ_CONTACTS),
                 "calendar", may(Manifest.permission.READ_CALENDAR), "answer", may(Manifest.permission.ANSWER_PHONE_CALLS) && may(Manifest.permission.CALL_PHONE), "calls_with", CallEars.with(), "direct", Direct.state(), "direct_last", app.store.setting("direct_last", ""), "speaks", Voice.with(), "settings", settings, "keys", keys, "busy", app.runner.busy(), "server", app.serverState,
                 "server_on", app.flag("mcp_on", false), "wifi", app.flag("mcp_wifi", false), "addresses", new ArrayList<Object>(App.ownAddresses()), "port", App.PORT,

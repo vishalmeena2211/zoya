@@ -294,7 +294,7 @@ final class Leaf {
     static void screen(boolean on) {
         ui(() -> {
             veiled = !on || context.getSystemService(KeyguardManager.class).isKeyguardLocked();
-            if (!on && !working) endTalk();
+            if (!on && !working) { endTalk(); speaks(); }
             if (card != null) frame(card).setVisibility(veiled ? View.GONE : View.VISIBLE);
             if (working) stage(); else locking();
         });
@@ -869,7 +869,7 @@ final class Leaf {
         LinearLayout l = new LinearLayout(context);
         l.setGravity(Gravity.CENTER_VERTICAL);
         l.setPadding(0, px(8), 0, 0);
-        heard = text(listening ? !awake() ? "Say \u201cZoya\u201d, then what you want" : cardText.isEmpty() ? "Say what you want done" : "Say the next thing" : cardText.isEmpty() ? "Type to Zoya" : "Ask something else", 15, color(R.color.glass_ink2), false);
+        heard = text(listening ? !awake() ? "Say \u201cZoya\u201d, then what you want" : cardText.isEmpty() ? "Say what you want done" : "Say the next thing" : cardText.isEmpty() ? "Type to Zoya" : Wakeful.on() && !App.the.voice.talking() ? "Say \u201cZoya\u201d, or type" : "Ask something else", 15, color(R.color.glass_ink2), false);
         heard.setBackground(shape(color(R.color.sunken), 24, 0));
         heard.setGravity(Gravity.CENTER_VERTICAL);
         heard.setMinHeight(px(48));
@@ -884,7 +884,7 @@ final class Leaf {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(48), px(48));
             p.leftMargin = px(8);
             l.addView(round(R.drawable.ic_stop, color(R.color.action), false, color(R.color.action_text), "Stop talking", Leaf::hush), p);
-        } else if (App.the.voice.canHear()) {
+        } else if (canHear()) {
             View mic = round(R.drawable.ic_mic, color(listening ? R.color.action : R.color.brand), listening, color(listening ? R.color.action_text : R.color.tab_ink), listening ? "The microphone is on. Touch to turn it off" : "Talk", () -> { if (listening) micOff(); else hear(false); });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(48), px(48));
             p.leftMargin = px(8);
@@ -1000,6 +1000,14 @@ Runnable away = () -> {
      * answered and listens for the next thing. A pause does not end it. It ends when the person says so, touches the
      * button or stays quiet for some minutes, and it never goes on in a phone call or while music plays.
      */
+    private static boolean plainly;
+
+    /** Listens with Android's recogniser, when her own way gave no words. */
+    static void hearPlain() { ui(() -> { if (App.the.voice.canHear()) { plainly = true; hear(false); } }); }
+
+    /** This phone or a service can turn speech into words. */
+    private static boolean canHear() { return App.the.voice.canHear() || Wakeful.on(); }
+
     static void hear(boolean again) {
         ui(() -> {
             if (working || listening || veiled || Calls.busy()) return;
@@ -1007,6 +1015,13 @@ Runnable away = () -> {
             // Whoever touches the button starts a spoken conversation, and Close must not end it.
             if (!again && handsFree()) talking = App.the.flag("keep_listening", true);
             if (again && (!talking || context.getSystemService(AudioManager.class).isMusicActive())) { talking = false; return; }
+            // With the wake word on she records the sentence herself. Android's recogniser, which many phones start with a sound, is not needed.
+            if (Wakeful.on() && !plainly) {
+                talking = false;
+                if (!again) { cardText = ""; Wakeful.expects = 1; }
+                return;
+            }
+            plainly = false;
             if (!App.the.voice.canHear()) {
                 // Nothing here turns speech into words. Her answer stays as it is, and a touch opens the line to type in.
                 talking = false;
@@ -1059,7 +1074,46 @@ Runnable away = () -> {
     static Mark.Mood mood() { return App.the.voice.talking() ? Mark.Mood.TALK : listening ? Mark.Mood.LISTEN : working && !held ? Mark.Mood.WORK : Mark.Mood.REST; }
 
     /** How loud it is just now, from 0 to 1: she herself while she talks, else what the microphone hears. */
-    static float loudness() { float v = App.the.voice.talking() ? App.the.voice.level() : listening ? loud : 0; return v < 0 ? 0.45f : v; }
+    static float loudness() { float v = App.the.voice.talking() ? App.the.voice.level() : listening ? own ? Wakeful.level() : loud : 0; return v < 0 ? 0.45f : v; }
+
+    /** The wake word was heard, and Zoya records the sentence herself, without Android's recogniser. */
+    private static boolean own;
+
+    /** The person has to do something on the screen themselves, such as opening an app's lock: their touches go through, and the capsule says what. Empty ends it. */
+    static void letIn(String what) {
+        ui(() -> {
+            asking = !what.isEmpty();
+            locking();
+            if (!what.isEmpty() && working && stepNow != null) { now = what; stage(); }
+        });
+    }
+
+    /** Android's recogniser has the microphone. */
+    static boolean hears() { return listening && !own; }
+
+    /** Her name was said: she shows that she listens. words is what to show in the line, or empty. */
+    static void woke(String words) { woke(words, false); }
+
+    /** keep leaves her question on the card while she waits for the answer to it. */
+    static void woke(String words, boolean keep) {
+        ui(() -> {
+            if (working || veiled || question != null || listening && !own) return;
+            hidden = small = false;
+            if (!own) {
+                own = listening = true;
+                round++;
+                if (!keep) cardText = "";
+                unsure = "";
+                if (leaf != null) leaf.listen(true);
+            }
+            awakeUntil = SystemClock.uptimeMillis() + AWAKE;
+            drawCard(0);
+            if (!words.isEmpty()) show(words);
+        });
+    }
+
+    /** It was not for her after all, or the sentence is over. */
+    static void slept() { ui(() -> { if (own && question == null) { stopHearing(); if (cardText.isEmpty()) dropCard(); else drawCard(0); } }); }
 
     /** She begins to talk or is done: the card offers Stop meanwhile, and the tab does when there is no card. */
     static void speaks() {
@@ -1241,7 +1295,7 @@ Runnable away = () -> {
     }
 
     private static void stopHearing() {
-        listening = false;
+        listening = own = false;
         round++;
         saying = "";
         App.MAIN.removeCallbacks(SAID);
@@ -1280,6 +1334,19 @@ Runnable away = () -> {
         final int mine = ++round;
         if (leaf != null) leaf.listen(true);
         line("Listening for your answer");
+        if (Wakeful.on()) {
+            own = true;
+            App.WORK.execute(() -> {
+                byte[] b = new CallEars().sentence(110000, () -> question == c && round == mine && listening);
+                String said = b == null || b.length == 0 ? "" : CallEars.words(b);
+                ui(() -> {
+                    if (question != c || round != mine || !listening) return;
+                    if (!said.isEmpty()) { line("\u201c" + said + "\u201d"); if (take.test(said, 1f)) return; }
+                    App.MAIN.postDelayed(() -> { if (question == c && round == mine && listening) hearAnswer(c, take); }, 300);
+                });
+            });
+            return;
+        }
         App.the.voice.listen(context, new Voice.Heard() {
             private boolean over() { return question != c || round != mine || !listening; }
             @Override public void partly(String s) { if (!over()) line("\u201c" + s + "\u201d"); }
@@ -1361,7 +1428,7 @@ Runnable away = () -> {
             if (question == c && leaf != null && !leaf.isPressed() && homeY + tabH() > top) flow(leaf, leafAt, homeX, Math.max(edges().top, top - px(68)));
         });
         if (spoken == null) return;
-        if (!App.the.voice.canHear()) { if (questionLine != null) questionLine.setVisibility(View.GONE); return; }
+        if (!canHear()) { if (questionLine != null) questionLine.setVisibility(View.GONE); return; }
         // Some phones hear nothing here, and without the permission Android has to ask first. Both work in the sheet.
         boolean here = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED && !App.the.flag("talk_in_sheet", false);
         questionHear = () -> { if (here) hearAnswer(c, spoken); else typeAnswer(c, ask, true, written); };

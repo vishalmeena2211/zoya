@@ -7,7 +7,7 @@
 # The production app comes out unsigned unless SARTHI_KEYSTORE, SARTHI_KEY_ALIAS and SARTHI_KEY_PASSWORD are set.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-stage=${1:?testing or production}; code=${2:-18}; name=0.18
+stage=${1:?testing or production}; code=${2:-19}; name=0.19
 testkey=${SARTHI_TEST_KEYSTORE:-app/test-only.keystore}; testpass=${SARTHI_TEST_KEY_PASSWORD:-sarthi-test}
 if [ "$stage" = testing ] && [ ! -f "$testkey" ]; then
     if [ "${SARTHI_NEW_TEST_KEY:-}" != 1 ]; then echo "The test key $testkey is missing. Put it there, or set SARTHI_NEW_TEST_KEY=1 to make a new one. The phone's old test app then has to be removed first, with its data."; exit 3; fi
@@ -41,6 +41,7 @@ cp "$out/base.apk" "$out/full.apk"
 python3 -I -c 'import sys,zipfile,glob,os
 z=zipfile.ZipFile(sys.argv[1],"a",zipfile.ZIP_DEFLATED)
 for f in sorted(glob.glob(sys.argv[2]+"/*.dex")): z.write(f,os.path.basename(f))
+for f in sorted(glob.glob("app/src/main/jniLibs/*/*.so")): z.write(f,"lib/"+"/".join(f.split("/")[-2:]))
 z.close()' "$out/full.apk" "$out/dex"
 "$bt/zipalign" -P 16 -f 4 "$out/full.apk" "$out/aligned.apk"
 apk=build/sarthi-$stage.apk

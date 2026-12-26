@@ -39,6 +39,15 @@ public final class ToolBox {
         return out;
     }
 
+    /** What is allowed while the phone is locked, where anybody near it may be the one who speaks: nothing that shows or tells anything about the person. */
+    public static final java.util.Set<String> LOCKED = Collections.unmodifiableSet(new java.util.HashSet<String>(java.util.Arrays.asList("set_alarm", "set_timer", "torch", "media", "set_volume", "phone_status")));
+
+    public ToolBox locked() {
+        ToolBox out = new ToolBox();
+        for (Tool t : all()) if (LOCKED.contains(t.name)) out.add(t);
+        return out;
+    }
+
     /** What a scheduled run that may act can use. */
     public ToolBox acting() {
         ToolBox out = new ToolBox();

@@ -40,11 +40,13 @@ public final class Hands extends AccessibilityService {
     @Override protected void onServiceConnected() {
         on = this;
         Leaf.attach(this);
+        Wakeful.refresh();
         App.WORK.execute(Schedules::check);
         if (screenWatch != null) return;
         screenWatch = new android.content.BroadcastReceiver() {
             @Override public void onReceive(android.content.Context c, android.content.Intent i) {
                 Leaf.screen(!android.content.Intent.ACTION_SCREEN_OFF.equals(i.getAction()));
+                Wakeful.refresh();
                 // The screen came on or the phone was unlocked: a scheduled run that waited for this may start.
                 if (!android.content.Intent.ACTION_SCREEN_OFF.equals(i.getAction())) App.WORK.execute(Schedules::check);
             }

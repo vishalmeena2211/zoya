@@ -31,6 +31,20 @@ public final class Wake {
         return said.length() == said.toLowerCase(Locale.ROOT).length() ? said.substring(m.start(1)).trim() : m.group(1).trim();
     }
 
+    /**
+     * The same for a sentence in which the little listener on the phone has already heard her name. A recogniser may then
+     * still write it as another word, but only a sentence that begins with that word is for her: "soya, open the clock",
+     * and not "main kal soya nahi".
+     */
+    public static String called(String said) {
+        String s = after(said);
+        if (s != null || said == null) return s;
+        Matcher m = ALMOST.matcher(said.toLowerCase(Locale.ROOT));
+        return m.matches() ? said.length() == said.toLowerCase(Locale.ROOT).length() ? said.substring(m.start(1)).trim() : m.group(1).trim() : null;
+    }
+
+    private static final Pattern ALMOST = Pattern.compile("^\\s*" + BEFORE + "(?:soya|soyaa|soia|zoey?|zoe ya|zora|joy ?a|goya|zoha|\u0938\u094b\u092f\u093e|\u091c\u094b \u0906\u092f\u093e|\u091c\u093c\u094b\u0939\u093e)(?=[\\s,.!?:\u0964-]|$)[\\s,.!?:\u0964-]*(.*)$", Pattern.DOTALL);
+
     /** The same, looking also at the other ways the recogniser may have heard it. */
     public static String after(String said, List<String> others) {
         String s = after(said);

@@ -8,9 +8,9 @@
 It reads the screen, plans the steps, then taps, types and scrolls.
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-FF9E7A)](LICENSE)
-[![Version 0.18](https://img.shields.io/badge/version-0.18_early-FF9E7A)](#roadmap)
+[![Version 0.19](https://img.shields.io/badge/version-0.19_early-FF9E7A)](#roadmap)
 [![Android 11 or newer](https://img.shields.io/badge/Android-11_or_newer-4A1B3D?logo=android&logoColor=white)](#build-it)
-[![Java, no third-party libraries](https://img.shields.io/badge/Java-no_third--party_libraries-4A1B3D)](android/docs/DESIGN.md)
+[![Java, one library: the wake word](https://img.shields.io/badge/Java-one_library:_wake_word-4A1B3D)](android/docs/DESIGN.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-4A1B3D)](#contributing)
 
 [Build it](#build-it) · [How it works](#how-it-works) · [Contributing](#contributing) · [Roadmap](#roadmap) · [More detail](docs/zoya-in-detail.md)

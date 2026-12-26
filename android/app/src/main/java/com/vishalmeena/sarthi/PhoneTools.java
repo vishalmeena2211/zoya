@@ -42,7 +42,7 @@ final class PhoneTools {
     PhoneTools(App app) { this.app = app; }
 
     List<Tool> tools() {
-        return Arrays.asList(openApp, listApps, openLink, openSettings, setAlarm, setTimer, setVolume, torch, media, status, findContact, dial, draft, listEvents, addEvent, clipboard, inspectApp);
+        return Arrays.asList(openApp, waitUnlock, listApps, openLink, openSettings, setAlarm, setTimer, setVolume, torch, media, status, findContact, dial, draft, listEvents, addEvent, clipboard, inspectApp);
     }
 
     // ---- shared ----
@@ -136,12 +136,46 @@ final class PhoneTools {
                 android.os.SystemClock.sleep(300);
                 now = eyes.read().app;
             }
+            if (AppLock.is(eyes.read(), f.pkg)) {
+                if (!unlocked(f.name, f.pkg, c)) return Result.fail(f.name + " is behind its lock and the person did not open it. Tell them to unlock it and ask again. Do not try another way.").decided(d.tag());
+                return Result.ok("Opened " + f.name + ", after the person unlocked it." + seen(c)).decided(d.tag());
+            }
             // Some makers, such as Xiaomi, Oppo and Vivo, stop apps from opening others until the person allows it.
             if (now.equals(before) && !now.equals(f.pkg)) {
                 return Result.fail(f.name + " did not come to the front. Go to the home screen and press its icon instead. On some phones the person first has to allow Zoya "
                         + "to open windows while it runs in the background, on Zoya's page in Settings.").decided(d.tag());
             }
             return Result.ok("Opened " + f.name + "." + seen(c)).decided(d.tag());
+        }
+    };
+
+    /** Waits while the person opens an app's lock. They have the screen meanwhile, and Zoya only looks whether the lock is gone. */
+    private static boolean unlocked(String name, String pkg, Tool.Context c) throws Tool.StoppedException {
+        Hands.Driver eyes = new Hands.Driver();
+        Leaf.letIn("Unlock " + name + " to go on");
+        try {
+            long end = android.os.SystemClock.uptimeMillis() + 90000;
+            int open = 0;
+            while (android.os.SystemClock.uptimeMillis() < end) {
+                c.cancel.check();
+                android.os.SystemClock.sleep(500);
+                Screen s = eyes.read();
+                // Twice in a row, because a lock may be gone for a moment while it changes to another page.
+                open = !AppLock.is(s, pkg) && (pkg.isEmpty() || s.app.equals(pkg)) ? open + 1 : 0;
+                if (open >= 2) return true;
+            }
+            return false;
+        } finally {
+            Leaf.letIn("");
+        }
+    }
+
+    private final Tool waitUnlock = new Tool("wait_for_unlock", Tool.Scope.SCREEN, true,
+            "When the lock of an app is on the screen (PIN, pattern, fingerprint): asks the person to open it, waits, and gives the screen behind it. Never type into a lock.",
+            Tool.object(Tool.need())) {
+        @Override public Result run(Map<String, Object> args, Tool.Context c) throws StoppedException {
+            if (!AppLock.is(new Hands.Driver().read(), "")) return Result.fail("No lock is on the screen.");
+            return unlocked("the app", "", c) ? Result.ok("It is open." + seen(c)) : Result.fail("The person did not open it. Tell them to unlock it and ask again.");
         }
     };
 

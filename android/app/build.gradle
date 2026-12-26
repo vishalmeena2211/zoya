@@ -8,8 +8,8 @@ android {
         applicationId 'com.vishalmeena.sarthi'
         minSdk 30
         targetSdk 36
-        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '18') as int)
-        versionName '0.18'
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '19') as int)
+        versionName '0.19'
     }
 
     signingConfigs {

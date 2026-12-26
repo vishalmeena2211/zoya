@@ -230,3 +230,7 @@ Off until the person switches it on and says whose calls and chats it may take. 
 ## 11. Building
 
 `tools/get-sdk.py` fetches Google's SDK parts from `dl.google.com`, and `tools/build.sh testing` makes the APK with those and Java alone. The test key is not in the repository, see the README. The Gradle files do the same for Android Studio and GitHub. `core/test/run.sh` tests everything under `core/` and the relay on any computer.
+
+## The wake word
+
+`Wakeful.java` waits for "Zoya" while the screen is on and gives up the microphone when it goes off. A small model on the phone (sherpa-onnx, in `assets/wake`) hears only whether her name was said. The sentence with her name is then turned into words by `CallEars.words`, and it counts only when it begins with her name (`Wake.called`). It gives way to calls, her own voice, Android's recogniser and other apps that record. On a locked phone `Runner.askLocked` gives the task only `ToolBox.LOCKED` and nothing about the person.

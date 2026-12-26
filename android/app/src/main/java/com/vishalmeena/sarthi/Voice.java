@@ -374,7 +374,8 @@ final class Voice {
             talking = false;
             Runnable r = after;
             after = null;
-            if (r != null) r.run(); else Leaf.speaks();
+            if (r != null) r.run();
+            Leaf.speaks();
         });
     }
 

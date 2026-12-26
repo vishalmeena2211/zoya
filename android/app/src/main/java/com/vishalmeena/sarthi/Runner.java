@@ -143,6 +143,21 @@ final class Runner {
         return true;
     }
 
+    private static final String LOCKED = "\nThe phone is locked and was spoken to by its wake word, so anybody near it may be speaking. You see no screen and know nothing about the person. "
+            + "Do only what your tools can do, such as an alarm, a timer, the torch, music or the volume, or answer from general knowledge. "
+            + "For everything else, such as apps, messages, calls, contacts, the calendar or anything personal, say only that the phone has to be unlocked first.";
+    /** The request in hand came while the phone was locked. */
+    private volatile boolean shut;
+
+    /** A request that was spoken to the locked phone. */
+    void askLocked(String text) {
+        if (busy() || Calls.busy() || text.trim().isEmpty()) return;
+        App.WORK.execute(() -> {
+            shut = true;
+            try { run(text.trim(), true, java.util.Collections.emptyList(), "you", 0); } finally { shut = false; }
+        });
+    }
+
     private void run(String request, boolean aloud, List<String> others, String caller, long existing) {
         long task = existing;
         // Outside the try, so that a task that comes second does not mark the first one as over.
@@ -164,11 +179,13 @@ final class Runner {
             else app.store.taskState(task, "running");
             running = task;
             app.screen.newTask();
-            if (own) lastAsked = Text.clip(Text.oneLine(request), 80);
+            boolean closed = shut && own;
+            if (own && !closed) lastAsked = Text.clip(Text.oneLine(request), 80);
             Leaf.working(who, "Reading the screen");
             changed();
 
             Instant quick = own && app.rules.mode == SafetyGate.Mode.DO ? Instant.of(request) : null;
+            if (closed && quick != null && !ToolBox.LOCKED.contains(quick.tool)) quick = null;
             if (quick != null) {
                 Tool.Context c = new Tool.Context("you", false, app.gate, mine, request);
                 Leaf.working("", AgentLoop.describe(quick.tool, quick.args));
@@ -181,15 +198,16 @@ final class Runner {
                 }
             }
             if (sched && app.brain().equals("agent")) { end(task, "failed", "A scheduled run needs an AI key in Zoya.", false, true, false); return; }
+            if (closed && app.brain().equals("agent")) { end(task, "failed", "Unlock your phone first.", true, true, false); return; }
             if (app.brain().equals("agent")) { throughAgent(task, request, aloud, others, mine); return; }
 
             AgentLoop loop;
             synchronized (this) {
-                boolean goOn = own && talk != null && talk.canGoOn() && talkKey.equals(app.modelKey()) && talkBox == app.box && System.currentTimeMillis() - talkEnded < PAUSE;
+                boolean goOn = own && !closed && talk != null && talk.canGoOn() && talkKey.equals(app.modelKey()) && talkBox == app.box && System.currentTimeMillis() - talkEnded < PAUSE;
                 if (goOn) loop = talk;
                 else {
                     Model m = app.model();
-                    ToolBox box = !sched ? app.box : acting ? app.box.acting() : app.box.looking();
+                    ToolBox box = closed ? app.box.locked() : !sched ? app.box : acting ? app.box.acting() : app.box.looking();
                     m.begin(AgentLoop.system(about()), box.all());
                     loop = new AgentLoop(m, box, app.store, (kind, text) -> {
                         if (cancel.on()) return;
@@ -197,7 +215,7 @@ final class Runner {
                         else if (kind.equals("step") || kind.equals("said") || kind.equals("waiting")) Leaf.working(who, Text.clip(Text.oneLine(text), 120));
                         changed();
                     });
-                    if (own) { talk = loop; talkKey = app.modelKey(); talkBox = box; }
+                    if (own && !closed) { talk = loop; talkKey = app.modelKey(); talkBox = box; }
                 }
             }
             boolean locked = false;
@@ -210,7 +228,7 @@ final class Runner {
                 Tool.Context context = new Tool.Context(caller, !own, app.gate, mine, request);
                 context.scheduled = sched;
                 context.looking = sched && !acting;
-                AgentLoop.Outcome o = loop.run(task, spoken(request, aloud, others), background(request, own) + (!sched ? "" : acting ? ACTING : SCHEDULED), context);
+                AgentLoop.Outcome o = loop.run(task, spoken(request, aloud, others), closed ? "Now: " + new java.text.SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", java.util.Locale.ENGLISH).format(new java.util.Date()) + LOCKED : background(request, own) + (!sched ? "" : acting ? ACTING : SCHEDULED), context);
                 if (loop.problem != null) app.store.addProblem(loop.problem.kind, app.brain() + " " + loop.problem.code);
                 end(task, o.state, o.text, aloud, own || sched, false);
             } finally {
@@ -264,6 +282,7 @@ final class Runner {
         // It answers aloud when it was spoken to, and listens again, so the next thing needs no touch.
         if (Calls.busy()) return; // the call has the microphone and the voice
         boolean again = aloud || Leaf.handsFree();
+        Wakeful.expects = aloud && text.trim().endsWith("?") && Wakeful.on() ? 2 : 0;
         if (aloud || app.flag("always_talk", false)) app.voice.say(text, again ? () -> Leaf.hear(true) : null);
         else if (again) Leaf.hear(true);
     }

@@ -571,11 +571,25 @@ public class Tests {
         for (int i = 0; i < Schedule.MOST + 3; i++) s.addSchedule("task " + i, Schedule.EVERY_DAY, i, 0);
         is("no more than the most allowed", Schedule.MOST, s.schedules().size());
     }
+    static void appLock() throws Exception {
+        java.util.function.BiFunction<String, String[], Screen> page = (app, texts) -> { Screen s = new Screen(); s.app = app; s.appName = app; int i = 1; for (String t : texts) s.elements.add(Phone.e(i++, "text", t)); return s; };
+        String[] pad = {"Enter your PIN", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"};
+        ok("the maker's lock in front of an app", AppLock.is(page.apply("com.miui.securitycenter", new String[] {"Draw pattern"}), "co.hinge.app")); ok("a separate app lock", AppLock.is(page.apply("com.domobile.applockwatcher", new String[] {}), "co.hinge.app"));
+        for (String[] t : new String[][] {pad, {"Hinge", "Use fingerprint to unlock"}, {"WhatsApp Locked", "Unlock"}, {"Enter password", "Forgot password?"}, {"Hinge is locked"}, {"Unlock Hinge to continue", "Cancel"}, {"Touch the fingerprint sensor", "Use PIN"}, {"App Lock"}})
+            ok("a lock by its words: " + String.join(", ", t), AppLock.is(page.apply("com.android.systemui", t), "co.hinge.app"));
+        ok("the app itself is no lock", !AppLock.is(page.apply("co.hinge.app", new String[] {"Discover", "Likes You", "Matches", "Profile"}), "co.hinge.app"));
+        ok("a home screen is no lock", !AppLock.is(page.apply("com.android.launcher3", new String[] {"Phone", "App Store", "Clock"}), "co.hinge.app"));
+        ok("a long page about passwords is no lock", !AppLock.is(page.apply("com.android.chrome", new String[] {"Help", "How to enter your PIN", "First open", "Second", "Third step", "Fourth step", "Fifth step", "Sixth step", "Seventh step", "Eighth step", "More"}), "co.hinge.app"));
+        ok("nothing on the screen is no lock", !AppLock.is(null, "x") && !AppLock.is(page.apply("x", new String[] {}), "x"));
+    }
+
     static void wake() throws Exception {
         String[][] yes = {{"Zoya open the clock", "open the clock"}, {"Hey Zoya, call Mummy", "call Mummy"}, {"zoya", ""}, {"Suno Zoya ji, WhatsApp kholo", "WhatsApp kholo"}, {"Joya set a timer", "set a timer"},
                 {"\u091c\u093c\u094b\u092f\u093e \u0917\u093e\u0928\u093e \u091a\u0932\u093e\u0913", "\u0917\u093e\u0928\u093e \u091a\u0932\u093e\u0913"}, {"\u091c\u094b\u092f\u093e \u0918\u0921\u093c\u0940 \u0916\u094b\u0932\u094b", "\u0918\u0921\u093c\u0940 \u0916\u094b\u0932\u094b"}, {"\u0938\u0941\u0928\u094b \u095b\u094b\u092f\u093e", ""}, {"Okay Zoya!", ""}, {"zoya zoya se baat karo", "zoya se baat karo"}};
         for (String[] y : yes) is("spoken to: " + y[0], y[1], Wake.after(y[0]));
         for (String no : new String[] {"open the clock", "call Zoya", "main kal soya nahi", "\u092e\u0948\u0902 \u0915\u0932 \u0938\u094b\u092f\u093e \u0928\u0939\u0940\u0902", "soya milk le aana", "Zoyab ko phone karo", "yes", "", "aaj Zoya aayi thi", "Zoe call me"}) is("not spoken to: " + no, null, Wake.after(no));
+        is("a recogniser may write her name wrong", "open the clock", Wake.called("Soya, open the clock")); is("in Hindi too", "\u0918\u0921\u093c\u0940 \u0916\u094b\u0932\u094b", Wake.called("\u0938\u094b\u092f\u093e \u0918\u0921\u093c\u0940 \u0916\u094b\u0932\u094b")); is("and right", "stop", Wake.called("Zoya stop"));
+        for (String no : new String[] {"main kal soya nahi", "\u092e\u0948\u0902 \u0915\u0932 \u0930\u093e\u0924 \u0938\u094b\u092f\u093e \u0928\u0939\u0940\u0902", "\u0935\u094b \u0905\u092d\u0940 \u0938\u094b\u092f\u093e \u0939\u0941\u0906 \u0939\u0948", "", null}) is("sleeping is not calling: " + no, null, Wake.called(no));
         is("another way it was heard counts too", "open maps", Wake.after("Soya open maps", Arrays.asList("Soya open maps", "Zoya open maps"))); is("nobody is there", null, Wake.after(null, null));
     }
 
@@ -650,6 +664,8 @@ public class Tests {
         ok("a schedule that is not there cannot be changed", use(b, stop, "schedule_change", "id", 999, "do", "pause").error);
         ok("a change is kept and counts from now", s.editSchedule(mail, "Check my mail and tell me who wrote", Schedule.EVERY_DAY, 600, 0, false) && Json.num(s.schedule(mail), "minute", 0) == 600 && Json.num(s.schedule(mail), "acts", 1) == 0 && Json.num(s.schedule(mail), "since", 0) >= time - 5);
         ok("a change that makes no sense is refused", !s.editSchedule(mail, "x", Schedule.EVERY_DAY, 5000, 0, false) && !s.editSchedule(999, "x", Schedule.EVERY_DAY, 10, 0, false));
+        ToolBox shut = new ToolBox(); for (String n : new String[] {"set_alarm", "torch", "look", "read_notifications", "find_contact", "memory_search", "open_app", "phone_call", "list_events"}) shut.add(new Tool(n, Tool.Scope.SCREEN, true, "x", Tool.object(Tool.need())) { @Override public Result run(Map<String, Object> q, Context w) { return Result.ok(""); } });
+        ok("while locked there is nothing that reads the screen, messages, people, notes or the calendar, nor calls", shut.locked().all().size() == 2 && shut.locked().get("set_alarm") != null && shut.locked().get("torch") != null);
         ok("a schedule that may act gets the tools for the screen, and none for notes, links or its own schedules", b.acting().get("type_text") != null && b.acting().get("tap") != null && b.acting().get("memory_save") == null && b.acting().get("schedule_add") == null && b.acting().get("schedule_change") == null);
         // A schedule that may act is asked what the person's own tasks are asked: their switches decide. Paying stays refused.
         p.asked.clear(); p.yes = false; ph.app = "chat"; ph.chat = "Priya"; ph.typed = "";
@@ -967,7 +983,7 @@ public class Tests {
     public static void main(String[] a) throws Exception {
         Model.firstWait = 5;
         LinkedHashMap<String, Group> all = new LinkedHashMap<>();
-        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("schedule", Tests::schedule); all.put("scheduleTools", Tests::scheduleTools); all.put("wake", Tests::wake); all.put("knows", Tests::knows); all.put("azure", Tests::azure); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
+        all.put("json", Tests::json); all.put("memory", Tests::memory); all.put("gate", Tests::gate); all.put("models", Tests::models); all.put("talk", Tests::talk); all.put("together", Tests::together); all.put("daily", Tests::daily); all.put("draw", Tests::draw); all.put("voice", Tests::voice); all.put("schedule", Tests::schedule); all.put("scheduleTools", Tests::scheduleTools); all.put("wake", Tests::wake); all.put("appLock", Tests::appLock); all.put("knows", Tests::knows); all.put("azure", Tests::azure); all.put("ear", Tests::ear); all.put("wave", Tests::wave); all.put("face", Tests::face); all.put("behalf", Tests::behalf); all.put("screen", Tests::screenRules); all.put("mcp", Tests::mcp); all.put("relay", Tests::relay); all.put("sites", Tests::sites); all.put("rest", Tests::rest);
         for (Map.Entry<String, Group> g : all.entrySet()) {
             if (a.length > 0 && !Arrays.asList(a).contains(g.getKey())) continue;
             int before = passed, bad = failed.size();

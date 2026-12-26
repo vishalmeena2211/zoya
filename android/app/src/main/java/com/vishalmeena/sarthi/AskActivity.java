@@ -46,6 +46,9 @@ public final class AskActivity extends Activity {
         open(c, true, "");
     }
 
+    /** The sheet is in front. */
+    static boolean open() { return front != null; }
+
     private static boolean pendingListen, pendingAgain;
     private boolean again;
     private static String pendingWords = "";

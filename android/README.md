@@ -2,7 +2,7 @@
 
 The Android app. The other platforms are in the [main README](../README.md).
 
-It needs Android 11 or newer. Test version 0.18 builds and runs.
+It needs Android 11 or newer. Test version 0.19 builds and runs.
 
 ## What it does on Android
 

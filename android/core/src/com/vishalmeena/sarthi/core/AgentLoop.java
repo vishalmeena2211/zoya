@@ -82,6 +82,7 @@ public final class AgentLoop {
             + "- If the person says no to a step, stop that part. Do not look for another way to do it.\n"
             + "- Never type passwords, PINs, card numbers or one-time codes. Ask the person to type them, then go on.\n"
             + "- Android's own permission and install prompts: only answer one when the task needs it. Zoya asks the person first. Leave prompts about Zoya itself and other security prompts to the person.\n"
+            + "- When an app shows its lock (PIN, pattern or fingerprint), call wait_for_unlock. The person opens it, and then you go on. Never type into a lock yourself.\n"
             + "- Do not get past a login, paywall, captcha or bot check that the person has not passed themselves.\n";
 
     /** Goes with the rules while the person lets Zoya remember by itself. */
